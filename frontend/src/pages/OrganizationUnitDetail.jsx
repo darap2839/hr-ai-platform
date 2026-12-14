@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Building2, Crown, Edit3, Mail, MapPin, Phone, Plus, UserRound, Users, X } from 'lucide-react';
 import { organizationApi } from '../api/client';
+import { FieldError, FormError, fieldErrorProps } from '../components/FormError';
+import { documentRequestError, emailError, fullNameError, normalizeName } from '../utils/formValidation';
 
 const unitTypeLabels = { company: 'Компания', directorate: 'Управление', department: 'Департамент', team: 'Команда' };
 const initials = (name) => name.split(' ').filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
@@ -44,6 +46,10 @@ export default function OrganizationUnitDetail() {
   const [unitForm, setUnitForm] = useState({ name: '', description: '', email: '', phone: '' });
   const [employeeForm, setEmployeeForm] = useState(emptyEmployee);
   const [saving, setSaving] = useState(false);
+  const [formErrors, setFormErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+
+  const resetFormErrors = () => { setFormErrors({}); setSubmitError(''); };
 
   const loadUnit = async () => { const unitData = await organizationApi.getUnit(id); setUnit(unitData); return unitData; };
   const loadEmployees = async () => { const employeeData = await organizationApi.getEmployees(id); setEmployees(employeeData); return employeeData; };
@@ -59,21 +65,33 @@ export default function OrganizationUnitDetail() {
   }, [id]);
 
   const openUnitEditor = () => {
+    resetFormErrors();
     setUnitForm({ name: unit.name, description: unit.description || '', email: unit.email || '', phone: unit.phone || '' });
     setEditUnitOpen(true);
   };
 
   const saveUnit = async (event) => {
-    event.preventDefault(); setSaving(true); setError('');
+    event.preventDefault();
+    const name = unitForm.name.trim();
+    const errors = {
+      name: !name || name.length > 200 ? 'Укажите название подразделения длиной до 200 символов.' : '',
+      email: emailError(unitForm.email),
+      phone: unitForm.phone.length > 50 ? 'В поле «Общий телефон» допускается не более 50 символов.' : '',
+    };
+    setFormErrors(errors);
+    setSubmitError('');
+    if (Object.values(errors).some(Boolean) || saving) return;
+    setSaving(true);
     try {
       await organizationApi.updateUnit(id, { name: unitForm.name.trim(), description: unitForm.description.trim() || null, email: unitForm.email.trim() || null, phone: unitForm.phone.trim() || null });
       await loadUnit(); setEditUnitOpen(false);
-    } catch (saveError) { setError(saveError.message || 'Не удалось сохранить подразделение'); }
+    } catch (saveError) { setSubmitError(documentRequestError(saveError, 'Не удалось сохранить подразделение.')); }
     finally { setSaving(false); }
   };
 
-  const openEmployeeCreator = () => { setEditingEmployee(null); setEmployeeForm({ ...emptyEmployee }); setEmployeeModalOpen(true); };
+  const openEmployeeCreator = () => { resetFormErrors(); setEditingEmployee(null); setEmployeeForm({ ...emptyEmployee }); setEmployeeModalOpen(true); };
   const openEmployeeEditor = (employee) => {
+    resetFormErrors();
     setEditingEmployee(employee);
     setEmployeeForm({
       full_name: employee.full_name,
@@ -88,10 +106,22 @@ export default function OrganizationUnitDetail() {
   };
 
   const saveEmployee = async (event) => {
-    event.preventDefault(); setSaving(true); setError('');
+    event.preventDefault();
+    const position = employeeForm.position.trim();
+    const errors = {
+      full_name: fullNameError(employeeForm.full_name),
+      position: !position || position.length > 255 ? 'Укажите должность длиной до 255 символов.' : '',
+      email: emailError(employeeForm.email),
+      phone: employeeForm.phone.length > 50 ? 'В поле «Рабочий телефон» допускается не более 50 символов.' : '',
+      location: employeeForm.location.length > 255 ? 'В поле «Местоположение» допускается не более 255 символов.' : '',
+    };
+    setFormErrors(errors);
+    setSubmitError('');
+    if (Object.values(errors).some(Boolean) || saving) return;
+    setSaving(true);
     const payload = {
-      full_name: employeeForm.full_name.trim(),
-      position: employeeForm.position.trim(),
+      full_name: normalizeName(employeeForm.full_name),
+      position,
       email: employeeForm.email.trim() || null,
       phone: employeeForm.phone.trim() || null,
       location: employeeForm.location.trim() || null,
@@ -102,11 +132,14 @@ export default function OrganizationUnitDetail() {
       if (editingEmployee) await organizationApi.updateEmployee(editingEmployee.id, payload);
       else await organizationApi.createEmployee(id, payload);
       await loadEmployees(); setEmployeeModalOpen(false); setEditingEmployee(null);
-    } catch (saveError) { setError(saveError.message || (editingEmployee ? 'Не удалось сохранить сотрудника' : 'Не удалось добавить сотрудника')); }
+    } catch (saveError) { setSubmitError(documentRequestError(saveError, 'Не удалось сохранить сотрудника.')); }
     finally { setSaving(false); }
   };
 
   const closeModals = () => { if (saving) return; setEditUnitOpen(false); setEmployeeModalOpen(false); setEditingEmployee(null); };
+  const renderFormError = () => <FormError message={submitError || (Object.values(formErrors).some(Boolean) ? 'Исправьте отмеченные поля и повторите сохранение.' : '')} />;
+  const inputError = (id, field) => fieldErrorProps(id, formErrors[field]);
+  const fieldError = (id, field) => <FieldError id={id} message={formErrors[field]} />;
 
   if (loading) return <div className="page-container"><div className="loading-state">Загрузка...</div></div>;
   if (error || !unit) return <div className="page-container"><div className="login-error" role="alert">{error || 'Подразделение не найдено'}</div></div>;
@@ -132,24 +165,26 @@ export default function OrganizationUnitDetail() {
         {team.length > 0 ? <div className="organization-employees-grid">{team.map(employee => <EmployeeCard key={employee.id} employee={employee} onEdit={openEmployeeEditor} managerName={managerNames.get(employee.manager_id)} />)}</div> : <div className="organization-directory-empty">Сотрудники пока не добавлены</div>}
       </section>
       {editUnitOpen && (
-        <div className="modal-overlay" onClick={closeModals}><form className="modal-content organization-modal" onSubmit={saveUnit} onClick={event => event.stopPropagation()}>
+        <div className="modal-overlay" onClick={closeModals}><form className="modal-content organization-modal" noValidate onSubmit={saveUnit} onClick={event => event.stopPropagation()}>
           <div className="modal-header"><div><h2>Редактировать отдел</h2><p>Основная информация корпоративного справочника</p></div><button type="button" className="icon-button" aria-label="Закрыть" onClick={closeModals}><X size={20} /></button></div>
           <div className="organization-form">
-            <div className="form-group"><label htmlFor="unit-detail-name">Название *</label><input id="unit-detail-name" required value={unitForm.name} onChange={event => setUnitForm({ ...unitForm, name: event.target.value })} /></div>
+            {renderFormError()}
+            <div className="form-group"><label htmlFor="unit-detail-name">Название *</label><input {...inputError('unit-detail-name', 'name')} required value={unitForm.name} onChange={event => setUnitForm({ ...unitForm, name: event.target.value })} />{fieldError('unit-detail-name', 'name')}</div>
             <div className="form-group"><label htmlFor="unit-detail-description">Описание</label><textarea id="unit-detail-description" rows="5" value={unitForm.description} onChange={event => setUnitForm({ ...unitForm, description: event.target.value })} /></div>
-            <div className="organization-form-row"><div className="form-group"><label htmlFor="unit-detail-email">Общий email</label><input id="unit-detail-email" type="email" value={unitForm.email} onChange={event => setUnitForm({ ...unitForm, email: event.target.value })} /></div><div className="form-group"><label htmlFor="unit-detail-phone">Общий телефон</label><input id="unit-detail-phone" value={unitForm.phone} onChange={event => setUnitForm({ ...unitForm, phone: event.target.value })} /></div></div>
+            <div className="organization-form-row"><div className="form-group"><label htmlFor="unit-detail-email">Общий email</label><input {...inputError('unit-detail-email', 'email')} type="email" value={unitForm.email} onChange={event => setUnitForm({ ...unitForm, email: event.target.value })} />{fieldError('unit-detail-email', 'email')}</div><div className="form-group"><label htmlFor="unit-detail-phone">Общий телефон</label><input {...inputError('unit-detail-phone', 'phone')} type="tel" value={unitForm.phone} onChange={event => setUnitForm({ ...unitForm, phone: event.target.value })} />{fieldError('unit-detail-phone', 'phone')}</div></div>
           </div>
           <div className="form-actions organization-modal-actions"><button type="button" className="secondary-button" onClick={closeModals}>Отмена</button><button type="submit" className="primary-button" disabled={saving}>{saving ? 'Сохранение...' : 'Сохранить'}</button></div>
         </form></div>
       )}
       {employeeModalOpen && (
-        <div className="modal-overlay" onClick={closeModals}><form className="modal-content organization-modal" onSubmit={saveEmployee} onClick={event => event.stopPropagation()}>
+        <div className="modal-overlay" onClick={closeModals}><form className="modal-content organization-modal" noValidate onSubmit={saveEmployee} onClick={event => event.stopPropagation()}>
           <div className="modal-header"><div><h2>{editingEmployee ? 'Редактировать сотрудника' : 'Новый сотрудник'}</h2><p>{editingEmployee ? 'Обновите данные рабочего профиля' : 'Рабочий профиль для корпоративного справочника'}</p></div><button type="button" className="icon-button" aria-label="Закрыть" onClick={closeModals}><X size={20} /></button></div>
           <div className="organization-form">
-            <div className="form-group"><label htmlFor="employee-name">ФИО *</label><input id="employee-name" required value={employeeForm.full_name} onChange={event => setEmployeeForm({ ...employeeForm, full_name: event.target.value })} /></div>
-            <div className="form-group"><label htmlFor="employee-position">Должность *</label><input id="employee-position" required value={employeeForm.position} onChange={event => setEmployeeForm({ ...employeeForm, position: event.target.value })} /></div>
-            <div className="organization-form-row"><div className="form-group"><label htmlFor="employee-email">Рабочий email</label><input id="employee-email" type="email" value={employeeForm.email} onChange={event => setEmployeeForm({ ...employeeForm, email: event.target.value })} /></div><div className="form-group"><label htmlFor="employee-phone">Рабочий телефон</label><input id="employee-phone" value={employeeForm.phone} onChange={event => setEmployeeForm({ ...employeeForm, phone: event.target.value })} /></div></div>
-            <div className="form-group"><label htmlFor="employee-location">Местоположение</label><input id="employee-location" placeholder="Например, Москва или офис 305" value={employeeForm.location} onChange={event => setEmployeeForm({ ...employeeForm, location: event.target.value })} /></div>
+            {renderFormError()}
+            <div className="form-group"><label htmlFor="employee-name">ФИО *</label><input {...inputError('employee-name', 'full_name')} required value={employeeForm.full_name} onChange={event => setEmployeeForm({ ...employeeForm, full_name: event.target.value })} />{fieldError('employee-name', 'full_name')}</div>
+            <div className="form-group"><label htmlFor="employee-position">Должность *</label><input {...inputError('employee-position', 'position')} required value={employeeForm.position} onChange={event => setEmployeeForm({ ...employeeForm, position: event.target.value })} />{fieldError('employee-position', 'position')}</div>
+            <div className="organization-form-row"><div className="form-group"><label htmlFor="employee-email">Рабочий email</label><input {...inputError('employee-email', 'email')} type="email" value={employeeForm.email} onChange={event => setEmployeeForm({ ...employeeForm, email: event.target.value })} />{fieldError('employee-email', 'email')}</div><div className="form-group"><label htmlFor="employee-phone">Рабочий телефон</label><input {...inputError('employee-phone', 'phone')} type="tel" value={employeeForm.phone} onChange={event => setEmployeeForm({ ...employeeForm, phone: event.target.value })} />{fieldError('employee-phone', 'phone')}</div></div>
+            <div className="form-group"><label htmlFor="employee-location">Местоположение</label><input {...inputError('employee-location', 'location')} placeholder="Например, Москва или офис 305" value={employeeForm.location} onChange={event => setEmployeeForm({ ...employeeForm, location: event.target.value })} />{fieldError('employee-location', 'location')}</div>
             <div className="form-group"><label htmlFor="employee-manager">Руководитель</label><select id="employee-manager" value={employeeForm.manager_id} onChange={event => setEmployeeForm({ ...employeeForm, manager_id: event.target.value })}><option value="">Не назначен</option>{employees.filter(employee => employee.id !== editingEmployee?.id).map(employee => <option key={employee.id} value={employee.id}>{employee.full_name} — {employee.position}</option>)}</select></div>
             <label className="organization-inactive-toggle"><input type="checkbox" checked={employeeForm.is_manager} onChange={event => setEmployeeForm({ ...employeeForm, is_manager: event.target.checked })} /> Назначить руководителем отдела</label>
           </div>

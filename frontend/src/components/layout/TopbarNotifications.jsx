@@ -169,6 +169,7 @@ export default function TopbarNotifications() {
         className="notifications-trigger" 
         onClick={() => setIsOpen(true)}
         title="Уведомления"
+        aria-label={unreadCount ? 'Уведомления: ' + unreadCount + ' непрочитанных' : 'Уведомления'}
         style={{ 
           display: 'inline-flex', 
           alignItems: 'center', 
@@ -203,7 +204,7 @@ export default function TopbarNotifications() {
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
-        <span style={{ fontSize: '13px', fontWeight: '600' }}>
+        <span className="notifications-label" style={{ fontSize: '13px', fontWeight: '600' }}>
           {unreadCount > 0 ? `${unreadCount} новых` : 'уведомления'}
         </span>
         {/* Connection status indicator */}

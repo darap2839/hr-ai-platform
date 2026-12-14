@@ -1,139 +1,307 @@
-import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Mail, MapPin, Phone, Search, Users, X, Building2, Briefcase, Hash, CheckCircle2, XCircle } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { FormError } from '../components/FormError';
+import { documentRequestError } from '../utils/formValidation';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import {
+  Building2,
+  ChevronDown,
+  ChevronRight,
+  Edit3,
+  Network,
+  Plus,
+  Power,
+  X
+} from 'lucide-react';
+import { organizationApi } from '../api/client';
 
-const mockEmployees = [
-  { id: 1, full_name: 'Иванов Алексей Сергеевич', position: 'Генеральный директор', department: 'Руководство', email: 'a.ivanov@company.local', phone: '+7 (495) 100-10-01', location: 'Москва, офис 301' },
-  { id: 2, full_name: 'Петрова Мария Андреевна', position: 'Руководитель отдела разработки', department: 'Отдел разработки', email: 'm.petrova@company.local', phone: '+7 (495) 100-10-12', location: 'Москва, офис 402' },
-  { id: 3, full_name: 'Смирнов Дмитрий Олегович', position: 'Ведущий инженер-программист', department: 'Отдел разработки', email: 'd.smirnov@company.local', phone: '+7 (495) 100-10-13', location: 'Москва, офис 405' },
-  { id: 4, full_name: 'Кузнецова Анна Викторовна', position: 'HR-менеджер', department: 'Отдел кадров', email: 'a.kuznetsova@company.local', phone: '+7 (495) 100-10-21', location: 'Москва, офис 208' },
-  { id: 5, full_name: 'Волков Сергей Игоревич', position: 'Начальник конструкторского отдела', department: 'Конструкторский отдел', email: 's.volkov@company.local', phone: '+7 (495) 100-10-31', location: 'Москва, корпус Б' },
-  { id: 6, full_name: 'Морозова Елена Павловна', position: 'Инженер-конструктор', department: 'Конструкторский отдел', email: 'e.morozova@company.local', phone: '+7 (495) 100-10-32', location: 'Москва, корпус Б' },
-  { id: 7, full_name: 'Орлов Никита Романович', position: 'Системный администратор', department: 'ИТ-отдел', email: 'n.orlov@company.local', phone: '+7 (495) 100-10-41', location: 'Москва, офис 110' },
-  { id: 9, full_name: 'Фёдоров Артём Викторович', position: 'Начальник производственного отдела', department: 'Производственный отдел', email: 'a.fedorov@company.local', phone: '+7 (495) 100-10-61', location: 'Москва, производственный корпус' },
-  { id: 10, full_name: 'Беляева Ирина Дмитриевна', position: 'Инженер по качеству', department: 'Отдел испытаний и качества', email: 'i.belyaeva@company.local', phone: '+7 (495) 100-10-71', location: 'Москва, испытательный корпус' },
-  { id: 11, full_name: 'Романов Кирилл Андреевич', position: 'Ведущий инженер по радиоэлектронным системам', department: 'Отдел радиоэлектронных систем', email: 'k.romanov@company.local', phone: '+7 (495) 100-10-81', location: 'Москва, корпус В' },
-  { id: 12, full_name: 'Громова Наталья Сергеевна', position: 'Инженер-технолог', department: 'Производственный отдел', email: 'n.gromova@company.local', phone: '+7 (495) 100-10-62', location: 'Москва, производственный корпус' },
-  { id: 13, full_name: 'Лебедев Максим Ильич', position: 'Инженер по испытаниям', department: 'Отдел испытаний и качества', email: 'm.lebedev@company.local', phone: '+7 (495) 100-10-72', location: 'Москва, испытательный корпус' },
-  { id: 14, full_name: 'Захаров Павел Алексеевич', position: 'Инженер-схемотехник', department: 'Отдел радиоэлектронных систем', email: 'p.zakharov@company.local', phone: '+7 (495) 100-10-82', location: 'Москва, корпус В' },
-  { id: 8, full_name: 'Соколова Ольга Максимовна', position: 'Специалист по закупкам', department: 'Отдел снабжения', email: 'o.sokolova@company.local', phone: '+7 (495) 100-10-51', location: 'Москва, офис 215' },
-];
 
-const initials = (name) => name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+const unitTypeLabels = {
+  company: 'Компания',
+  directorate: 'Управление',
+  department: 'Департамент',
+  team: 'Команда'
+};
 
-function EmployeeCard({ employee, onOpen }) {
-  const active = employee.id !== 13;
+const childUnitTypes = {
+  company: 'directorate',
+  directorate: 'department',
+  department: 'team',
+  team: 'team'
+};
+
+const emptyForm = {
+  name: '',
+  unit_type: 'department',
+  parent_id: '',
+  is_active: true
+};
+
+const flattenUnits = (units, depth = 0) => units.flatMap(unit => [
+  { ...unit, depth },
+  ...flattenUnits(unit.children || [], depth + 1)
+]);
+
+function OrganizationNode({ unit, onAddChild, onEdit, onDeactivate, onOpen }) {
+  const [expanded, setExpanded] = useState(true);
+  const hasChildren = unit.children?.length > 0;
+
   return (
-    <button type="button" className="directory-employee-card" onClick={() => onOpen(employee)}>
-      <div className="directory-employee-avatar">{initials(employee.full_name)}</div>
-      <div className="directory-employee-body">
-        <div className="directory-employee-heading"><h2>{employee.full_name}</h2><p>{employee.position}</p></div>
-        <span className="directory-employee-department">{employee.department}</span>
-        <div className="directory-employee-contacts">
-          <span><Phone size={14} /> вн. {100 + employee.id}</span>
-          <span><MapPin size={14} /> {employee.location}</span>
-        </div>
-      </div>
-      <span className={`directory-status-dot ${active ? 'active' : 'inactive'}`} title={active ? 'Активен' : 'Неактивен'} />
-    </button>
-  );
-}
-
-function EmployeeModal({ employee, onClose }) {
-  if (!employee) return null;
-  const active = employee.id !== 13;
-  return (
-    <div className="directory-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section className="directory-employee-modal" role="dialog" aria-modal="true" aria-labelledby="employee-modal-title">
-        <button type="button" className="directory-modal-close" onClick={onClose} aria-label="Закрыть"><X size={20} /></button>
-        <div className="directory-modal-profile">
-          <div className="directory-modal-avatar">{initials(employee.full_name)}</div>
+    <div className="organization-branch">
+      <article className={`organization-node${unit.is_active ? '' : ' inactive'}`}>
+        <button
+          type="button"
+          className="organization-expand"
+          aria-label={`${expanded ? 'Свернуть' : 'Развернуть'} ${unit.name}`}
+          onClick={() => setExpanded(value => !value)}
+          disabled={!hasChildren}
+        >
+          {hasChildren
+            ? (expanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />)
+            : <span />}
+        </button>
+        <div className="organization-node-icon"><Building2 size={20} /></div>
+        <button type="button" className="organization-node-content organization-node-link" onClick={() => onOpen(unit)} aria-label={`Открыть ${unit.name}`}>
+          <strong>{unit.name}</strong>
           <div>
-            <span className={`directory-modal-status ${active ? 'active' : 'inactive'}`}>
-              {active ? <CheckCircle2 size={14} /> : <XCircle size={14} />}{active ? 'Активен' : 'Неактивен'}
-            </span>
-            <h2 id="employee-modal-title">{employee.full_name}</h2>
-            <p>{employee.position}</p>
+            <span>{unitTypeLabels[unit.unit_type] || unit.unit_type}</span>
+            {!unit.is_active && <span>Отключено</span>}
           </div>
+        </button>
+        <div className="organization-node-actions">
+          <button type="button" className="icon-button" aria-label={`Добавить подразделение в ${unit.name}`} onClick={() => onAddChild(unit)}>
+            <Plus size={18} />
+          </button>
+          <button type="button" className="icon-button" aria-label={`Редактировать ${unit.name}`} onClick={() => onEdit(unit)}>
+            <Edit3 size={17} />
+          </button>
+          {unit.is_active && (
+            <button type="button" className="icon-button organization-disable" aria-label={`Отключить ${unit.name}`} onClick={() => onDeactivate(unit)}>
+              <Power size={17} />
+            </button>
+          )}
         </div>
-        <div className="directory-modal-grid">
-          <div><Briefcase size={18} /><span><small>Должность</small><strong>{employee.position}</strong></span></div>
-          <div><Building2 size={18} /><span><small>Отдел</small><strong>{employee.department}</strong></span></div>
-          <div><MapPin size={18} /><span><small>Рабочее место</small><strong>{employee.location}</strong></span></div>
-          <div><Hash size={18} /><span><small>Внутренний номер</small><strong>{100 + employee.id}</strong></span></div>
-          <div><Phone size={18} /><span><small>Телефон</small><strong>{employee.phone}</strong></span></div>
-          <div><Mail size={18} /><span><small>Рабочая почта</small><strong>{employee.email}</strong></span></div>
+      </article>
+
+      {hasChildren && expanded && (
+        <div className="organization-children">
+          {unit.children.map(child => (
+            <OrganizationNode
+              key={child.id}
+              unit={child}
+              onAddChild={onAddChild}
+              onEdit={onEdit}
+              onDeactivate={onDeactivate}
+              onOpen={onOpen}
+            />
+          ))}
         </div>
-        <div className="directory-modal-footer">
-          <a href={`mailto:${employee.email}`}><Mail size={16} /> Написать</a>
-          <a href={`tel:${employee.phone}`}><Phone size={16} /> Позвонить</a>
-        </div>
-      </section>
-      <EmployeeModal employee={selectedEmployee} onClose={() => setSelectedEmployee(null)} />
+      )}
     </div>
   );
 }
 
-export default function OrganizationStructure() {
-  const [search, setSearch] = useState('');
-  const [selectedEmployee, setSelectedEmployee] = useState(null);
-  const [searchParams] = useSearchParams();
-  const selectedDepartment = searchParams.get('department') || '';
-  const normalizedSearch = search.trim().toLowerCase();
+function OrganizationTree() {
+  const navigate = useNavigate();
+  const [units, setUnits] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [showInactive, setShowInactive] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingUnit, setEditingUnit] = useState(null);
+  const [formData, setFormData] = useState(emptyForm);
+  const [saving, setSaving] = useState(false);
+  const flatUnits = useMemo(() => flattenUnits(units), [units]);
 
-  const employees = useMemo(() => {
-    const departmentEmployees = selectedDepartment
-      ? mockEmployees.filter((employee) => employee.department === selectedDepartment)
-      : mockEmployees;
-    if (!normalizedSearch) return departmentEmployees;
-    return departmentEmployees.filter((employee) =>
-      [employee.full_name, employee.position, employee.department, employee.email, employee.phone, employee.location]
-        .some((value) => value.toLowerCase().includes(normalizedSearch))
-    );
-  }, [normalizedSearch, selectedDepartment]);
+  const loadUnits = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      setUnits(await organizationApi.getUnits(showInactive));
+    } catch (loadError) {
+      setError(loadError.message || 'Не удалось загрузить оргструктуру');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadUnits();
+  }, [showInactive]);
+
+  const openCreate = (parent = null) => {
+    setEditingUnit(null);
+    setFormData({
+      ...emptyForm,
+      unit_type: parent ? childUnitTypes[parent.unit_type] : 'company',
+      parent_id: parent?.id || ''
+    });
+    setModalOpen(true);
+  };
+
+  const openEdit = (unit) => {
+    setEditingUnit(unit);
+    setFormData({
+      name: unit.name,
+      unit_type: unit.unit_type,
+      parent_id: unit.parent_id || '',
+      is_active: unit.is_active
+    });
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    if (saving) return;
+    setModalOpen(false);
+    setEditingUnit(null);
+    setError('');
+  };
+
+  const saveUnit = async (event) => {
+    event.preventDefault();
+    const name = formData.name.trim();
+    if (!name || name.length > 200) {
+      setError('Укажите название подразделения длиной до 200 символов.');
+      return;
+    }
+    if (saving) return;
+    setSaving(true);
+    setError('');
+    const payload = {
+      ...formData,
+      name,
+      parent_id: formData.parent_id ? Number(formData.parent_id) : null
+    };
+    if (!editingUnit) delete payload.is_active;
+
+    try {
+      if (editingUnit) {
+        await organizationApi.updateUnit(editingUnit.id, payload);
+      } else {
+        await organizationApi.createUnit(payload);
+      }
+      setModalOpen(false);
+      setEditingUnit(null);
+      await loadUnits();
+    } catch (saveError) {
+      setError(documentRequestError(saveError, 'Не удалось сохранить подразделение.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const deactivateUnit = async (unit) => {
+    if (!window.confirm(`Отключить подразделение «${unit.name}»?`)) return;
+    setError('');
+    try {
+      await organizationApi.deactivateUnit(unit.id);
+      await loadUnits();
+    } catch (deactivateError) {
+      setError(deactivateError.message || 'Не удалось отключить подразделение');
+    }
+  };
 
   return (
     <div className="page-container organization-page">
       <div className="page-header">
         <div>
-          <h1><Users size={25} /> Справочник</h1>
-          <p>{selectedDepartment || 'Сотрудники компании и рабочие контакты'}</p>
+          <h1><Network size={25} /> Оргструктура</h1>
+          <Link to="/organization/directory">Справочник сотрудников</Link>
+          <p>Подразделения компании и их иерархия</p>
         </div>
-        <div className="directory-employee-count">
-          <strong>{employees.length}</strong>
-          <span>{selectedDepartment ? 'в отделе' : 'сотрудников'}</span>
-        </div>
+        <button type="button" className="primary-button" onClick={() => openCreate()}>
+          <Plus size={18} /> Добавить подразделение
+        </button>
       </div>
 
-      <section className="directory-search-panel">
-        <div className="directory-search">
-          <Search size={20} />
-          <input value={search} onChange={(event) => setSearch(event.target.value)}
-            placeholder="Поиск по ФИО, должности, отделу или контакту" aria-label="Поиск сотрудников" />
-          {search && <button type="button" className="icon-button" aria-label="Очистить поиск" onClick={() => setSearch('')}><X size={17} /></button>}
+      <div className="organization-toolbar">
+        <div>
+          <strong>Структура компании</strong>
+          <span>{flatUnits.length} подразделений</span>
         </div>
-      </section>
+        <label className="organization-inactive-toggle">
+          <input type="checkbox" checked={showInactive} onChange={event => setShowInactive(event.target.checked)} />
+          Показывать отключённые
+        </label>
+      </div>
 
-      <section className="directory-employees-section">
-        <div className="directory-section-heading">
-          <div>
-            <h2>{selectedDepartment ? selectedDepartment : (search ? 'Результаты поиска' : 'Сотрудники')}</h2>
-            <p>{employees.length} {employees.length === 1 ? 'сотрудник' : 'сотрудников'}</p>
-          </div>
+      {error && !modalOpen && <div className="login-error" role="alert">{error}</div>}
+      {loading ? (
+        <div className="loading-state">Загрузка...</div>
+      ) : units.length === 0 ? (
+        <div className="empty-state organization-empty">
+          <Network size={48} />
+          <p>Оргструктура пока не создана.</p>
+          <button type="button" className="primary-button" onClick={() => openCreate()}>
+            <Plus size={18} /> Добавить первое подразделение
+          </button>
         </div>
+      ) : (
+        <div className="organization-tree" role="tree" aria-label="Дерево подразделений">
+          {units.map(unit => (
+            <OrganizationNode
+              key={unit.id}
+              unit={unit}
+              onAddChild={openCreate}
+              onEdit={openEdit}
+              onDeactivate={deactivateUnit}
+              onOpen={unit => navigate(`/organization/units/${unit.id}`)}
+            />
+          ))}
+        </div>
+      )}
 
-        {employees.length > 0 ? (
-          <div className="directory-employees-grid">
-            {employees.map((employee) => <EmployeeCard key={employee.id} employee={employee} onOpen={setSelectedEmployee} />)}
-          </div>
-        ) : (
-          <div className="directory-empty">
-            <div className="directory-empty-icon"><Search size={30} /></div>
-            <h2>Ничего не найдено</h2>
-            <p>Попробуйте поискать по фамилии, должности или названию отдела.</p>
-          </div>
-        )}
-      </section>
+      {modalOpen && (
+        <div className="modal-overlay" onClick={closeModal}>
+          <form className="modal-content organization-modal" noValidate onSubmit={saveUnit} onClick={event => event.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <h2>{editingUnit ? 'Редактировать подразделение' : 'Новое подразделение'}</h2>
+                <p>{editingUnit ? 'Измените положение или данные узла' : 'Добавьте узел в структуру компании'}</p>
+              </div>
+              <button type="button" className="icon-button" aria-label="Закрыть" onClick={closeModal}><X size={20} /></button>
+            </div>
+            <div className="organization-form">
+              <FormError message={error} />
+              <div className="form-group">
+                <label htmlFor="organization-name">Название *</label>
+                <input id="organization-name" required value={formData.name} onChange={event => setFormData({ ...formData, name: event.target.value })} />
+              </div>
+              <div className="form-group">
+                <label htmlFor="organization-type">Тип</label>
+                <select id="organization-type" value={formData.unit_type} onChange={event => setFormData({ ...formData, unit_type: event.target.value })}>
+                  {Object.entries(unitTypeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </div>
+              <div className="form-group">
+                <label htmlFor="organization-parent">Родительское подразделение</label>
+                <select id="organization-parent" value={formData.parent_id} onChange={event => setFormData({ ...formData, parent_id: event.target.value })}>
+                  <option value="">Нет — корневой уровень</option>
+                  {flatUnits.filter(unit => unit.id !== editingUnit?.id).map(unit => (
+                    <option key={unit.id} value={unit.id}>{'— '.repeat(unit.depth)}{unit.name}</option>
+                  ))}
+                </select>
+              </div>
+              {editingUnit && (
+                <label className="organization-inactive-toggle">
+                  <input type="checkbox" checked={formData.is_active} onChange={event => setFormData({ ...formData, is_active: event.target.checked })} />
+                  Подразделение активно
+                </label>
+              )}
+            </div>
+            <div className="form-actions organization-modal-actions">
+              <button type="button" className="secondary-button" onClick={closeModal}>Отмена</button>
+              <button type="submit" className="primary-button" disabled={saving}>{saving ? 'Сохранение...' : 'Сохранить'}</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
+}
+
+export default function OrganizationStructure() {
+  const { search } = useLocation();
+  return new URLSearchParams(search).has('department')
+    ? <Navigate to={{ pathname: '/organization/directory', search }} replace />
+    : <OrganizationTree />;
 }

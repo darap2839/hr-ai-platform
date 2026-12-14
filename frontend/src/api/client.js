@@ -32,6 +32,13 @@ const getAuthHeaders = () => {
   return {};
 };
 
+async function responseError(response) {
+  const body = await response.json().catch(() => null);
+  const detail = body?.detail;
+  const message = typeof detail === 'string' ? detail : `Request failed: ${response.status}`;
+  return Object.assign(new Error(message), { status: response.status, detail });
+}
+
 export async function apiRequest(path, options = {}) {
   const authHeaders = getAuthHeaders();
   
@@ -44,16 +51,7 @@ export async function apiRequest(path, options = {}) {
     ...options,
   });
 
-  if (!response.ok) {
-    let message = `Request failed: ${response.status}`;
-    try {
-      const body = await response.json();
-      message = body.detail || message;
-    } catch {
-      // Keep default message when the response is not JSON.
-    }
-    throw new Error(message);
-  }
+  if (!response.ok) throw await responseError(response);
 
   return response.json();
 }
@@ -208,16 +206,7 @@ export const documentsApi = {
       headers: getAuthHeaders(),
       body: formData,
     }).then(async (response) => {
-      if (!response.ok) {
-        let message = `Request failed: ${response.status}`;
-        try {
-          const body = await response.json();
-          message = body.detail || message;
-        } catch {
-          // Keep default message when the response is not JSON.
-        }
-        throw new Error(message);
-      }
+      if (!response.ok) throw await responseError(response);
       return response.json();
     });
   },
@@ -229,16 +218,7 @@ export const documentsApi = {
       headers: getAuthHeaders(),
       body: formData,
     }).then(async (response) => {
-      if (!response.ok) {
-        let message = `Request failed: ${response.status}`;
-        try {
-          const body = await response.json();
-          message = body.detail || message;
-        } catch {
-          // Keep default message when the response is not JSON.
-        }
-        throw new Error(message);
-      }
+      if (!response.ok) throw await responseError(response);
       return response.json();
     });
   },

@@ -105,16 +105,12 @@ const VacanciesPage = () => {
       salary_to: vacancyData.salary_to ? Number(vacancyData.salary_to) : null,
     };
 
-    try {
-      if (editingId) {
-        await hrApi.updateVacancy(editingId, payload);
-      } else {
-        await hrApi.createVacancy(payload);
-      }
-      await loadVacancies();
-    } catch (err) {
-      throw new Error('Ошибка при сохранении вакансии');
+    if (editingId) {
+      await hrApi.updateVacancy(editingId, payload);
+    } else {
+      await hrApi.createVacancy(payload);
     }
+    await loadVacancies();
   };
 
   const filteredVacancies = useMemo(() => 

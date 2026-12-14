@@ -26,6 +26,32 @@ from app.services.document_version_service import (
 )
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
+
+def read_document_upload(file: UploadFile) -> bytes:
+    """Validate shared preview and storage constraints before reading the upload."""
+    filename = file.filename or ""
+    if Path(filename).suffix.lower() not in {".pdf", ".docx", ".txt"}:
+        raise HTTPException(status_code=415, detail="Выберите файл PDF, DOCX или TXT.")
+    if len(filename) > 200 or len(file.content_type or "") > 100:
+        raise HTTPException(status_code=422, detail="Имя или тип файла слишком длинные.")
+    file_bytes = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(file_bytes) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Размер файла превышает 10 МБ.")
+    if not file_bytes:
+        raise HTTPException(status_code=422, detail="Загруженный файл пуст.")
+    return file_bytes
+
+
+def validate_document_fields(title: Optional[str], department: Optional[str], role: Optional[str]) -> str:
+    """Validate metadata before storage or versioning."""
+    title = (title or "").strip()
+    if not title or len(title) > 200:
+        raise HTTPException(status_code=422, detail="Укажите название документа длиной до 200 символов.")
+    if any(value and len(value) > 100 for value in (department, role)):
+        raise HTTPException(status_code=422, detail="Отдел и должность должны содержать не более 100 символов.")
+    return title
 
 
 @router.post("/preview")
@@ -33,16 +59,7 @@ def preview_document(file: UploadFile = File(...)):
     """Извлечь редактируемые данные из файла без создания документа."""
     try:
         filename = file.filename or ""
-        extension = Path(filename).suffix.lower()
-        if extension not in {".pdf", ".docx", ".txt"}:
-            raise HTTPException(
-                status_code=415,
-                detail="Поддерживаются только файлы PDF, DOCX и TXT",
-            )
-
-        file_bytes = file.file.read()
-        if not file_bytes:
-            raise HTTPException(status_code=422, detail="Загруженный файл пуст")
+        file_bytes = read_document_upload(file)
 
         content_text = text_extraction_service.extract_text(file_bytes, filename)
         if not content_text or not content_text.strip():
@@ -61,7 +78,7 @@ def preview_document(file: UploadFile = File(...)):
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(status_code=422, detail=f"Не удалось обработать файл: {exc}") from exc
+        raise HTTPException(status_code=422, detail="Не удалось прочитать файл. Проверьте его содержимое.") from exc
 
 
 @router.post("", response_model=DocumentResponse)
@@ -78,19 +95,21 @@ def create_document(
     db: Session = Depends(get_db)
 ):
     """Создать документ с загрузкой файла в MinIO"""
+    title = validate_document_fields(title, department, role)
+    file_path = None
+    committed = False
     try:
         # Валидируем doc_type
         valid_doc_types = ["policy", "procedure", "role_profile", "template", "guide"]
         if doc_type not in valid_doc_types:
             doc_type = "guide"
         
-        file_path = None
         file_name = file.filename if file else None
         file_size = file.size if file else None
         mime_type = file.content_type if file else None
         
         if file:
-            file_bytes = file.file.read()
+            file_bytes = read_document_upload(file)
             file_size = len(file_bytes)
             
             file_path = minio_service.upload_file(
@@ -99,12 +118,10 @@ def create_document(
                 mime_type or "application/octet-stream"
             )
             
-            if file_path:
-                print(f"✅ File uploaded to MinIO: {file_path}")
-                if content_text is None:
-                    content_text = text_extraction_service.extract_text(file_bytes, file_name or "")
-                if content_text:
-                    print(f"✅ Text extracted: {len(content_text)} chars")
+            if not file_path:
+                raise HTTPException(status_code=503, detail="Файловое хранилище недоступно. Повторите загрузку позже.")
+            if content_text is None:
+                content_text = text_extraction_service.extract_text(file_bytes, file_name or "")
         
         db_doc = DocumentModel(
             title=title,
@@ -124,15 +141,16 @@ def create_document(
         
         db.add(db_doc)
         db.commit()
+        committed = True
         db.refresh(db_doc)
         
         return db_doc
         
-    except Exception as e:
+    except Exception:
         db.rollback()
-        import traceback
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=str(e))
+        if file_path and not committed:
+            minio_service.delete_file(file_path)
+        raise
 
 
 @router.get("", response_model=List[DocumentResponse])
@@ -248,6 +266,14 @@ def update_document(
         raise HTTPException(status_code=404, detail="Document not found")
 
     changes = payload.model_dump(exclude_unset=True)
+    if {"title", "department", "role"} & changes.keys():
+        normalized_title = validate_document_fields(
+            changes.get("title", doc.title),
+            changes.get("department"),
+            changes.get("role"),
+        )
+        if "title" in changes:
+            changes["title"] = normalized_title
     if document_has_changes(doc, changes):
         create_document_snapshot(db, doc, changes=changes)
         for field, value in changes.items():

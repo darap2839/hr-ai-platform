@@ -147,6 +147,30 @@
     padding: 0 12px;
     height: 56px;
   }
+
+  .topbar-left, .top-actions {
+    gap: 6px;
+  }
+
+  .topbar .user-name, .topbar .search-trigger span, .topbar .search-trigger kbd,
+  .topbar .notifications-label, .topbar .logout-button span {
+    display: none;
+  }
+
+  .topbar .search-trigger, .topbar .notifications-trigger, .topbar .logout-button {
+    justify-content: center;
+    width: 44px;
+    padding: 0 !important;
+  }
+
+  .topbar-search-dropdown, .topbar-notifications-dropdown {
+    right: 8px !important;
+    max-width: calc(100vw - 16px);
+  }
+
+  .modal-overlay {
+    z-index: 300;
+  }
   
   .topbar-title h1 {
     font-size: 18px !important;

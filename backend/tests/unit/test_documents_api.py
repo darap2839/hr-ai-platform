@@ -119,21 +119,21 @@ def test_permanently_delete_document_keeps_record_when_file_deletion_fails():
     db.commit.assert_not_called()
 
 
-@pytest.mark.parametrize("deleted", [False, True])
-def test_list_documents_applies_deleted_scope(deleted):
-    query = MagicMock()
-    query.filter.return_value = query
-    query.offset.return_value = query
-    query.limit.return_value = query
-    query.all.return_value = []
-    db = MagicMock()
-    db.query.return_value = query
+@pytest.mark.parametrize(("deleted", "expected_title"), [(False, "Active"), (True, "Deleted")])
+def test_list_documents_applies_deleted_scope(test_db, deleted, expected_title):
+    """Check that the query returns only rows belonging to the requested scope."""
+    from app.models import DocumentModel
 
-    list_documents(deleted=deleted, db=db)
+    test_db.add_all([
+        DocumentModel(title="Active", file_path="active.txt", is_deleted=False),
+        DocumentModel(title="Deleted", file_path="deleted.txt", is_deleted=True),
+    ])
+    test_db.commit()
 
-    deleted_expression = query.filter.call_args_list[0].args[0]
-    assert deleted_expression.operator.__name__ == "eq"
-    assert deleted_expression.right.value is deleted
+    with patch("app.api.documents.minio_service.file_exists", return_value=True):
+        documents = list_documents(deleted=deleted, limit=20, offset=0, db=test_db)
+
+    assert [document.title for document in documents] == [expected_title]
 
 
 def test_restore_document_preserves_previous_status():

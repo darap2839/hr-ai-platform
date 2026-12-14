@@ -13,7 +13,7 @@ class CandidateBase(BaseModel):
 
 
 class CandidateCreate(CandidateBase):
-    pass
+    experience_years: int = Field(default=0, ge=0, le=60)
 
 
 class CandidateUpdate(BaseModel):
@@ -21,7 +21,7 @@ class CandidateUpdate(BaseModel):
     email: Optional[EmailStr] = None
     phone: Optional[str] = None
     skills: Optional[List[str]] = None
-    experience_years: Optional[int] = None
+    experience_years: Optional[int] = Field(default=None, ge=0, le=60)
     resume_text: Optional[str] = None
 
 

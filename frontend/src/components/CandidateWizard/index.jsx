@@ -1,7 +1,8 @@
 import { useState, useRef } from 'react';
 import { X, Upload, ArrowLeft, ArrowRight, Check, FileText } from 'lucide-react';
-import { PDFParse } from 'pdf-parse';
-import mammoth from 'mammoth';
+import { documentsApi } from '../../api/client';
+import { FieldError, FormError, fieldErrorProps } from '../FormError';
+import { documentFileError, documentRequestError, emailError, fullNameError, normalizeName, phoneError } from '../../utils/formValidation';
 
 const emptyCandidate = { full_name: '', email: '', phone: '', skills: '', experience_years: '', resume_text: '' };
 
@@ -42,15 +43,6 @@ function hasResumeSignals(text) {
   return resumeMarkers.some(marker => lower.includes(marker)) || /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(text);
 }
 
-function buildFallbackEmail(fullName) {
-  const slug = normalize(fullName)
-    .toLowerCase()
-    .replace(/ё/g, 'e')
-    .replace(/[^a-zа-я0-9]+/gi, '.')
-    .replace(/^\.+|\.+$/g, '') || 'candidate';
-  return `${slug}.${Date.now()}@candidate.local`;
-}
-
 function extractFullName(text) {
   const lines = text
     .split('\n')
@@ -89,121 +81,81 @@ function extractFullName(text) {
 
 function extractExperienceYears(text) {
   const patterns = [
-    /опыт(?:\s+работы)?\s*[:\-]?\s*(\d{1,2})\s*(?:год|года|лет)/i,
-    /(\d{1,2})\s*(?:год|года|лет)\s+(?:опыта|коммерческого опыта|работы)/i,
+    /опыт(?:\s+работы)?\s*:?\s*(-?\d+)\s*(?:год|года|лет)/i,
+    /(-?\d+)\s*(?:год|года|лет)\s+(?:опыта|коммерческого опыта|работы)/i,
   ];
 
   for (const pattern of patterns) {
     const match = text.match(pattern);
-    if (match?.[1]) return String(Math.min(Number(match[1]), 60));
+    if (match?.[1]) return match[1];
   }
 
-  return '0';
+  return '';
 }
 
-export default function CandidateWizard({ onClose, onSave }) {
-  const [step, setStep] = useState(1);
-  const [candidate, setCandidate] = useState(emptyCandidate);
+const candidateFields = [
+  ['full_name', 'ФИО *', 'text'],
+  ['email', 'Email *', 'email'],
+  ['phone', 'Телефон', 'tel'],
+  ['experience_years', 'Опыт (лет)', 'number'],
+  ['skills', 'Навыки', 'text'],
+];
+
+export default function CandidateWizard({ onClose, onSave, initialData }) {
+  const [step, setStep] = useState(initialData ? 2 : 1);
+  const [candidate, setCandidate] = useState(() => Object.fromEntries(
+    Object.keys(emptyCandidate).map(field => [field, initialData?.[field] ?? emptyCandidate[field]]),
+  ));
   const [dragActive, setDragActive] = useState(false);
   const [processing, setProcessing] = useState(false);
-  const [processingStatus, setProcessingStatus] = useState('');
+  const [fileError, setFileError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [saveError, setSaveError] = useState('');
   const fileInputRef = useRef(null);
 
+  const processingFile = useRef(false);
+
   const processFile = async (file) => {
-    setProcessing(true);
-    setProcessingStatus(`Чтение файла: ${file.name}...`);
-    try {
-      let text = '';
-      const fileName = file.name.toLowerCase();
-
-      if (fileName.endsWith('.pdf')) {
-        setProcessingStatus('Парсинг PDF...');
-        try {
-          const arrayBuffer = await file.arrayBuffer();
-          const uint8Array = new Uint8Array(arrayBuffer);
-          const parser = new PDFParse({ data: uint8Array });
-          const textResult = await parser.getText();
-          text = textResult.text;
-          await parser.destroy();
-        } catch (pdfError) {
-          console.warn('PDF parsing failed, using mock data:', pdfError.message);
-          // Mock data для демонстрации при ошибке парсинга
-          text = `Mock Resume Data
-
-Имя: Иван Иванов
-Email: ivanov@example.com
-Телефон: +7 999 123-45-67
-
-Навыки:
-- Python, Django, FastAPI
-- PostgreSQL, Redis
-- Docker, Kubernetes
-- Git, CI/CD
-
-Опыт работы:
-Senior Python Developer - 5 лет
-Разработка веб-приложений, микросервисов, работа с базами данных.
-
-Образование:
-Высшее техническое, МГУ`;
-        }
-      } else if (fileName.endsWith('.doc') || fileName.endsWith('.docx')) {
-        setProcessingStatus('Парсинг Word документа...');
-        const arrayBuffer = await file.arrayBuffer();
-        const result = await mammoth.extractRawText({ arrayBuffer });
-        text = result.value;
-      } else if (fileName.endsWith('.txt')) {
-        setProcessingStatus('Чтение текстового файла...');
-        text = await file.text();
-      } else {
-        throw new Error('Неподдерживаемый формат. Используйте PDF, DOC, DOCX или TXT.');
-      }
-
-      if (!text || text.trim().length === 0) throw new Error('Не удалось извлечь текст из файла.');
-      await parseCandidateFromResume(text);
-    } catch (err) {
-      console.error('File processing error:', err);
-      alert('Ошибка при обработке файла: ' + err.message);
-      setProcessing(false);
+    if (processingFile.current) return;
+    setFileError('');
+    const invalidFile = documentFileError(file);
+    if (invalidFile) {
+      setFileError(invalidFile);
+      return;
     }
-  };
 
-  const parseCandidateFromResume = async (text) => {
-    setProcessingStatus('Анализирую документ...');
+    processingFile.current = true;
+    setProcessing(true);
     try {
+      const { content_text: text } = await documentsApi.previewDocument(file);
+      if (typeof text !== 'string' || !text.trim()) {
+        throw new Error('Не удалось извлечь текст из файла.');
+      }
       if (isPracticeReview(text) && !hasResumeSignals(text)) {
-        throw new Error('Документ похож на отзыв о практике, а не на резюме кандидата. Загрузите резюме или заполните кандидата вручную.');
+        throw new Error('Загрузите резюме кандидата или заполните данные вручную.');
       }
 
-      const fullName = extractFullName(text);
       const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
       const phoneMatch = text.match(/(?:\+?\d[\d\s().-]{8,}\d)/);
-      const foundSkills = techKeywords.filter(tech => text.toLowerCase().includes(tech.toLowerCase()));
+      const lowerText = text.toLowerCase();
+      const foundSkills = techKeywords.filter(tech => lowerText.includes(tech.toLowerCase()));
 
-      const parsedCandidate = {
-        full_name: fullName,
+      setCandidate({
+        full_name: extractFullName(text),
         email: emailMatch ? emailMatch[0].toLowerCase() : '',
         phone: phoneMatch ? phoneMatch[0].trim() : '',
         experience_years: extractExperienceYears(text),
         skills: foundSkills.join(', '),
         resume_text: text,
-      };
-
-      if (!parsedCandidate.full_name) {
-        throw new Error('Не удалось определить ФИО кандидата. Проверьте, что загружен именно файл резюме.');
-      }
-      if (!parsedCandidate.email) {
-        parsedCandidate.email = buildFallbackEmail(parsedCandidate.full_name);
-        setProcessingStatus('Email не найден — создан временный адрес, проверьте его перед сохранением.');
-      }
-
-      setCandidate(parsedCandidate);
-      setProcessingStatus('Данные извлечены. Проверьте их перед сохранением.');
-      setTimeout(() => setStep(2), 800);
-    } catch (err) {
-      alert('Ошибка при обработке резюме: ' + err.message);
+      });
+      setStep(2);
+      setErrors({});
+      setSaveError('');
+    } catch (error) {
+      setFileError(documentRequestError(error, 'Не удалось прочитать резюме. Попробуйте выбрать другой файл.'));
     } finally {
+      processingFile.current = false;
       setProcessing(false);
     }
   };
@@ -221,24 +173,50 @@ Senior Python Developer - 5 лет
     if (e.dataTransfer.files?.[0]) await processFile(e.dataTransfer.files[0]);
   };
 
-  const nextStep = () => {
-    if (step === 1 && candidate.full_name && candidate.email) setStep(2);
-    else if (step === 1) alert('Пожалуйста, заполните имя и email');
+  const updateField = (field, value) => {
+    setCandidate(current => ({ ...current, [field]: value }));
+    setErrors(current => ({ ...current, [field]: '' }));
+    setSaveError('');
   };
 
-  const prevStep = () => setStep(prev => Math.max(prev - 1, 1));
-
-  const handleSave = async () => {
-    if (!candidate.full_name || !candidate.email) {
-      alert('Пожалуйста, заполните имя и email');
+  const handleSave = async event => {
+    event.preventDefault();
+    if (saving) return;
+    const form = event.currentTarget;
+    const experience = String(candidate.experience_years);
+    const invalidExperience = form.elements.experience_years.validity.badInput
+      || (experience !== '' && (!/^\d+$/.test(experience) || Number(experience) > 60));
+    const nextErrors = {
+      full_name: fullNameError(candidate.full_name),
+      email: emailError(candidate.email, true),
+      phone: phoneError(candidate.phone),
+      experience_years: invalidExperience ? 'Введите целое число от 0 до 60.' : '',
+    };
+    setErrors(nextErrors);
+    setSaveError('');
+    const firstInvalid = Object.keys(nextErrors).find(field => nextErrors[field]);
+    if (firstInvalid) {
+      form.elements[firstInvalid].focus();
       return;
     }
     setSaving(true);
     try {
-      await onSave(candidate);
+      await onSave({
+        ...candidate,
+        full_name: normalizeName(candidate.full_name),
+        email: candidate.email.trim(),
+        phone: candidate.phone.trim(),
+      });
       setStep(3);
     } catch (err) {
-      alert('Ошибка при сохранении: ' + err.message);
+      const emailIssue = (Array.isArray(err.detail) && err.detail.some(issue => issue.loc?.at(-1) === 'email'))
+        || ([400, 409].includes(err.status) && /email|почт/i.test(err.message));
+      if (emailIssue) {
+        setErrors({ email: err.status === 422 ? 'Проверьте адрес электронной почты.' : err.message });
+        form.elements.email.focus();
+      } else {
+        setSaveError(documentRequestError(err, 'Проверьте данные и повторите сохранение.'));
+      }
     } finally {
       setSaving(false);
     }
@@ -246,10 +224,10 @@ Senior Python Developer - 5 лет
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={e => e.stopPropagation()} style={{ maxWidth: '700px' }}>
+      <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby="candidate-wizard-title" onClick={e => e.stopPropagation()} style={{ maxWidth: '700px' }}>
         <div className="modal-header">
-          <h2>Добавить кандидата</h2>
-          <button className="icon-button" onClick={onClose}><X size={20} /></button>
+          <h2 id="candidate-wizard-title">{initialData ? 'Редактировать кандидата' : 'Добавить кандидата'}</h2>
+          <button className="icon-button" onClick={onClose} aria-label="Закрыть форму кандидата"><X size={20} /></button>
         </div>
 
         <div style={{ padding: '20px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
@@ -291,13 +269,17 @@ Senior Python Developer - 5 лет
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".pdf,.doc,.docx,.txt"
-                onChange={async e => { if (e.target.files?.[0]) await processFile(e.target.files[0]); }}
+                accept=".pdf,.docx,.txt"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = '';
+                  if (file) void processFile(file);
+                }}
                 style={{ display: 'none' }}
               />
               {processing ? (
                 <div>
-                  <div style={{ fontSize: '18px', fontWeight: '500', marginBottom: '8px' }}>{processingStatus}</div>
+                  <div style={{ fontSize: '18px', fontWeight: '500', marginBottom: '8px' }}>Извлечение текста резюме…</div>
                   <div style={{ color: '#64748b' }}>Пожалуйста, подождите</div>
                 </div>
               ) : (
@@ -305,45 +287,45 @@ Senior Python Developer - 5 лет
                   <Upload size={40} color="#0b73ff" style={{ marginBottom: '12px' }} />
                   <p style={{ margin: '0 0 8px 0', fontWeight: '500', fontSize: '16px' }}>Перетащите файл сюда</p>
                   <p style={{ margin: '0 0 16px 0', fontSize: '13px', color: '#64748b' }}>или кликните для выбора</p>
-                  <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8' }}>PDF, DOC, DOCX, TXT</p>
+                  <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>PDF, DOCX, TXT, до 10 МБ</p>
                 </div>
               )}
             </div>
+            {fileError && <div style={{ marginTop: '12px' }}><FormError title="Резюме не загружено" message={fileError} /></div>}
           </div>
         )}
 
         {step === 2 && (
-          <div style={{ padding: '24px' }}>
+          <form id="candidate-form" noValidate onSubmit={handleSave} style={{ padding: '24px' }}>
             <h3 style={{ marginBottom: '16px' }}>Проверьте данные кандидата</h3>
             <div style={{ display: 'grid', gap: '16px' }}>
+              <FormError message={Object.values(errors).some(Boolean) ? 'Исправьте отмеченные поля и повторите сохранение.' : ''} />
+              <FormError title="Кандидат не сохранён" message={saveError} />
+              {candidateFields.map(([field, label, type]) => {
+                const id = 'candidate-' + field;
+                return (
+                  <div key={field}>
+                    <label htmlFor={id} style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>{label}</label>
+                    <input
+                      {...fieldErrorProps(id, errors[field])}
+                      name={field}
+                      type={type}
+                      required={field === 'full_name' || field === 'email'}
+                      {...(type === 'number' ? { min: 0, max: 60, step: 1 } : {})}
+                      value={candidate[field]}
+                      onChange={e => updateField(field, e.target.value)}
+                      style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                    />
+                    <FieldError id={id} message={errors[field]} />
+                  </div>
+                );
+              })}
               <div>
-                <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>ФИО *</label>
-                <input value={candidate.full_name} onChange={e => setCandidate({ ...candidate, full_name: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }} />
-              </div>
-              <div>
-                <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Email *</label>
-                <input type="email" value={candidate.email} onChange={e => setCandidate({ ...candidate, email: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }} />
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                <div>
-                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Телефон</label>
-                  <input value={candidate.phone} onChange={e => setCandidate({ ...candidate, phone: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }} />
-                </div>
-                <div>
-                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Опыт (лет)</label>
-                  <input type="number" min="0" max="60" value={candidate.experience_years} onChange={e => setCandidate({ ...candidate, experience_years: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }} />
-                </div>
-              </div>
-              <div>
-                <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Навыки</label>
-                <input value={candidate.skills} onChange={e => setCandidate({ ...candidate, skills: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }} />
-              </div>
-              <div>
-                <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Резюме</label>
-                <textarea value={candidate.resume_text} onChange={e => setCandidate({ ...candidate, resume_text: e.target.value })} rows={6} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }} />
+                <label htmlFor="candidate-resume-text" style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Резюме</label>
+                <textarea id="candidate-resume-text" value={candidate.resume_text} onChange={e => setCandidate({ ...candidate, resume_text: e.target.value })} rows={6} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }} />
               </div>
             </div>
-          </div>
+          </form>
         )}
 
         {step === 3 && (
@@ -351,20 +333,20 @@ Senior Python Developer - 5 лет
             <div style={{ width: '80px', height: '80px', background: '#d1fae5', borderRadius: '50%', display: 'grid', placeItems: 'center', margin: '0 auto 24px' }}>
               <Check size={40} color="#166534" />
             </div>
-            <h2 style={{ marginBottom: '12px' }}>Кандидат добавлен!</h2>
+            <h2 style={{ marginBottom: '12px' }}>{initialData ? 'Изменения сохранены!' : 'Кандидат добавлен!'}</h2>
             <p style={{ color: '#64748b', marginBottom: '24px' }}>Данные успешно сохранены</p>
           </div>
         )}
 
         <div style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between' }}>
-          {step > 1 && step < 3 ? (
-            <button onClick={prevStep} className="secondary-button"><ArrowLeft size={18} /> Назад</button>
+          {step === 2 && !initialData ? (
+            <button onClick={() => setStep(1)} className="secondary-button"><ArrowLeft size={18} /> Назад</button>
           ) : <div />}
           {step === 1 && !processing && (
-            <button onClick={nextStep} className="primary-button" disabled={!candidate.full_name || !candidate.email}>Далее <ArrowRight size={18} /></button>
+            <button onClick={() => setStep(2)} className="secondary-button">Заполнить вручную <ArrowRight size={18} /></button>
           )}
           {step === 2 && (
-            <button onClick={handleSave} className="primary-button" disabled={saving} style={{ background: saving ? '#94a3b8' : '#166534' }}>
+            <button type="submit" form="candidate-form" className="primary-button" disabled={saving} style={{ background: saving ? '#94a3b8' : '#166534' }}>
               {saving ? 'Сохранение...' : <><Check size={18} /> Сохранить кандидата</>}
             </button>
           )}

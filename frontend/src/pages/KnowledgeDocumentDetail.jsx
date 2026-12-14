@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Calendar, ChevronRight, Download, FileText, Folder, History, Pencil, RotateCcw, Save, Tag, X } from 'lucide-react';
 import { documentsApi } from '../api/client';
+import { FormError } from '../components/FormError';
+import { documentFieldsError, documentRequestError } from '../utils/formValidation';
 
 const typeLabels = {
   policy: 'Политика',
@@ -79,14 +81,16 @@ export default function KnowledgeDocumentDetail() {
 
   const saveDocument = async (event) => {
     event.preventDefault();
+    const invalid = documentFieldsError(formData);
+    setError(invalid);
+    if (invalid || saving) return;
     setSaving(true);
-    setError('');
     try {
-      const updated = await documentsApi.updateDocument(documentItem.id, formData);
+      const updated = await documentsApi.updateDocument(documentItem.id, { ...formData, title: formData.title.trim() });
       setDocumentItem(updated);
       setEditing(false);
     } catch (saveError) {
-      setError(saveError.message || 'Не удалось сохранить изменения');
+      setError(documentRequestError(saveError, 'Не удалось сохранить изменения. Повторите попытку.'));
     } finally {
       setSaving(false);
     }
@@ -214,10 +218,10 @@ export default function KnowledgeDocumentDetail() {
         </span>
       </div>
 
-      {error && <div className="login-error" role="alert">{error}</div>}
+      <FormError title="Ошибка документа" message={error} focus={editing} />
 
       {editing ? (
-        <form className="card knowledge-document-editor" onSubmit={saveDocument}>
+        <form className="card knowledge-document-editor" noValidate onSubmit={saveDocument}>
           <label><span>Название *</span><input required value={formData.title} onChange={event => setFormData({ ...formData, title: event.target.value })} /></label>
           <label><span>Описание</span><textarea rows={3} value={formData.description} onChange={event => setFormData({ ...formData, description: event.target.value })} /></label>
           <div className="knowledge-document-editor-row">
