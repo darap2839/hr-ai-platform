@@ -1,7 +1,20 @@
 import { useState, useRef, useEffect } from 'react';
 import { X, Sparkles, Upload, ArrowLeft, ArrowRight, Check, MessageSquare } from 'lucide-react';
+import { apiRequest, documentsApi } from '../../api/client';
+import { FieldError, FormError, fieldErrorProps } from '../FormError';
+import { documentFileError, documentRequestError } from '../../utils/formValidation';
+import {
+  asksAboutQualificationStandard,
+  asksForVacancyDraft,
+  isReadableVacancyAdvice,
+  parseVacancyDraft,
+  readExplicitVacancy,
+  requirementsClarification,
+  vacancySource,
+} from './vacancyAssistant';
 
 const emptyVacancy = { title: '', department: '', description: '', required_skills: '', salary_from: '', salary_to: '' };
+const maxSalary = 2147483647;
 
 export default function VacancyWizard({ onClose, onSave, initialVacancy = null, isEditing = false, pageMode = false }) {
   const [step, setStep] = useState(initialVacancy ? 2 : 1);
@@ -20,6 +33,9 @@ export default function VacancyWizard({ onClose, onSave, initialVacancy = null, 
   const [dragActive, setDragActive] = useState(false);
   const [aiProcessing, setAiProcessing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [saveError, setSaveError] = useState('');
+  const [fileError, setFileError] = useState('');
   const [chatMessages, setChatMessages] = useState(() => [
     {
       type: 'bot',
@@ -39,81 +55,76 @@ export default function VacancyWizard({ onClose, onSave, initialVacancy = null, 
   }, [chatMessages]);
 
   const requestAI = async (messages, maxTokens = 256) => {
-    const response = await fetch('/api/ai/chat', {
+    const result = await apiRequest('/api/ai/chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify({ messages, max_tokens: maxTokens })
+      body: JSON.stringify({ messages, max_tokens: maxTokens }),
     });
-
-    if (!response.ok) {
-      let detail = '';
-      try {
-        const errorBody = await response.json();
-        detail = errorBody.detail || '';
-      } catch {
-        // Keep the user-facing error generic if the response is not JSON.
-      }
-      throw new Error(detail || `AI API вернул HTTP ${response.status}`);
-    }
-
-    const result = await response.json();
     const answer = result.choices?.[0]?.message?.content?.trim();
     if (!answer) throw new Error('AI Engine вернул пустой ответ');
     return answer;
   };
 
-  const extractVacancy = async (text) => {
-    const answer = await requestAI([
-      {
-        role: 'system',
-        content: 'Ты помощник HR-платформы. Извлеки из сообщения данные вакансии и верни только один корректный JSON-объект без Markdown и пояснений. Поля: title, department, description, required_skills, salary_from, salary_to. Все значения должны быть строками. Если значение не указано, оставь пустую строку. Не придумывай зарплату, навыки или условия, которых нет в исходном тексте. Если должность указана, но отдел не указан, предложи логичный отдел на русском языке.'
-      },
-      { role: 'user', content: text }
-    ], 400);
+  const postAssistantReply = text => {
+    setChatMessages(previous => [...previous, { type: 'bot', text }]);
+  };
 
-    const jsonText = answer.match(/\{[\s\S]*\}/)?.[0];
-    if (!jsonText) throw new Error('Не удалось получить структурированные данные вакансии от AI');
-    const parsed = JSON.parse(jsonText);
-    const result = {
-      title: String(parsed.title || ''),
-      department: String(parsed.department || ''),
-      description: String(parsed.description || ''),
-      required_skills: String(parsed.required_skills || ''),
-      salary_from: String(parsed.salary_from || ''),
-      salary_to: String(parsed.salary_to || '')
-    };
-    if (!result.title || !result.department) {
-      throw new Error('AI не смог определить название вакансии и отдел. Уточните описание и попробуйте ещё раз.');
+  const extractVacancy = async (source) => {
+    const explicit = readExplicitVacancy(source);
+    let draft = explicit;
+    if (!explicit.title) {
+      const answer = await requestAI([
+        {
+          role: 'system',
+          content: 'Извлеки данные о вакансии из текста пользователя. Верни только JSON с четырьмя строками: title, department, description, required_skills. Копируй факты из исходного текста. Для отсутствующего значения используй пустую строку. Не добавляй своих компаний, отделов, условий, зарплат или навыков.'
+        },
+        { role: 'user', content: source }
+      ], 256);
+      draft = parseVacancyDraft(answer, source, explicit);
     }
-    setVacancy(result);
-    setChatMessages(prev => [...prev, {
-      type: 'bot',
-      text: 'Черновик вакансии подготовлен на основе вашего описания. Проверьте и при необходимости исправьте поля на следующем шаге.'
-    }]);
+
+    if (!draft.title) {
+      postAssistantReply('Напишите название должности или добавьте строку «Должность: …».');
+      return;
+    }
+    setVacancy(draft);
+    postAssistantReply('Черновик открыт. Проверьте заполненные поля и внесите недостающие сведения.');
     setStep(2);
   };
 
   const parseVacancyFromText = async (text, { createVacancy = false } = {}) => {
     setAiProcessing(true);
     try {
+      if (createVacancy || asksForVacancyDraft(text)) {
+        const source = vacancySource(chatMessages, text, createVacancy);
+        if (!source) {
+          postAssistantReply('Для карточки укажите название должности. Если известны отдел, обязанности и навыки, добавьте их.');
+          return;
+        }
+        await extractVacancy(source);
+        return;
+      }
+      if (asksAboutQualificationStandard(text)) {
+        postAssistantReply(requirementsClarification);
+        return;
+      }
+
+      const conversation = chatMessages.slice(1).slice(-6).map(message => ({
+        role: message.type === 'user' ? 'user' : 'assistant',
+        content: message.text
+      }));
       const answer = await requestAI([
         {
           role: 'system',
-          content: 'Ты русскоязычный помощник HR-платформы для предприятия радиоэлектронной отрасли. Отвечай грамотно, кратко и только на русском языке. Отвечай на вопрос пользователя по существу. Не утверждай, что анализировал файл или подготовил вакансию, если этого не делал.'
+          content: 'Ты помощник HR по подготовке вакансий. Отвечай по-русски, короткими фразами. Учитывай предыдущие реплики. Если не хватает сведений, задай один уточняющий вопрос. Не выдумывай работодателя, обязанности, зарплату или условия. Для списка требований используй короткие пункты. Таблицы не используй.'
         },
+        ...conversation,
         { role: 'user', content: text }
-      ]);
-      setChatMessages(prev => [...prev, { type: 'bot', text: answer }]);
-
-      const explicitVacancyRequest = /(?:создай|составь|подготовь|оформи)\s+(?:мне\s+)?ваканс|ваканси\w*\s+(?:для|на|по)/i.test(text);
-      if (createVacancy || explicitVacancyRequest) {
-        await extractVacancy(text);
-      }
+      ], 192);
+      postAssistantReply(isReadableVacancyAdvice(answer)
+        ? answer
+        : 'Уточните должность и направление работ. По этим данным я смогу предложить требования для черновика.');
     } catch (err) {
-      setChatMessages(prev => [...prev, {
-        type: 'bot',
-        text: `Не удалось получить ответ от AI. ${err.message || 'Проверьте, что AI Engine запущен, и попробуйте ещё раз.'}`
-      }]);
+      postAssistantReply('Не удалось обработать запрос. ' + (err.message || 'Попробуйте ещё раз.'));
     } finally {
       setAiProcessing(false);
     }
@@ -308,6 +319,24 @@ export default function VacancyWizard({ onClose, onSave, initialVacancy = null, 
     await parseVacancyFromText(text, { createVacancy: true });
   };
 
+  const readFile = async file => {
+    const invalidFile = documentFileError(file);
+    setFileError(invalidFile);
+    if (invalidFile) return;
+    try {
+      const text = /\.txt$/i.test(file.name)
+        ? await file.text()
+        : (await documentsApi.previewDocument(file)).content_text;
+      if (!text?.trim()) {
+        setFileError('В файле нет текста. Выберите другой файл или заполните карточку вручную.');
+        return;
+      }
+      await handleFileProcess(text);
+    } catch (error) {
+      setFileError(documentRequestError(error, 'Не удалось прочитать файл вакансии.'));
+    }
+  };
+
   const handleDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -319,45 +348,60 @@ export default function VacancyWizard({ onClose, onSave, initialVacancy = null, 
     e.stopPropagation();
     setDragActive(false);
     
-    if (e.dataTransfer.files?.[0]) {
-      try {
-        const text = await e.dataTransfer.files[0].text();
-        handleFileProcess(text);
-      } catch {
-        setChatMessages(prev => [...prev, { type: 'bot', text: 'Не удалось прочитать файл.' }]);
-      }
-    }
+    if (e.dataTransfer.files?.[0]) await readFile(e.dataTransfer.files[0]);
   };
 
   const nextStep = () => {
-    if (step === 1 && vacancy.title && vacancy.department) {
-      setStep(2);
-    } else if (step === 1) {
-      alert('Пожалуйста, заполните хотя бы название и отдел');
-    }
+    setErrors({});
+    setSaveError('');
+    setStep(2);
   };
 
   const prevStep = () => setStep(prev => Math.max(prev - 1, 1));
 
-  const handleSave = async () => {
-    if (!vacancy.title || !vacancy.department) {
-      alert('Пожалуйста, заполните название и отдел');
-      return;
-    }
+  const editField = (field, value) => {
+    setVacancy(current => ({ ...current, [field]: value }));
+    setErrors(current => field.startsWith('salary_')
+      ? { ...current, salary_from: '', salary_to: '' }
+      : { ...current, [field]: '' });
+    setSaveError('');
+  };
 
-    if (vacancy.salary_from !== '' && vacancy.salary_from !== null
-      && vacancy.salary_to !== '' && vacancy.salary_to !== null
-      && Number(vacancy.salary_from) > Number(vacancy.salary_to)) {
-      alert('Проверьте зарплатную вилку: «Зарплата от» не может быть больше «Зарплата до». Исправьте значения перед сохранением.');
+  const handleSave = async event => {
+    event.preventDefault();
+    if (saving) return;
+    const form = event.currentTarget;
+    const title = vacancy.title.trim();
+    const department = vacancy.department.trim();
+    const from = vacancy.salary_from;
+    const to = vacancy.salary_to;
+    const salaryError = field => form.elements[field].validity.badInput
+      || (vacancy[field] !== '' && (!/^\d+$/.test(String(vacancy[field])) || Number(vacancy[field]) > maxSalary))
+      ? 'Введите целую сумму от 0 до 2 147 483 647 ₽ или оставьте поле пустым.'
+      : '';
+    const nextErrors = {
+      title: title.length < 3 || title.length > 255 ? 'Введите название вакансии длиной от 3 до 255 символов.' : '',
+      department: department.length < 2 || department.length > 100 ? 'Введите название отдела длиной от 2 до 100 символов.' : '',
+      salary_from: salaryError('salary_from'),
+      salary_to: salaryError('salary_to'),
+    };
+    if (!nextErrors.salary_from && !nextErrors.salary_to && from !== '' && to !== '' && Number(from) > Number(to)) {
+      nextErrors.salary_to = 'Верхняя граница зарплаты должна быть не меньше нижней.';
+    }
+    setErrors(nextErrors);
+    setSaveError('');
+    const firstInvalid = Object.keys(nextErrors).find(field => nextErrors[field]);
+    if (firstInvalid) {
+      form.elements[firstInvalid].focus();
       return;
     }
 
     setSaving(true);
     try {
-      await onSave(vacancy);
+      await onSave({ ...vacancy, title, department });
       setStep(3);
     } catch (err) {
-      alert('Ошибка при сохранении: ' + err.message);
+      setSaveError(documentRequestError(err, 'Проверьте данные и повторите сохранение.'));
     } finally {
       setSaving(false);
     }
@@ -432,7 +476,7 @@ export default function VacancyWizard({ onClose, onSave, initialVacancy = null, 
         {/* Step 1: Input */}
         {step === 1 && (
           <div style={{ padding: '24px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+            <div className="vacancy-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
               {/* Chat Interface */}
               <div style={{ border: '1px solid #e2e8f0', borderRadius: '12px', display: 'flex', flexDirection: 'column', height: '52vh', minHeight: '360px', maxHeight: '65vh', fontSize: '16px' }}>
                 <div style={{ padding: '12px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontWeight: '500' }}>
@@ -452,8 +496,8 @@ export default function VacancyWizard({ onClose, onSave, initialVacancy = null, 
                   <div ref={chatEndRef} />
                 </div>
                 <div style={{ padding: '12px', borderTop: '1px solid #e2e8f0', display: 'flex', gap: '8px' }}>
-                  <input
-                    type="text"
+                  <textarea
+                    rows={1}
                     value={chatInput}
                     onChange={e => setChatInput(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), handleSendMessage())}
@@ -477,17 +521,17 @@ export default function VacancyWizard({ onClose, onSave, initialVacancy = null, 
                   display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'
                 }}
               >
-                <input ref={fileInputRef} type="file" accept=".txt,.doc,.docx" onChange={async e => {
-                  if (e.target.files?.[0]) {
-                    const text = await e.target.files[0].text();
-                    handleFileProcess(text);
-                  }
+                <input ref={fileInputRef} type="file" accept=".txt,.docx,.pdf" onChange={e => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) void readFile(file);
                 }} style={{ display: 'none' }} />
                 <Upload size={40} color="#0b73ff" style={{ marginBottom: '12px' }} />
                 <p style={{ margin: '0 0 8px 0', fontWeight: '500' }}>Перетащите файл сюда</p>
-                <p style={{ margin: 0, fontSize: '13px', color: '#64748b' }}>или кликните для выбора</p>
+                <p style={{ margin: 0, fontSize: '13px', color: '#64748b' }}>или кликните для выбора. PDF, DOCX, TXT, до 10 МБ</p>
               </div>
             </div>
+            <FormError title="Файл вакансии не загружен" message={fileError} />
           </div>
         )}
 
@@ -495,45 +539,58 @@ export default function VacancyWizard({ onClose, onSave, initialVacancy = null, 
         {step === 2 && (
           <div style={{ padding: isEditing ? '24px' : '24px' }}>
             <h3 style={{ marginBottom: '16px' }}>{isEditing ? 'Данные вакансии' : 'Проверьте данные вакансии'}</h3>
-            <div style={{
+            {!isEditing && !vacancy.department && (
+              <p style={{ color: '#64748b', marginTop: 0 }}>Укажите отдел перед сохранением вакансии.</p>
+            )}
+            <div className="vacancy-form-grid" style={{
               display: 'grid',
               gridTemplateColumns: isEditing ? 'minmax(0, 1.15fr) minmax(300px, 0.85fr)' : '1fr',
               gap: '24px',
               alignItems: 'stretch'
             }}>
-            <div style={{ display: 'grid', gap: '16px', minWidth: 0 }}>
+            <form id="vacancy-form" noValidate onSubmit={handleSave} style={{ display: 'grid', gap: '16px', minWidth: 0 }}>
+              <FormError message={Object.values(errors).some(Boolean) ? 'Исправьте отмеченные поля и повторите сохранение.' : ''} />
+              <FormError title="Вакансия не сохранена" message={saveError} />
               <div>
-                <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Название *</label>
+                <label htmlFor="vacancy-title" style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Название *</label>
                 <input
-                  value={vacancy.title} onChange={e => setVacancy({ ...vacancy, title: e.target.value })}
+                  {...fieldErrorProps('vacancy-title', errors.title)} name="title" required
+                  value={vacancy.title} onChange={e => editField('title', e.target.value)}
                   style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
                 />
+                <FieldError id="vacancy-title" message={errors.title} />
               </div>
               <div>
-                <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Отдел *</label>
+                <label htmlFor="vacancy-department" style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Отдел *</label>
                 <input
-                  value={vacancy.department} onChange={e => setVacancy({ ...vacancy, department: e.target.value })}
+                  {...fieldErrorProps('vacancy-department', errors.department)} name="department" required
+                  value={vacancy.department} onChange={e => editField('department', e.target.value)}
                   style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '15px' }}
                 />
+                <FieldError id="vacancy-department" message={errors.department} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Зарплата от (руб.)</label>
+                  <label htmlFor="vacancy-salary-from" style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Зарплата от (руб.)</label>
                   <input
-                    type="number"
+                    {...fieldErrorProps('vacancy-salary-from', errors.salary_from)} name="salary_from"
+                    type="number" min={0} step={1} max={maxSalary}
                     value={vacancy.salary_from}
-                    onChange={e => setVacancy({ ...vacancy, salary_from: e.target.value })}
+                    onChange={e => editField('salary_from', e.target.value)}
                     style={{ width: '100%', boxSizing: 'border-box', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '15px' }}
                   />
+                  <FieldError id="vacancy-salary-from" message={errors.salary_from} />
                 </div>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Зарплата до (руб.)</label>
+                  <label htmlFor="vacancy-salary-to" style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Зарплата до (руб.)</label>
                   <input
-                    type="number"
+                    {...fieldErrorProps('vacancy-salary-to', errors.salary_to)} name="salary_to"
+                    type="number" min={0} step={1} max={maxSalary}
                     value={vacancy.salary_to}
-                    onChange={e => setVacancy({ ...vacancy, salary_to: e.target.value })}
+                    onChange={e => editField('salary_to', e.target.value)}
                     style={{ width: '100%', boxSizing: 'border-box', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '15px' }}
                   />
+                  <FieldError id="vacancy-salary-to" message={errors.salary_to} />
                 </div>
               </div>
               <div>
@@ -551,7 +608,7 @@ export default function VacancyWizard({ onClose, onSave, initialVacancy = null, 
                   style={{ width: '100%', boxSizing: 'border-box', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '15px', resize: 'vertical' }}
                 />
               </div>
-            </div>
+            </form>
             {isEditing && (
               <div style={{ border: '1px solid #cbd5e1', borderRadius: '12px', display: 'flex', flexDirection: 'column', height: pageMode ? 'calc(100vh - 300px)' : 'min(58vh, 620px)', minHeight: '380px', maxHeight: pageMode ? '900px' : 'none', minWidth: 0, overflow: 'hidden', position: pageMode ? 'sticky' : 'relative', top: pageMode ? '16px' : undefined }}>
                 <div style={{ padding: '12px 14px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -614,13 +671,13 @@ export default function VacancyWizard({ onClose, onSave, initialVacancy = null, 
           ) : <div />}
           
           {step === 1 && (
-            <button onClick={nextStep} className="primary-button" disabled={!vacancy.title || !vacancy.department}>
-              Далее <ArrowRight size={18} />
+            <button onClick={nextStep} className="secondary-button">
+              Заполнить вручную <ArrowRight size={18} />
             </button>
           )}
           
           {step === 2 && (
-            <button onClick={handleSave} className="primary-button" disabled={saving} style={{ background: saving ? '#94a3b8' : '#166534' }}>
+            <button type="submit" form="vacancy-form" className="primary-button" disabled={saving} style={{ background: saving ? '#94a3b8' : '#166534' }}>
               {saving ? 'Сохранение...' : <><Check size={18} /> {isEditing ? 'Сохранить изменения' : 'Сохранить вакансию'}</>}
             </button>
           )}

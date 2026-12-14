@@ -1,5 +1,6 @@
 """Candidate Service - Business logic for candidates"""
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException
 
 from app.schemas import Candidate, CandidateCreate, CandidateUpdate
@@ -49,6 +50,7 @@ class CandidateService:
         """Создать кандидата"""
         # Валидация
         CandidateValidator.validate_create(payload)
+        payload = payload.model_copy(update={"full_name": " ".join(payload.full_name.split())})
         
         # Проверка дубликатов email
         if get_candidate_by_email(db, payload.email):
@@ -80,14 +82,24 @@ class CandidateService:
         
         # Обновление полей
         update_data = payload.model_dump(exclude_unset=True)
+        if payload.full_name is not None:
+            update_data["full_name"] = " ".join(payload.full_name.split())
+        if payload.skills is not None:
+            update_data["skills"] = ",".join(payload.skills)
         for field, value in update_data.items():
-            if value is not None:
+            if value is not None or field == "phone":
                 setattr(candidate, field, value)
         
-        db.commit()
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            if payload.email and get_candidate_by_email(db, payload.email):
+                raise HTTPException(status_code=409, detail="Кандидат с таким email уже существует")
+            raise
         db.refresh(candidate)
-        
-        return Candidate.model_validate(candidate)
+
+        return Candidate.model_validate(CandidateService._normalize_candidate(candidate))
     
     @staticmethod
     def delete_candidate(db: Session, candidate_id: int) -> dict:

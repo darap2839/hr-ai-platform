@@ -19,7 +19,7 @@ describe('API Client', () => {
 
       const result = await apiRequest('/test')
 
-      expect(global.fetch).toHaveBeenCalledWith('', {
+      expect(global.fetch).toHaveBeenCalledWith('/test', {
         headers: {
           'Content-Type': 'application/json',
         },

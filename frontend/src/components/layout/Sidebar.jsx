@@ -26,7 +26,7 @@ export default function Sidebar({ user, isOpen, onToggle }) {
     { label: 'Поддержка', icon: HelpCircle, path: '/support', id: 'nav-support' },
   ];
 
-  const isDirectory = location.pathname === '/organization';
+  const isDirectory = location.pathname === '/organization/directory';
   const selectedDepartment = new URLSearchParams(location.search).get('department') || '';
 
   const isActive = (path) => {
@@ -73,16 +73,16 @@ export default function Sidebar({ user, isOpen, onToggle }) {
           <button
             type="button"
             className="directory-sidebar-back"
-            onClick={() => navigate('/vacancies')}
+            onClick={() => navigate('/organization')}
           >
             <ArrowLeft size={17} />
-            <span className="nav-label">Все разделы</span>
+            <span className="nav-label">Оргструктура</span>
           </button>
 
           <button
             type="button"
             className={`directory-sidebar-all ${!selectedDepartment ? 'active' : ''}`}
-            onClick={() => navigate('/organization')}
+            onClick={() => navigate('/organization/directory')}
           >
             <LayoutGrid size={17} />
             <span className="nav-label">Все сотрудники</span>
@@ -99,7 +99,7 @@ export default function Sidebar({ user, isOpen, onToggle }) {
                 key={department}
                 type="button"
                 className={`sidebar-department-item ${selectedDepartment === department ? 'active' : ''}`}
-                onClick={() => navigate(`/organization?department=${encodeURIComponent(department)}`)}
+                onClick={() => navigate(`/organization/directory?department=${encodeURIComponent(department)}`)}
               >
                 <span className="sidebar-department-dot" />
                 <span>{department}</span>

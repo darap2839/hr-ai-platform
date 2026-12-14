@@ -2,6 +2,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { documentsApi } from '../api/client';
+import { FieldError, FormError, fieldErrorProps } from '../components/FormError';
+import { documentFieldsError, documentFileError, documentRequestError } from '../utils/formValidation';
 import { FileText, Search, Plus, Upload, X, Check, ArrowLeft, MoreVertical, ExternalLink, Download, Archive, ArchiveRestore, Trash2, SlidersHorizontal, Timer } from 'lucide-react';
 
 const TRASH_RETENTION_DAYS = 30;
@@ -569,19 +571,19 @@ function EditDocumentModal({ document: documentItem, onClose, onSubmit }) {
     content_text: documentItem.content_text || ''
   });
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
 
   const handleSave = async (event) => {
     event.preventDefault();
-    if (!formData.title.trim()) {
-      alert('Название документа обязательно');
-      return;
-    }
+    const invalid = documentFieldsError(formData);
+    setFormError(invalid);
+    if (invalid || saving) return;
 
     setSaving(true);
     try {
-      await onSubmit(documentItem.id, formData);
+      await onSubmit(documentItem.id, { ...formData, title: formData.title.trim() });
     } catch (error) {
-      alert('Не удалось сохранить изменения: ' + error.message);
+      setFormError(documentRequestError(error, 'Не удалось сохранить изменения. Повторите попытку.'));
     } finally {
       setSaving(false);
     }
@@ -607,7 +609,8 @@ function EditDocumentModal({ document: documentItem, onClose, onSubmit }) {
           <button className="icon-button" onClick={onClose}><X size={20} /></button>
         </div>
 
-        <form onSubmit={handleSave} style={{ display: 'grid', gap: '18px', padding: '24px' }}>
+        <form noValidate onSubmit={handleSave} style={{ display: 'grid', gap: '18px', padding: '24px' }}>
+          <FormError message={formError} focus />
           <div>
             <label style={{ display: 'block', marginBottom: '6px', fontWeight: 700 }}>Название *</label>
             <input
@@ -699,6 +702,15 @@ function UploadModal({ onClose, onSubmit }) {
   const [uploading, setUploading] = useState(false);
   const [extracting, setExtracting] = useState(false);
   const [extractionError, setExtractionError] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const titleError = submitError ? documentFieldsError({ title: formData.title }) : '';
+
+  const selectUpload = file => {
+    const invalid = documentFileError(file);
+    setExtractionError(invalid);
+    setSubmitError('');
+    setFormData(prev => ({ ...prev, file: invalid ? null : file, title: '', content_text: '' }));
+  };
   const fileInputRef = useRef(null);
 
   const handleContinue = async () => {
@@ -718,7 +730,7 @@ function UploadModal({ onClose, onSubmit }) {
       }));
       setStep(2);
     } catch (error) {
-      setExtractionError(error.message || 'Не удалось извлечь данные из файла');
+      setExtractionError(documentRequestError(error, 'Не удалось извлечь данные из файла.'));
     } finally {
       setExtracting(false);
     }
@@ -726,23 +738,21 @@ function UploadModal({ onClose, onSubmit }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.title || !formData.file) {
-      alert('Пожалуйста, заполните название и выберите файл');
-      return;
-    }
+    const invalid = documentFieldsError(formData) || (!formData.file ? 'Выберите файл документа.' : '');
+    if (invalid && invalid === submitError) e.currentTarget.querySelector('[role="alert"]')?.focus();
+    setSubmitError(invalid);
+    if (invalid || uploading) return;
 
     setUploading(true);
     try {
       const data = new FormData();
-      Object.keys(formData).forEach(key => {
-        if (formData[key] !== null && formData[key] !== '') {
-          data.append(key, formData[key]);
-        }
-      });
+      for (const [key, value] of Object.entries({ ...formData, title: formData.title.trim() })) {
+        if (value !== null && value !== '') data.append(key, value);
+      }
       await onSubmit(data);
       setStep(3);
     } catch (error) {
-      alert('Ошибка загрузки: ' + (error.message || 'Неизвестная ошибка'));
+      setSubmitError(documentRequestError(error, 'Не удалось загрузить документ. Повторите попытку.'));
     } finally {
       setUploading(false);
     }
@@ -811,11 +821,16 @@ function UploadModal({ onClose, onSubmit }) {
           <div style={{ padding: '40px 24px' }}>
             <div style={{ textAlign: 'center', marginBottom: '24px' }}>
               <h3 style={{ marginBottom: '8px' }}>Загрузите документ</h3>
-              <p style={{ color: '#64748b', fontSize: '14px' }}>Поддерживаемые форматы: PDF, DOCX, TXT</p>
+              <p style={{ color: '#64748b', fontSize: '14px' }}>Поддерживаемые форматы: PDF, DOCX, TXT, до 10 МБ</p>
             </div>
 
             <div
               onClick={() => fileInputRef.current?.click()}
+              onDragOver={event => event.preventDefault()}
+              onDrop={event => {
+                event.preventDefault();
+                if (!extracting && event.dataTransfer.files[0]) selectUpload(event.dataTransfer.files[0]);
+              }}
               style={{
                 border: '2px dashed #cbd5e1',
                 borderRadius: '12px', padding: '48px 24px', textAlign: 'center',
@@ -828,15 +843,9 @@ function UploadModal({ onClose, onSubmit }) {
                 type="file" 
                 accept=".pdf,.docx,.txt" 
                 onChange={e => {
-                  if (e.target.files?.[0]) {
-                    setFormData(prev => ({
-                      ...prev,
-                      file: e.target.files[0],
-                      title: '',
-                      content_text: ''
-                    }));
-                    setExtractionError('');
-                  }
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) selectUpload(file);
                 }} 
                 style={{ display: 'none' }} 
               />
@@ -897,9 +906,7 @@ function UploadModal({ onClose, onSubmit }) {
             </div>
 
             {extractionError && (
-              <div className="login-error" style={{ marginTop: '16px' }}>
-                {extractionError}
-              </div>
+              <div style={{ marginTop: '16px' }}><FormError title="Документ не загружен" message={extractionError} /></div>
             )}
 
           </div>
@@ -909,17 +916,23 @@ function UploadModal({ onClose, onSubmit }) {
         {step === 2 && (
           <div style={{ width: '100%', padding: '24px', boxSizing: 'border-box' }}>
             <h3 style={{ margin: '0 0 20px' }}>Данные документа</h3>
-            <form onSubmit={handleSubmit} style={{ display: 'grid', width: '100%', minWidth: 0, gap: '20px' }}>
+            <form noValidate onSubmit={handleSubmit} style={{ display: 'grid', width: '100%', minWidth: 0, gap: '20px' }}>
+              <FormError message={submitError} focus />
               <div>
-                <label style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Название *</label>
+                <label htmlFor="knowledge-upload-title" style={{ display: 'block', marginBottom: '6px', fontWeight: '500' }}>Название *</label>
                 <input
+                  {...fieldErrorProps('knowledge-upload-title', titleError)}
                   type="text"
                   placeholder="Например: Инструкция по онбордингу"
                   required
                   style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff' }}
                   value={formData.title}
-                  onChange={e => setFormData({...formData, title: e.target.value})}
+                  onChange={e => {
+                    setFormData({...formData, title: e.target.value});
+                    setSubmitError('');
+                  }}
                 />
+                <FieldError id="knowledge-upload-title" message={titleError} />
               </div>
 
               <div>

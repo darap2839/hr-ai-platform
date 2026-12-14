@@ -57,7 +57,7 @@ export default function CandidatesPage() {
   const handleEdit = (c) => {
     setCandidate({
       ...c,
-      experience_years: c.experience_years || '',
+      experience_years: c.experience_years ?? '',
       skills: c.skills?.join(', ') || '',
     });
     setEditingId(c.id);
@@ -86,18 +86,12 @@ export default function CandidatesPage() {
       resume_text: candidateData.resume_text || '',
     };
 
-    try {
-      if (editingId) {
-        await hrApi.updateCandidate(editingId, payload);
-      } else {
-        await hrApi.createCandidate(payload);
-      }
-      setShowWizard(false);
-      setEditingId(null);
-      await loadCandidates();
-    } catch (err) {
-      alert('Ошибка при сохранении кандидата');
+    if (editingId) {
+      await hrApi.updateCandidate(editingId, payload);
+    } else {
+      await hrApi.createCandidate(payload);
     }
+    await loadCandidates();
   };
 
   const filteredCandidates = useMemo(() => 
@@ -173,7 +167,6 @@ export default function CandidatesPage() {
           onClose={() => setShowWizard(false)} 
           onSave={handleSaveCandidate}
           initialData={editingId ? candidate : null}
-          editingId={editingId}
         />
       )}
 

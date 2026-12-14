@@ -14,6 +14,7 @@ import SupportPage from './pages/Support';
 import KnowledgeBase from './pages/KnowledgeBase';
 import KnowledgeDocumentDetail from './pages/KnowledgeDocumentDetail';
 import OrganizationStructure from './pages/OrganizationStructure';
+import EmployeeDirectory from './pages/EmployeeDirectory';
 import OrganizationUnitDetail from './pages/OrganizationUnitDetail';
 import { authApi } from './api/client';
 import { initSSEClient } from './api/sseNotifications';
@@ -190,6 +191,7 @@ function App() {
             <Route path="/knowledge-base" element={<KnowledgeBase />} />
             <Route path="/knowledge-base/documents/:id" element={<KnowledgeDocumentDetail />} />
             <Route path="/organization" element={<OrganizationStructure />} />
+            <Route path="/organization/directory" element={<EmployeeDirectory />} />
             <Route path="/organization/units/:id" element={<OrganizationUnitDetail />} />
             <Route path="/candidates/:id" element={<CandidateDetailPage />} />
             <Route path="*" element={<Navigate to="/vacancies" replace />} />

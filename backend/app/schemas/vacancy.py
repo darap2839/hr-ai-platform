@@ -1,7 +1,7 @@
 """Vacancy schemas"""
-from typing import List, Optional
+from typing import Annotated, List, Optional
 from enum import Enum
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 
 class VacancyStatus(str, Enum):
@@ -21,10 +21,13 @@ class VacancyBase(BaseModel):
 
 
 class VacancyCreate(VacancyBase):
-    pass
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=255)]
+    department: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
+    salary_from: Optional[int] = Field(default=None, ge=0, le=2147483647)
+    salary_to: Optional[int] = Field(default=None, ge=0, le=2147483647)
 
 
-class VacancyUpdate(VacancyBase):
+class VacancyUpdate(VacancyCreate):
     pass
 
 

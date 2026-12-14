@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { HelpCircle, MessageSquare, Mail, Phone, BookOpen, Lightbulb, FileText, Send, CheckCircle, AlertCircle } from 'lucide-react';
+import { FieldError, FormError, fieldErrorProps } from '../components/FormError';
 
 export default function SupportPage() {
   const [activeTab, setActiveTab] = useState('faq');
@@ -9,6 +10,7 @@ export default function SupportPage() {
     description: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const faqs = [
     {
@@ -48,10 +50,22 @@ export default function SupportPage() {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setTicketForm(prev => ({ ...prev, [name]: value }));
+    setErrors(current => ({ ...current, [name]: '' }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const invalid = {
+      subject: !ticketForm.subject.trim() ? 'Укажите тему обращения.' : '',
+      category: !categories.includes(ticketForm.category) ? 'Выберите категорию обращения.' : '',
+      description: !ticketForm.description.trim() ? 'Опишите проблему или вопрос.' : '',
+    };
+    setErrors(invalid);
+    const firstInvalid = Object.keys(invalid).find(key => invalid[key]);
+    if (firstInvalid) {
+      e.currentTarget.elements[firstInvalid].focus();
+      return;
+    }
     setSubmitted(true);
     setTimeout(() => {
       setSubmitted(false);
@@ -185,17 +199,19 @@ export default function SupportPage() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} style={{
+            <form noValidate onSubmit={handleSubmit} style={{
               border: '1px solid #dbe3ee',
               borderRadius: '12px',
               background: '#fff',
               padding: '24px'
             }}>
+              <FormError message={Object.values(errors).some(Boolean) ? 'Заполните отмеченные поля.' : ''} />
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', color: '#374151' }}>
+                <label htmlFor="support-subject" style={{ display: 'block', marginBottom: '8px', fontWeight: '600', color: '#374151' }}>
                   Тема <span style={{ color: '#ef4444' }}>*</span>
                 </label>
                 <input
+                  {...fieldErrorProps('support-subject', errors.subject)}
                   type="text"
                   name="subject"
                   value={ticketForm.subject}
@@ -213,13 +229,15 @@ export default function SupportPage() {
                   onFocus={(e) => e.target.style.borderColor = 'var(--blue)'}
                   onBlur={(e) => e.target.style.borderColor = '#dbe3ee'}
                 />
+                <FieldError id="support-subject" message={errors.subject} />
               </div>
 
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', color: '#374151' }}>
+                <label htmlFor="support-category" style={{ display: 'block', marginBottom: '8px', fontWeight: '600', color: '#374151' }}>
                   Категория <span style={{ color: '#ef4444' }}>*</span>
                 </label>
                 <select
+                  {...fieldErrorProps('support-category', errors.category)}
                   name="category"
                   value={ticketForm.category}
                   onChange={handleInputChange}
@@ -241,13 +259,15 @@ export default function SupportPage() {
                     <option key={index} value={cat}>{cat}</option>
                   ))}
                 </select>
+                <FieldError id="support-category" message={errors.category} />
               </div>
 
               <div style={{ marginBottom: '24px' }}>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', color: '#374151' }}>
+                <label htmlFor="support-description" style={{ display: 'block', marginBottom: '8px', fontWeight: '600', color: '#374151' }}>
                   Описание <span style={{ color: '#ef4444' }}>*</span>
                 </label>
                 <textarea
+                  {...fieldErrorProps('support-description', errors.description)}
                   name="description"
                   value={ticketForm.description}
                   onChange={handleInputChange}
@@ -267,6 +287,7 @@ export default function SupportPage() {
                   onFocus={(e) => e.target.style.borderColor = 'var(--blue)'}
                   onBlur={(e) => e.target.style.borderColor = '#dbe3ee'}
                 />
+                <FieldError id="support-description" message={errors.description} />
               </div>
 
               <button

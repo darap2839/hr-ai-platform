@@ -1,0 +1,30 @@
+.form-error {
+  padding: 12px 14px;
+  border: 1px solid #f3b4b4;
+  border-radius: 8px;
+  background: #fff3f3;
+  color: #861d1d;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.form-error p {
+  margin: 4px 0 0;
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: #a11b1b;
+  font-size: 0.875rem;
+}
+
+input[aria-invalid='true'] {
+  outline: 1px solid #b91c1c;
+  outline-offset: -1px;
+}
+
+@media (max-width: 768px) {
+  .vacancy-form-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

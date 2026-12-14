@@ -4,19 +4,25 @@ from unittest.mock import Mock, MagicMock
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from app.core.cache import cache
 from app.database import Base
 from app.models.db_models import VacancyModel, CandidateModel, ApplicationModel
 
 
 @pytest.fixture
 def test_db():
-    """Создание тестовой базы данных в памяти"""
+    """Изолировать базу в памяти и связанные с ней записи глобального кэша."""
+    cache.clear()
     engine = create_engine("sqlite:///:memory:", echo=False)
     Base.metadata.create_all(bind=engine)
     TestingSession = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     db = TestingSession()
-    yield db
-    db.close()
+    try:
+        yield db
+    finally:
+        db.close()
+        engine.dispose()
+        cache.clear()
 
 
 @pytest.fixture
