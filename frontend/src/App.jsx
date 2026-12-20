@@ -4,7 +4,7 @@ import { ArrowRight, Briefcase, CalendarCheck2, BarChart3, FileText, UserRoundCh
 import Sidebar from './components/layout/Sidebar';
 import Topbar from './components/layout/Topbar';
 import MobileBottomNav from './components/layout/MobileBottomNav';
-import RecruitmentFlow from './pages/RecruitmentFlow';
+import { RecruitmentWorkspace, MatchAnalysis, Experiment } from './pages/MatchAnalysis';
 import VacanciesPage from './pages/Vacancies';
 import VacancyDetailPage from './pages/VacancyDetail';
 import CandidatesPage from './pages/Candidates';
@@ -186,7 +186,10 @@ function App() {
             <Route path="/vacancies" element={<VacanciesPage />} />
             <Route path="/vacancies/:id" element={<VacancyDetailPage />} />
             <Route path="/candidates" element={<CandidatesPage />} />
-            <Route path="/recruitment" element={<RecruitmentFlow />} />
+            <Route path="/recruitment" element={<RecruitmentWorkspace />}>
+              <Route path="analysis/:candidateId/:vacancyId" element={<MatchAnalysis />} />
+              <Route path="experiment" element={<Experiment />} />
+            </Route>
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/support" element={<SupportPage />} />
             <Route path="/knowledge-base" element={<KnowledgeBase />} />

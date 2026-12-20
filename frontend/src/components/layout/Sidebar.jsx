@@ -31,6 +31,7 @@ export default function Sidebar({ user, isOpen, onToggle }) {
 
   const isActive = (path) => {
     if (path === '/vacancies') return location.pathname === '/vacancies' || location.pathname === '/';
+    if (path === '/recruitment') return location.pathname === path || location.pathname.startsWith(path + '/');
     return location.pathname === path;
   };
 

@@ -1,0 +1,41 @@
+.match-page, .match-graph, .match-questions, .match-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.match-page { gap: 22px; }
+.match-page > button { justify-self: start; }
+.match-page :is(h1,h2,h3,p,ul,ol,blockquote) { margin: 0; }
+.match-page :is(h2,h3) { line-height: var(--leading-compact); }
+.match-page small, .match-intro p { color: #475569; }
+.match-pair, .match-result { display: grid; gap: 16px; }
+.match-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.match-pair > * { display: grid; align-content: start; gap: 10px; }
+.match-pair section > span, .match-questions h2 { display: flex; gap: 8px; align-items: center; }
+.match-pair a { color: inherit; text-decoration: none; }
+.match-pair a:hover { color: var(--blue-dark); }
+.match-intro, .match-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.match-intro { margin-bottom: 20px; }
+.match-intro > div { flex: 1 1 370px; }
+.match-intro p { margin: 4px 0 0; font-size: var(--text-control); }
+.match-bar small { flex: 1 1 230px; }
+.match-range { font-size: var(--text-title); color: var(--blue-dark); line-height: var(--leading-title); }
+.match-result { grid-template-columns: minmax(0,1fr) 150px 205px; align-items: center; overflow-wrap: anywhere; }
+.match-change, .match-page blockquote { background: var(--soft-blue); border-radius: 12px; padding: 14px 18px; }
+.match-page pre { white-space: pre-wrap; }
+.match-page textarea { width: 100%; display: block; margin: 6px 0 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; resize: vertical; }
+.match-graph article { display: grid; gap: 10px; }
+.match-graph button { font-size: var(--text-caption); }
+.match-page button:disabled { opacity: .6; cursor: default; }
+.match-page details[open] > summary { margin-bottom: 14px; }
+.match-page select { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; max-width: 100%; }
+@media (max-width: 1050px) {
+  .match-pair, .match-result { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 650px) {
+  .match-graph .edge-row { grid-template-columns: minmax(0,1fr) !important; }
+  .match-graph .edge-head { display: none !important; }
+  .match-graph .edge-row button { min-height: 36px; }
+  .match-graph .edge-row svg { display: none; }
+}

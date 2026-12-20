@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { hrApi } from '../api/client';
 
-const labels = {
+export const labels = {
   supported: 'Поддержано', contradicted: 'Противоречие', unknown: 'Недостаточно данных', conflict: 'Конфликт',
   exact: 'Точное совпадение', normalized: 'По справочнику', SPECIALIZES: 'Частное → общее',
   EQUIVALENT: 'Эквивалентность', RELATED: 'Связанные понятия', PREREQUISITE: 'Предпосылка',
@@ -10,6 +10,13 @@ const labels = {
   mention: 'Упоминание', partial: 'Ограниченный опыт', negative: 'Отрицание',
   practice: 'Практика', independent: 'Самостоятельно',
 };
+/** Перевести служебные пояснения без изменения результата анализа. */
+function readableReason(reason) {
+  return reason.replace('Отрицание расходится с выводом NLI', 'Проверка смысла расходится с явным отрицанием')
+    .replace('NLI выявила противоречие', 'Проверка смысла выявила противоречие')
+    .replace('NLI нейтральна', 'Проверка смысла не дала однозначного вывода')
+    .replace('NLI не установила следование', 'Фрагмент не позволяет сделать однозначный вывод');
+}
 const line = { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' };
 const range = data => data.interval ? data.interval.join('–') + '%' : 'нет требований';
 
@@ -27,7 +34,7 @@ export function ControlMatrix() {
       }
       if (!controller.signal.aborted) setResults(profiles);
     }
-    calculate().catch(e => { if (!controller.signal.aborted) setError(e.message); });
+    Promise.resolve().then(() => !controller.signal.aborted && calculate()).catch(e => { if (!controller.signal.aborted) setError(e.message); });
     return () => controller.abort();
   }, []);
   if (error) return <p role="alert">{error}</p>;
@@ -50,15 +57,15 @@ export function ControlMatrix() {
 }
 
 /** Одно ребро на строку. Изолированные требования выводятся без ребра. */
-export function EvidenceGraph({ data }) {
+export function EvidenceGraph({ data, technical = true }) {
   const [filter, setFilter] = useState('');
   const [selected, select] = useState(0);
   const [page, setPage] = useState(0);
   const links = data.rows.flatMap(row => row.edges.map(edge => ({ row, edge })));
-  const visible = links.filter(({ edge, row }) => !filter || [edge.relation, edge.state, row.state].includes(filter));
+  const visible = links.filter(({ edge, row }) => !filter || edge.relation === filter || edge.state === filter || (filter === 'conflict' && row.state === filter));
   const missing = data.rows.filter(row => !row.edges.length);
   const current = visible[selected];
-  const types = [...new Set(links.flatMap(({ row, edge }) => [row.state, edge.state, edge.relation]))];
+  const types = [...new Set(links.flatMap(({ row, edge }) => [edge.state, edge.relation, ...(row.state === 'conflict' ? ['conflict'] : [])]))];
   return <>
     <div style={line}>
       <strong>Связи</strong>
@@ -68,23 +75,23 @@ export function EvidenceGraph({ data }) {
         <option value="">Все связи</option>
         {types.map(t => <option key={t} value={t}>{labels[t]}</option>)}
       </select>
-      <span>{visible.length} связей · по 6 на странице</span>
+      <span>Связей — {visible.length}{visible.length > 6 && ' · по 6 на странице'}</span>
       {visible.length > 6 && [-1, 1].map(step =>
         <button key={step} className="secondary-button" disabled={page + step < 0 || (page + step)*6 >= visible.length}
           onClick={() => { setPage(page + step); select((page + step)*6); }}>{step < 0 ? 'Назад' : 'Далее'}</button>)}
     </div>
-    {!!visible.length && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', textAlign: 'center' }}>
+    {!!visible.length && <div className="edge-head" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', textAlign: 'center' }}>
       <strong>Фрагмент профиля</strong><strong>Связь →</strong><strong>Требование</strong>
     </div>}
     {visible.slice(page*6, page*6+6).map(({ row, edge }, i) => {
       const r = row.requirement;
       const index = page*6+i;
-      return <div key={index} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
+      return <div className="edge-row" key={index} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
         {[edge.evidence.text, labels[edge.relation] + ' · ' + labels[edge.state],
-          r.id + (r.mandatory ? ' * ' : ' ') + r.name + ' · ' + labels[row.state]].map((text, j) =>
+          (technical ? r.id + ' ' : '') + (r.mandatory ? '★ ' : '') + r.name + ' · ' + labels[row.state]].map((text, j) =>
           <button key={j} className={index === selected && j === 1 ? 'primary-button' : 'secondary-button'}
             style={{ whiteSpace: 'normal', overflowWrap: 'anywhere', minWidth: 0, height: 'auto' }}
-            onClick={() => select(index)} title={text}>
+            aria-pressed={index === selected} onClick={() => select(index)} title={text}>
             {j === 1 ? <span>{text}
               <svg width="100%" height="12" viewBox="0 0 160 12" aria-hidden="true">
                 <path d="M1 6H157 M149 1L157 6L149 11" fill="none" stroke="currentColor"
@@ -95,13 +102,13 @@ export function EvidenceGraph({ data }) {
     })}
     {current && <article className="card" aria-live="polite">
       <strong>{current.row.requirement.name} · {labels[current.edge.relation]}</strong>
-      <p>{current.edge.reason}. Итог требования — {labels[current.row.state]}.</p>
+      <p>{technical ? current.edge.reason : readableReason(current.edge.reason)}. Итог требования — {labels[current.row.state]}.</p>
       <blockquote>{current.edge.evidence.context}</blockquote>
-      <p>{current.edge.evidence.source} · {labels[current.edge.evidence.experience]} · {current.edge.evidence.concept}</p>
-      <span>{data.method === 'M1' ? 'Косинус TF-IDF' : 'Сходство E5'} — {current.edge.similarity?.toFixed(3) ?? 'не вычислено'} · NLI — {current.edge.nli ?? 'не выполнялась'}</span>
+      <p>{current.edge.evidence.source} · {labels[current.edge.evidence.experience]}{technical && ' · ' + current.edge.evidence.concept}</p>
+      {technical && <span>{data.method === 'M1' ? 'Косинус TF-IDF' : 'Сходство E5'} — {current.edge.similarity?.toFixed(3) ?? 'не вычислено'} · NLI — {current.edge.nli ?? 'не выполнялась'}</span>}
     </article>}
     {!!missing.length && <div><strong>Без связей</strong>
-      {missing.map(({ requirement: r }) => <p key={r.id}>{r.id} {r.name} — нет подходящего фрагмента</p>)}
+      {missing.map(({ requirement: r }) => <p key={r.id}>{technical && r.id} {r.name} — нет подходящего фрагмента</p>)}
     </div>}
   </>;
 }
@@ -122,7 +129,7 @@ export default function CompetenceGraph({ candidate, vacancy, demo }) {
       title: vacancy.title, requirements: vacancy.required_skills || [],
       skills: candidate.skills || [], resume: candidate.resume_text || '',
     };
-    hrApi.compareEngineering({ ...input, method, answers }, signal)
+    Promise.resolve().then(() => !signal.aborted && hrApi.compareEngineering({ ...input, method, answers }, signal))
       .then(result => { if (!signal.aborted) setData(result); })
       .catch(err => { if (!signal.aborted) setError(err.message); });
     return () => controller.abort();

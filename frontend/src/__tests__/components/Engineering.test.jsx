@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { it, expect, vi } from 'vitest';
-import RecruitmentPage from '../../pages/RecruitmentFlow';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { RecruitmentWorkspace, MatchAnalysis, Experiment } from '../../pages/MatchAnalysis';
 import { hrApi } from '../../api/client';
 
 vi.mock('../../api/client', () => ({ hrApi: {
@@ -9,29 +10,53 @@ vi.mock('../../api/client', () => ({ hrApi: {
     { id: 2, full_name: 'Профиль X', skills: [], resume_text: 'DRC' },
     { id: 3, full_name: 'Профиль Y', skills: ['ERC'], resume_text: 'Проверял ERC' },
   ],
+  getCandidate: vi.fn(async id => (await hrApi.candidates()).find(c => c.id === Number(id))),
+  getVacancy: vi.fn(async () => (await hrApi.vacancies())[0]),
   applications: async () => [],
   compareEngineering: vi.fn(async input => ({
-    ...input, task: { title: input.title }, models: {}, baseline: 0, blockers: [], evidence: [],
+    ...input, task: { title: input.title }, models: { E5: true, NLI: true }, baseline: 0, blockers: [], evidence: [],
+    questions: ['Проводилась ли проверка ERC?'], counts: { unknown: 1 }, interval: [0, 100],
+    answers: (input.answers || []).map(text => ({ source: 'Ответ кандидата', text })),
     rows: [{ requirement: { name: 'ERC', id: 'K01' }, state: 'unknown', edges: [] }],
   })),
 } }));
 
+function renderPage(path = '/recruitment') {
+  window.scrollTo = vi.fn();
+  hrApi.compareEngineering.mockClear();
+  render(<MemoryRouter initialEntries={[path]}>
+    <Routes>
+      <Route path="/recruitment" element={<RecruitmentWorkspace />}>
+        <Route path="analysis/:candidateId/:vacancyId" element={<MatchAnalysis />} />
+        <Route path="experiment" element={<Experiment />} />
+      </Route>
+    </Routes>
+  </MemoryRouter>);
+}
+const back = () => fireEvent.click(screen.getByText('К результатам подбора'));
+
 it('сохраняет сортировку и выбирает одну пару в обоих режимах', async () => {
-  render(<RecruitmentPage />);
-  const buttons = await screen.findAllByRole('button', { name: 'Граф соответствия компетенций' });
+  renderPage();
+  const buttons = await screen.findAllByRole('button', { name: 'Обоснование соответствия' });
   expect(hrApi.compareEngineering).not.toHaveBeenCalled();
   fireEvent.click(buttons[0]);
   await screen.findByText('Без связей');
   expect(hrApi.compareEngineering.mock.calls[0][0].resume).toBe('Проверял ERC');
+  back();
   fireEvent.click(buttons[1]);
   await waitFor(() => expect(hrApi.compareEngineering.mock.calls[1][0].resume).toBe('DRC'));
   expect(hrApi.compareEngineering.mock.calls[0][1].aborted).toBe(true);
+  back();
   fireEvent.click(screen.getByText('Вокруг кандидата'));
-  fireEvent.click(screen.getByRole('button', { name: 'Граф соответствия компетенций' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Обоснование соответствия' }));
   await screen.findByText('Без связей');
   expect(hrApi.compareEngineering.mock.calls[2][0]).toMatchObject({ title: 'Платы', resume: 'DRC' });
+  back();
+  fireEvent.click(screen.getByText('Экспериментальные данные'));
+  await screen.findByText('Без связей');
   fireEvent.change(screen.getByLabelText('Метод анализа'), { target: { value: 'M1' } });
-  await waitFor(() => expect(hrApi.compareEngineering.mock.calls[3][0].method).toBe('M1'));
+  await waitFor(() => expect(hrApi.compareEngineering.mock.calls[4][0].method).toBe('M1'));
+  back();
   fireEvent.click(screen.getByText('Pipeline откликов'));
   const stage = screen.getByText('Все этапы').closest('select');
   fireEvent.change(stage, { target: { value: 'screening' } });
@@ -66,6 +91,8 @@ it('фильтрует рёбра, показывает источник и не
     { requirement: { name: 'Проверка ERC', id: 'K01' }, state: 'conflict',
       edges: [edge('Проверял ERC', 'supported'), edge('Не проверял ERC', 'contradicted')] },
     { requirement: { name: 'Gerber', id: 'K02' }, state: 'unknown', edges: [] },
+    { requirement: { name: 'Проверка DRC', id: 'K03' }, state: 'supported',
+      edges: [edge('Проверял DRC', 'supported'), edge('Изучал DRC', 'unknown')] },
   ];
   render(<EvidenceGraph data={{ rows }} />);
   fireEvent.click(screen.getByRole('button', { name: 'Не проверял ERC' }));
@@ -73,6 +100,7 @@ it('фильтрует рёбра, показывает источник и не
   expect(screen.getByText(/Резюме · Практика/)).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('Фильтр связей'), { target: { value: 'supported' } });
   expect(screen.queryByRole('button', { name: 'Не проверял ERC' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Изучал DRC' })).toBeNull();
   expect(screen.getByText(/K02 Gerber/)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /Gerber/ })).toBeNull();
 });
@@ -89,4 +117,44 @@ it('строит матрицу из трёх последовательных �
   expect(hrApi.compareEngineering.mock.calls.map(([input]) => input))
     .toEqual(['А','Б','В'].map(demo => ({ demo, method: 'M4' })));
   expect(screen.getByText('100–100%')).toBeInTheDocument();
+});
+
+it('сохраняет поиск и позицию, запускает комплексный анализ только по кнопке', async () => {
+  renderPage();
+  const search = await screen.findByPlaceholderText(/Поиск вакансии/);
+  fireEvent.change(search, { target: { value: 'Платы' } });
+  const button = (await screen.findAllByText('Обоснование соответствия'))[0];
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: 345 });
+  fireEvent.click(button);
+  await screen.findByText('Анализ по правилам');
+  expect(hrApi.compareEngineering).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByText('Запустить комплексный анализ'));
+  await screen.findByText('Комплексный анализ');
+  fireEvent.change(screen.getByLabelText('Ответ кандидата'), {target:{value:'Проверял ERC'}});
+  expect(hrApi.compareEngineering).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByText('Уточнить результат'));
+  await screen.findByText(/До уточнения/);
+  expect(hrApi.compareEngineering.mock.calls[2][0]).toMatchObject({method:'M4', answers:['Проверял ERC']});
+  back();
+  expect(search).toHaveValue('Платы');
+  expect(window.scrollTo).toHaveBeenLastCalledWith(0, 345);
+});
+
+it('при ошибке модели действительно пересчитывает по правилам', async () => {
+  renderPage('/recruitment/analysis/2/1');
+  await screen.findByText('Анализ по правилам');
+  hrApi.compareEngineering.mockRejectedValueOnce(Object.assign(new Error('Локальные модели недоступны'), {status:503}));
+  fireEvent.click(screen.getByText('Запустить комплексный анализ'));
+  await screen.findByText(/Использованы правила/);
+  expect(hrApi.compareEngineering.mock.calls.map(([r]) => r.method)).toEqual(['rules','M4','rules']);
+  expect(screen.queryByText('Комплексный анализ')).toBeNull();
+});
+
+it('показывает ошибку загрузки без оценки и позволяет повторить', async () => {
+  hrApi.getCandidate.mockRejectedValueOnce(new Error('missing'));
+  renderPage('/recruitment/analysis/2/1');
+  await screen.findByRole('alert');
+  expect(hrApi.compareEngineering).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('Повторить'));
+  await screen.findByText('Анализ по правилам');
 });

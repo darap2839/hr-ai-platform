@@ -111,9 +111,9 @@ export const hrApi = {
     const path = `/api/vacancies${queryString ? `?${queryString}` : ''}`;
     return apiRequest(path);
   },
-  getVacancy: (id) => apiRequest(`/api/vacancies/${id}`),
+  getVacancy: (id, signal) => apiRequest(`/api/vacancies/${id}`, signal ? { signal } : {}),
   candidates: () => apiRequest('/api/candidates'),
-  getCandidate: (id) => apiRequest(`/api/candidates/${id}`),
+  getCandidate: (id, signal) => apiRequest(`/api/candidates/${id}`, signal ? { signal } : {}),
   applications: () => apiRequest('/api/applications'),
   seedDemo: () => apiRequest('/api/demo-seed', { method: 'POST' }),
   createVacancy: (payload) => apiRequest('/api/vacancies', {

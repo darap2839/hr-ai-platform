@@ -34,3 +34,4 @@
 
 /* Responsive */
 @import './responsive.css';
+@import './pages/match.css';

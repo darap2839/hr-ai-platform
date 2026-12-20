@@ -1,4 +1,3 @@
-import CompetenceGraph, { ControlMatrix } from '../components/CompetenceGraph';
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Award, Brain, Briefcase, Calendar, CheckCircle2, FileQuestion, Plus, Search, Sparkles, Target, UserPlus, UsersRound } from 'lucide-react';
 import { hrApi } from '../api/client';
@@ -115,7 +114,7 @@ function getScoreView(score) {
   return { color: '#b91c1c', bg: '#fee2e2', border: '#fecaca', label: 'резерв' };
 }
 
-export default function RecruitmentPage() {
+export default function RecruitmentPage({ open }) {
   const [vacancies, setVacancies] = useState([]);
   const [candidates, setCandidates] = useState([]);
   const [applications, setApplications] = useState([]);
@@ -123,8 +122,7 @@ export default function RecruitmentPage() {
   const [selectedCandidate, setSelectedCandidate] = useState('');
   const [selectedVacancyFilter, setSelectedVacancyFilter] = useState('all');
   const [selectedCandidateCenter, setSelectedCandidateCenter] = useState('');
-  const [graphId, setGraphId] = useState('');
-  const [demo, setDemo] = useState('');
+
   const [matchingMode, setMatchingMode] = useState('vacancy');
   const [vacancySearch, setVacancySearch] = useState('');
   const [candidateSearch, setCandidateSearch] = useState('');
@@ -416,7 +414,7 @@ export default function RecruitmentPage() {
       <div className="page-header">
         <div>
           <h1><Calendar size={26} style={{ marginRight: 12, verticalAlign: 'middle' }} /> Подбор</h1>
-          <p>Двусторонний AI matching: вакансия → кандидаты и кандидат → вакансии</p>
+          <p>Найдите кандидатов для вакансии или вакансии для специалиста</p>
         </div>
         <button className="primary-button" onClick={() => setShowLinkModal(true)}><Plus size={18} /> Создать отклик</button>
       </div>
@@ -463,35 +461,26 @@ export default function RecruitmentPage() {
       </div>
 
       {activeTab === 'matching' && (
-        <details className="card" style={{ marginBottom: 22 }} onToggle={e => {
-          if (!e.currentTarget.open) setDemo('');
-        }}>
-          <summary style={{ cursor: 'pointer', marginBottom: 14 }}>Граф соответствия компетенций · контрольный набор</summary>
-          {['А', 'Б', 'В'].map(letter => <button key={letter}
-            className={demo === letter ? 'primary-button' : 'secondary-button'}
-            onClick={() => { setDemo(letter); setGraphId(''); }}>Профиль {letter}</button>)}
-          <button className="secondary-button" onClick={() => { setDemo('matrix'); setGraphId(''); }}>Матрица M4</button>
-          <button className="secondary-button" onClick={() => { setDemo('chart'); setGraphId(''); }}>Показатели эксперимента</button>
-          {demo === 'matrix' ? <ControlMatrix /> : demo === 'chart' ?
-            <section className="card" style={{marginTop: 16}}>
-              <h3>Первичный эксперимент · M0–M4 и правила</h3>
-              <img src="/engineering-initial.svg" style={{width: '100%', maxWidth: 1100}} alt="Метрики первичного эксперимента" />
-              <p>Результаты до уточнения M4. Доля ложных подтверждений рассчитана по 32 неподдержанным парам.</p>
-            </section> : demo && <CompetenceGraph key={demo} demo={demo} />}
-        </details>
+        <div className="match-intro">
+          <div><strong>Предварительный подбор</strong>
+            <p>До 70 баллов за совпадение навыков, до 25 за стаж и 5 за упоминание должности в резюме. Если требований нет, за навыки начисляется 45 баллов.
+              Откройте обоснование, чтобы проверить каждое требование по тексту профиля.</p>
+          </div>
+          <button className="secondary-button" onClick={() => open('experiment')}>Экспериментальные данные</button>
+        </div>
       )}
 
       {activeTab === 'matching' && matchingMode === 'vacancy' && (
         <div className="card" style={{ marginBottom: 22 }}>
           <SectionHeader icon={<Sparkles size={22} />} title="Подбор кандидатов под вакансию" subtitle={selectedVacancyObject ? `${selectedVacancyObject.title} · ${selectedVacancyObject.department}` : 'Выберите конкретную вакансию выше'} />
-          {!selectedVacancyObject ? <Empty icon={<Briefcase size={42} />} text="Выберите вакансию, чтобы увидеть релевантных кандидатов" /> : <div style={{ display: 'grid', gap: 14 }}>{matchedCandidates.map(({ candidate, existingApplication, match }) => <MatchCandidateRow key={'Candidate-' + candidate.id + '-' + selectedVacancyObject.id} expanded={graphId === 'Candidate-' + candidate.id + '-' + selectedVacancyObject.id} toggle={() => { setDemo(''); setGraphId(graphId === 'Candidate-' + candidate.id + '-' + selectedVacancyObject.id ? '' : 'Candidate-' + candidate.id + '-' + selectedVacancyObject.id); }} center={selectedVacancyObject} candidate={candidate} existingApplication={existingApplication} match={match} vacancyClosed={selectedVacancyObject.status === 'closed'} onCreate={() => createApplicationForCandidate(candidate.id)} onOpen={() => { setActiveTab('pipeline'); setFilterStage(existingApplication.stage); }} />)}</div>}
+          {!selectedVacancyObject ? <Empty icon={<Briefcase size={42} />} text="Выберите вакансию, чтобы увидеть релевантных кандидатов" /> : <div style={{ display: 'grid', gap: 14 }}>{matchedCandidates.map(({ candidate, existingApplication, match }) => <MatchCandidateRow key={'Candidate-' + candidate.id + '-' + selectedVacancyObject.id} onExplain={() => open('analysis/' + candidate.id + '/' + selectedVacancyObject.id)} candidate={candidate} existingApplication={existingApplication} match={match} vacancyClosed={selectedVacancyObject.status === 'closed'} onCreate={() => createApplicationForCandidate(candidate.id)} onOpen={() => { setActiveTab('pipeline'); setFilterStage(existingApplication.stage); }} />)}</div>}
         </div>
       )}
 
       {activeTab === 'matching' && matchingMode === 'candidate' && (
         <div className="card" style={{ marginBottom: 22 }}>
           <SectionHeader icon={<Sparkles size={22} />} title="Подбор вакансий под кандидата" subtitle={selectedCandidateObject ? `${selectedCandidateObject.full_name} · ${selectedCandidateObject.experience_years || 0} лет опыта` : 'Выберите кандидата выше'} />
-          {!selectedCandidateObject ? <Empty icon={<UserPlus size={42} />} text="Выберите кандидата, чтобы увидеть подходящие вакансии" /> : <div style={{ display: 'grid', gap: 14 }}>{matchedVacancies.map(({ vacancy, existingApplication, match }) => <MatchVacancyRow key={'Vacancy-' + vacancy.id + '-' + selectedCandidateObject.id} expanded={graphId === 'Vacancy-' + vacancy.id + '-' + selectedCandidateObject.id} toggle={() => { setDemo(''); setGraphId(graphId === 'Vacancy-' + vacancy.id + '-' + selectedCandidateObject.id ? '' : 'Vacancy-' + vacancy.id + '-' + selectedCandidateObject.id); }} center={selectedCandidateObject} vacancy={vacancy} existingApplication={existingApplication} match={match} onCreate={() => createApplicationForVacancy(vacancy.id)} onOpen={() => { setSelectedVacancyFilter(String(vacancy.id)); setActiveTab('pipeline'); setFilterStage(existingApplication.stage); }} />)}</div>}
+          {!selectedCandidateObject ? <Empty icon={<UserPlus size={42} />} text="Выберите кандидата, чтобы увидеть подходящие вакансии" /> : <div style={{ display: 'grid', gap: 14 }}>{matchedVacancies.map(({ vacancy, existingApplication, match }) => <MatchVacancyRow key={'Vacancy-' + vacancy.id + '-' + selectedCandidateObject.id} onExplain={() => open('analysis/' + selectedCandidateObject.id + '/' + vacancy.id)} vacancy={vacancy} existingApplication={existingApplication} match={match} onCreate={() => createApplicationForVacancy(vacancy.id)} onOpen={() => { setSelectedVacancyFilter(String(vacancy.id)); setActiveTab('pipeline'); setFilterStage(existingApplication.stage); }} />)}</div>}
         </div>
       )}
 
@@ -1104,15 +1093,15 @@ function SmallEmpty({ text }) {
   return <div style={{ padding: 24, color: '#94a3b8', textAlign: 'center', border: '1px dashed var(--line)', borderRadius: 14 }}>{text}</div>;
 }
 
-function MatchCandidateRow({ expanded, toggle, center, candidate, existingApplication, match, vacancyClosed, onCreate, onOpen }) {
+function MatchCandidateRow({ onExplain, candidate, existingApplication, match, vacancyClosed, onCreate, onOpen }) {
   const view = getScoreView(match.score);
-  return <div onClick={e => { if (!e.target.closest("button, a, section")) toggle(); }} style={{ display: 'grid', gridTemplateColumns: '1fr 150px 190px', gap: 16, alignItems: 'center', border: `1px solid ${view.border}`, borderRadius: 16, padding: 16, background: '#fff' }}><div><div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><div className="candidate-avatar" style={{ width: 42, height: 42, margin: 0, fontSize: 14 }}>{initials(candidate.full_name)}</div><div><strong>{candidate.full_name}</strong><div style={{ display: 'flex', gap: 12, color: '#64748b', fontSize: 13, marginTop: 3 }}><span><Calendar size={13} /> {candidate.experience_years || 0} лет опыта</span><span>{candidate.email}</span></div></div></div><div className="skills" style={{ marginTop: 12 }}>{(candidate.skills || []).slice(0, 7).map(skill => { const matched = match.matchedSkills.map(normalize).includes(normalize(skill)); return <span key={skill} className="skill-tag" style={{ background: matched ? '#dcfce7' : '#f1f5f9', color: matched ? '#166534' : '#64748b' }}>{skill}</span>; })}</div><p style={{ margin: '10px 0 0', color: '#475569', fontSize: 13 }}>{match.reason}</p>{!!match.missedSkills.length && <p style={{ margin: '6px 0 0', color: '#b91c1c', fontSize: 12 }}>Не хватает: {match.missedSkills.join(', ')}</p>}</div><ScoreCard match={match} view={view} /><div style={{ display: 'grid', gap: 8 }}>{existingApplication ? <><span className="status-badge" style={{ justifySelf: 'start', background: stageView[existingApplication.stage]?.bg, color: stageView[existingApplication.stage]?.color }}>уже в pipeline: {stageLabels[existingApplication.stage]}</span><button className="secondary-button" onClick={onOpen}>Открыть отклик</button></> : <button className="primary-button" onClick={onCreate} disabled={vacancyClosed} style={{ opacity: vacancyClosed ? 0.55 : 1 }}><UserPlus size={16} /> Создать отклик</button>}<button className="secondary-button" aria-expanded={expanded} onClick={toggle}>Граф соответствия компетенций</button></div>{expanded && <div style={{ gridColumn: "1 / -1" }}><CompetenceGraph candidate={candidate} vacancy={center} /></div>}</div>;
+  return <div className="match-result" style={{ border: `1px solid ${view.border}`, borderRadius: 16, padding: 16, background: '#fff' }}><div><div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><div className="candidate-avatar" style={{ width: 42, height: 42, margin: 0, fontSize: 14 }}>{initials(candidate.full_name)}</div><div><strong>{candidate.full_name}</strong><div style={{ display: 'flex', gap: 12, color: '#64748b', fontSize: 13, marginTop: 3 }}><span><Calendar size={13} /> {candidate.experience_years || 0} лет опыта</span><span>{candidate.email}</span></div></div></div><div className="skills" style={{ marginTop: 12 }}>{(candidate.skills || []).slice(0, 7).map(skill => { const matched = match.matchedSkills.map(normalize).includes(normalize(skill)); return <span key={skill} className="skill-tag" style={{ background: matched ? '#dcfce7' : '#f1f5f9', color: matched ? '#166534' : '#64748b' }}>{skill}</span>; })}</div><p style={{ margin: '10px 0 0', color: '#475569', fontSize: 13 }}>Совпадений в списке навыков — {match.matchedSkills.length}</p>{!!match.missedSkills.length && <p style={{ margin: '6px 0 0', color: '#b91c1c', fontSize: 12 }}>Не указано в навыках: {match.missedSkills.join(', ')}</p>}</div><ScoreCard match={match} view={view} /><div style={{ display: 'grid', gap: 8 }}>{existingApplication ? <><span className="status-badge" style={{ justifySelf: 'start', background: stageView[existingApplication.stage]?.bg, color: stageView[existingApplication.stage]?.color }}>уже в pipeline: {stageLabels[existingApplication.stage]}</span><button className="secondary-button" onClick={onOpen}>Открыть отклик</button></> : <button className="primary-button" onClick={onCreate} disabled={vacancyClosed} style={{ opacity: vacancyClosed ? 0.55 : 1 }}><UserPlus size={16} /> Создать отклик</button>}<button type="button" className="secondary-button" onClick={onExplain}>Обоснование соответствия</button></div></div>;
 }
 
-function MatchVacancyRow({ expanded, toggle, center, vacancy, existingApplication, match, onCreate, onOpen }) {
+function MatchVacancyRow({ onExplain, vacancy, existingApplication, match, onCreate, onOpen }) {
   const view = getScoreView(match.score);
   const status = vacancyStatuses[vacancy.status] || vacancyStatuses.open;
-  return <div onClick={e => { if (!e.target.closest("button, a, section")) toggle(); }} style={{ display: 'grid', gridTemplateColumns: '1fr 150px 190px', gap: 16, alignItems: 'center', border: `1px solid ${view.border}`, borderRadius: 16, padding: 16, background: '#fff' }}><div><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}><div><strong>{vacancy.title}</strong><div style={{ color: '#64748b', fontSize: 13, marginTop: 3 }}>{vacancy.department}</div></div><span style={{ borderRadius: 999, padding: '4px 10px', background: status.bg, color: status.color, fontSize: 12, fontWeight: 900 }}>{status.label}</span></div><div className="skills" style={{ marginTop: 12 }}>{(vacancy.required_skills || []).slice(0, 7).map(skill => { const matched = match.matchedSkills.map(normalize).includes(normalize(skill)); return <span key={skill} className="skill-tag" style={{ background: matched ? '#dcfce7' : '#f1f5f9', color: matched ? '#166534' : '#64748b' }}>{skill}</span>; })}</div><p style={{ margin: '10px 0 0', color: '#475569', fontSize: 13 }}>{match.reason}</p>{!!match.missedSkills.length && <p style={{ margin: '6px 0 0', color: '#b91c1c', fontSize: 12 }}>Не хватает у кандидата: {match.missedSkills.join(', ')}</p>}</div><ScoreCard match={match} view={view} /><div style={{ display: 'grid', gap: 8 }}>{existingApplication ? <><span className="status-badge" style={{ justifySelf: 'start', background: stageView[existingApplication.stage]?.bg, color: stageView[existingApplication.stage]?.color }}>уже в pipeline: {stageLabels[existingApplication.stage]}</span><button className="secondary-button" onClick={onOpen}>Открыть отклик</button></> : <button className="primary-button" onClick={onCreate} disabled={vacancy.status === 'closed'} style={{ opacity: vacancy.status === 'closed' ? 0.55 : 1 }}><Plus size={16} /> Создать отклик</button>}<button className="secondary-button" aria-expanded={expanded} onClick={toggle}>Граф соответствия компетенций</button></div>{expanded && <div style={{ gridColumn: "1 / -1" }}><CompetenceGraph candidate={center} vacancy={vacancy} /></div>}</div>;
+  return <div className="match-result" style={{ border: `1px solid ${view.border}`, borderRadius: 16, padding: 16, background: '#fff' }}><div><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}><div><strong>{vacancy.title}</strong><div style={{ color: '#64748b', fontSize: 13, marginTop: 3 }}>{vacancy.department}</div></div><span style={{ borderRadius: 999, padding: '4px 10px', background: status.bg, color: status.color, fontSize: 12, fontWeight: 900 }}>{status.label}</span></div><div className="skills" style={{ marginTop: 12 }}>{(vacancy.required_skills || []).slice(0, 7).map(skill => { const matched = match.matchedSkills.map(normalize).includes(normalize(skill)); return <span key={skill} className="skill-tag" style={{ background: matched ? '#dcfce7' : '#f1f5f9', color: matched ? '#166534' : '#64748b' }}>{skill}</span>; })}</div><p style={{ margin: '10px 0 0', color: '#475569', fontSize: 13 }}>Совпадений в списке навыков — {match.matchedSkills.length}</p>{!!match.missedSkills.length && <p style={{ margin: '6px 0 0', color: '#b91c1c', fontSize: 12 }}>Не указано в навыках: {match.missedSkills.join(', ')}</p>}</div><ScoreCard match={match} view={view} /><div style={{ display: 'grid', gap: 8 }}>{existingApplication ? <><span className="status-badge" style={{ justifySelf: 'start', background: stageView[existingApplication.stage]?.bg, color: stageView[existingApplication.stage]?.color }}>уже в pipeline: {stageLabels[existingApplication.stage]}</span><button className="secondary-button" onClick={onOpen}>Открыть отклик</button></> : <button className="primary-button" onClick={onCreate} disabled={vacancy.status === 'closed'} style={{ opacity: vacancy.status === 'closed' ? 0.55 : 1 }}><Plus size={16} /> Создать отклик</button>}<button type="button" className="secondary-button" onClick={onExplain}>Обоснование соответствия</button></div></div>;
 }
 
 function PipelineRow({ application, vacancies, candidates, analyze, loadQuestions, updateStage, openStageModal }) {
@@ -1194,5 +1183,5 @@ function PipelineRow({ application, vacancies, candidates, analyze, loadQuestion
 }
 
 function ScoreCard({ match, view }) {
-  return <div style={{ textAlign: 'center', borderRadius: 14, background: view.bg, color: view.color, padding: 12 }}><div style={{ fontSize: 28, fontWeight: 900 }}>{match.score}%</div><div style={{ fontSize: 12, fontWeight: 900 }}>{view.label}</div></div>;
+  return <div style={{ textAlign: 'center', borderRadius: 14, background: view.bg, color: view.color, padding: 12 }}><div style={{ fontSize: 28, fontWeight: 900 }}>{match.score} / 100</div><div style={{ fontSize: 12, fontWeight: 900 }}>Баллы подбора</div></div>;
 }
