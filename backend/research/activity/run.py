@@ -42,7 +42,7 @@ def run() -> None:
             data = RequestData(requirements=[item["requirement"]], resume=item["resume"],
                                answers=item["answers"], method=method)
             start = perf_counter()
-            rows = analyze(data)["rows"]
+            rows = analyze(data, grounded=False)["rows"]
             elapsed = perf_counter()-start
             assert len(rows)==1
             results.append(dict(method=method, case=item["id"], group=item["group"], split=item["split"],

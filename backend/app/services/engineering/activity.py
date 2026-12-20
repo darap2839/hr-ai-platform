@@ -8,7 +8,7 @@ from app.schemas.engineering import Activity, Edge, Evidence, RequestData, Requi
 from . import matching as old, neural
 from .questions import questionnaire
 
-VERSION = "activity-1.0"
+VERSION = "activity-1.1"
 # Лексические варианты обозначений действий и объектов, общие для всех записей.
 ACTIONS = {
     "проектирование": r"проектир|разраб|спроектир",
@@ -104,7 +104,26 @@ def disjoint(a: Activity, b: Activity) -> bool:
     return bool(a.period and b.period and (a.period[1] < b.period[0] or b.period[1] < a.period[0]))
 
 
-def judge(r: Requirement, e: Evidence, score: float | None) -> Edge | None:
+def grounding_gap(r: Requirement, e: Evidence, link: str | None, tool_only: bool) -> str | None:
+    """Ограничить перенос одним фрагментом, не используя оценку NLI как признак объекта."""
+    if tool_only or link in ("exact", "EQUIVALENT", "SPECIALIZES"):
+        return None
+    if r.operation in ACTIONS and e.operation in ACTIONS and r.operation != e.operation:
+        return "Во фрагменте описано другое действие"
+    if link == "normalized":
+        return None
+    # В неизвестной именной группе начальное слово часто обозначает само действие.
+    target = r.target or ""
+    if not r.operation and len(target.split()) > 1:
+        target = target.split(maxsplit=1)[1]
+    anchors = tokens(target) - {"срок", "дан", "работ", "качеств"}
+    observed = tokens(e.target or "") | tokens(e.text)
+    if not anchors.intersection(observed):
+        return "Не удалось связать объект описанной работы с требованием"
+    return None
+
+
+def judge(r: Requirement, e: Evidence, score: float | None, *, grounded: bool = True) -> Edge | None:
     """Проверить смысл, направление, контекст и границы применимости переноса."""
     link = old.relation(r, e)
     s, q = norm(e.text), norm(r.name)
@@ -156,13 +175,17 @@ def judge(r: Requirement, e: Evidence, score: float | None) -> Edge | None:
         else:
             state = "supported"
             reason = "Описано выполнение требуемой работы" if direct else "Смысл описанной работы поддерживает требование"
+    if grounded and score is not None and state == "supported":
+        gap = grounding_gap(r, e, link, tool_only)
+        if gap:
+            state, reason = "unknown", gap
     return Edge(evidence=e, relation=link, similarity=score, nli=nli, state=state, reason=reason)
 
 
-def evaluate(r: Requirement, items: list[Evidence], method: str) -> Result:
+def evaluate(r: Requirement, items: list[Evidence], method: str, *, grounded: bool = True) -> Result:
     """Объединять противоположные свидетельства только в сопоставимых периодах."""
     scores = neural.similarities(r.name, [e.text for e in items]) if method == "M4" else [None]*len(items)
-    edges = [edge for e, score in zip(items, scores) if (edge := judge(r, e, score))]
+    edges = [edge for e, score in zip(items, scores) if (edge := judge(r, e, score, grounded=grounded))]
     yes = [x for x in edges if x.state == "supported"]
     no = [x for x in edges if x.state == "contradicted"]
     conflict = any(not disjoint(a.evidence, b.evidence) for a in yes for b in no)
@@ -170,7 +193,7 @@ def evaluate(r: Requirement, items: list[Evidence], method: str) -> Result:
     return Result(requirement=r, state=state, edges=edges)
 
 
-def analyze(data: RequestData) -> dict:
+def analyze(data: RequestData, *, grounded: bool = True) -> dict:
     """Сохранить прежние методы и демо, использовать общее представление для новых пар."""
     if data.demo or data.method not in ("rules", "M4"):
         return old.compare(data)
@@ -186,7 +209,7 @@ def analyze(data: RequestData) -> dict:
     items = [e for source, text in sources for e in fragments(text, source)]
     if max(1,len(task.requirements))*max(1,len(items)) > (1500 if data.method == "M4" else 12000) or any(len(e.context)>4000 for e in items):
         raise old.AnalysisLimit("Сократите перечень требований или текст профиля")
-    rows = [evaluate(r,items,data.method) for r in task.requirements]
+    rows = [evaluate(r, items, data.method, grounded=grounded) for r in task.requirements]
     n = len(rows)
     counts = Counter(x.state for x in rows)
     baseline = old.AIAnalyzer.analyze_candidate({"skills": data.skills if data.skills is not None else [e.text for e in items]},
