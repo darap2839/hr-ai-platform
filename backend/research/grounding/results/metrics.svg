@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="300" font-family="sans-serif" font-size="15" fill="#24354c">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="30" font-size="19">Проверка на 168 парах · 24 требования</text>
+<text x="20" y="104">M3</text>
+<text x="130" y="66">Macro-F1</text>
+<rect x="130" y="89" width="175" height="18" fill="#edf1f7"/><rect x="130" y="89" width="129.15" height="18" fill="#2863bf"/><text x="312" y="104">0.7380</text>
+<text x="395" y="66">Ложная поддержка / 120</text>
+<rect x="395" y="89" width="175" height="18" fill="#edf1f7"/><rect x="395" y="89" width="56.875" height="18" fill="#b64734"/><text x="577" y="104">0.3250</text>
+<text x="660" y="66">Полнота поддержки / 48</text>
+<rect x="660" y="89" width="175" height="18" fill="#edf1f7"/><rect x="660" y="89" width="160.42249999999999" height="18" fill="#147c69"/><text x="842" y="104">0.9167</text>
+<text x="20" y="152">Rules</text>
+<rect x="130" y="137" width="175" height="18" fill="#edf1f7"/><rect x="130" y="137" width="120.12" height="18" fill="#2863bf"/><text x="312" y="152">0.6864</text>
+<rect x="395" y="137" width="175" height="18" fill="#edf1f7"/><rect x="395" y="137" width="18.9525" height="18" fill="#b64734"/><text x="577" y="152">0.1083</text>
+<rect x="660" y="137" width="175" height="18" fill="#edf1f7"/><rect x="660" y="137" width="69.265" height="18" fill="#147c69"/><text x="842" y="152">0.3958</text>
+<text x="20" y="200">M4-1.0</text>
+<rect x="130" y="185" width="175" height="18" fill="#edf1f7"/><rect x="130" y="185" width="122.37750000000001" height="18" fill="#2863bf"/><text x="312" y="200">0.6993</text>
+<rect x="395" y="185" width="175" height="18" fill="#edf1f7"/><rect x="395" y="185" width="67.0775" height="18" fill="#b64734"/><text x="577" y="200">0.3833</text>
+<rect x="660" y="185" width="175" height="18" fill="#edf1f7"/><rect x="660" y="185" width="160.42249999999999" height="18" fill="#147c69"/><text x="842" y="200">0.9167</text>
+<text x="20" y="248">M4-1.1</text>
+<rect x="130" y="233" width="175" height="18" fill="#edf1f7"/><rect x="130" y="233" width="118.7725" height="18" fill="#2863bf"/><text x="312" y="248">0.6787</text>
+<rect x="395" y="233" width="175" height="18" fill="#edf1f7"/><rect x="395" y="233" width="52.5" height="18" fill="#b64734"/><text x="577" y="248">0.3000</text>
+<rect x="660" y="233" width="175" height="18" fill="#edf1f7"/><rect x="660" y="233" width="105.735" height="18" fill="#147c69"/><text x="842" y="248">0.6042</text>
+</svg>

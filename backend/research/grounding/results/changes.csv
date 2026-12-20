@@ -1,0 +1,26 @@
+case,variant,expected,before,after,reasons
+1-2,other_object,unknown,supported,unknown,Не удалось связать объект описанной работы с требованием
+2-1,paraphrase,supported,supported,unknown,Не удалось связать объект описанной работы с требованием
+5-1,paraphrase,supported,supported,unknown,Во фрагменте описано другое действие
+5-3,other_action,unknown,supported,unknown,Во фрагменте описано другое действие
+6-1,paraphrase,supported,supported,unknown,Не удалось связать объект описанной работы с требованием
+6-3,other_action,unknown,supported,unknown,Во фрагменте описано другое действие
+7-1,paraphrase,supported,supported,unknown,Не удалось связать объект описанной работы с требованием
+8-1,paraphrase,supported,supported,unknown,Не удалось связать объект описанной работы с требованием | Не удалось связать объект описанной работы с требованием
+9-1,paraphrase,supported,supported,unknown,Не удалось связать объект описанной работы с требованием
+10-1,paraphrase,supported,supported,unknown,Не удалось связать объект описанной работы с требованием
+10-3,other_action,unknown,supported,unknown,Во фрагменте описано другое действие
+12-2,other_object,unknown,supported,unknown,Не удалось связать объект описанной работы с требованием
+13-1,paraphrase,supported,supported,unknown,Не удалось связать объект описанной работы с требованием
+13-2,other_object,unknown,supported,unknown,Не удалось связать объект описанной работы с требованием
+14-1,paraphrase,supported,supported,unknown,Не удалось связать объект описанной работы с требованием
+15-1,paraphrase,supported,supported,unknown,Во фрагменте описано другое действие
+16-1,paraphrase,supported,supported,unknown,Не удалось связать объект описанной работы с требованием
+18-1,paraphrase,supported,supported,unknown,Не удалось связать объект описанной работы с требованием
+18-2,other_object,unknown,supported,unknown,Не удалось связать объект описанной работы с требованием
+20-2,other_object,unknown,supported,unknown,Не удалось связать объект описанной работы с требованием
+21-1,paraphrase,supported,supported,unknown,Не удалось связать объект описанной работы с требованием
+22-1,paraphrase,supported,supported,unknown,Не удалось связать объект описанной работы с требованием
+22-3,other_action,unknown,supported,unknown,Во фрагменте описано другое действие
+23-1,paraphrase,supported,supported,unknown,Не удалось связать объект описанной работы с требованием
+23-3,other_action,unknown,supported,unknown,Во фрагменте описано другое действие

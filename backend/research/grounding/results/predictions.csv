@@ -1,0 +1,673 @@
+case,group,domain,method,actual,seconds,reasons,expected,variant
+1-0,1,electronics,M3,supported,0.145884,Вывод модели NLI,supported,direct
+1-0,1,electronics,Rules,unknown,0.04721,Связанные работы не подтверждают выполнение требуемой задачи,supported,direct
+1-0,1,electronics,M4-1.0,supported,0.057604,Смысл описанной работы поддерживает требование,supported,direct
+1-0,1,electronics,M4-1.1,supported,0.054641,Смысл описанной работы поддерживает требование,supported,direct
+1-1,1,electronics,M3,supported,0.443683,Вывод модели NLI,supported,paraphrase
+1-1,1,electronics,Rules,unknown,0.001214,Связанные работы не подтверждают выполнение требуемой задачи,supported,paraphrase
+1-1,1,electronics,M4-1.0,supported,0.072947,Смысл описанной работы поддерживает требование,supported,paraphrase
+1-1,1,electronics,M4-1.1,supported,0.053553,Смысл описанной работы поддерживает требование,supported,paraphrase
+1-2,1,electronics,M3,supported,0.064984,Вывод модели NLI,unknown,other_object
+1-2,1,electronics,Rules,unknown,0.001128,,unknown,other_object
+1-2,1,electronics,M4-1.0,supported,0.060937,Смысл описанной работы поддерживает требование,unknown,other_object
+1-2,1,electronics,M4-1.1,unknown,0.057555,Не удалось связать объект описанной работы с требованием,unknown,other_object
+1-3,1,electronics,M3,supported,0.072262,Вывод модели NLI,unknown,other_action
+1-3,1,electronics,Rules,unknown,0.000982,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+1-3,1,electronics,M4-1.0,supported,0.061701,Смысл описанной работы поддерживает требование,unknown,other_action
+1-3,1,electronics,M4-1.1,supported,0.054966,Смысл описанной работы поддерживает требование,unknown,other_action
+1-4,1,electronics,M3,contradicted,0.047421,Вывод модели NLI,contradicted,negative
+1-4,1,electronics,Rules,unknown,0.001044,Связанные работы не подтверждают выполнение требуемой задачи,contradicted,negative
+1-4,1,electronics,M4-1.0,unknown,0.066868,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+1-4,1,electronics,M4-1.1,unknown,0.051003,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+1-5,1,electronics,M3,conflict,0.120349,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+1-5,1,electronics,Rules,unknown,0.004978,Связанные работы не подтверждают выполнение требуемой задачи | Связанные работы не подтверждают выполнение требуемой задачи,conflict,conflict
+1-5,1,electronics,M4-1.0,supported,0.102194,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+1-5,1,electronics,M4-1.1,supported,0.116519,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+1-6,1,electronics,M3,unknown,0.05745,Вывод модели NLI,unknown,mention
+1-6,1,electronics,Rules,unknown,0.001351,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+1-6,1,electronics,M4-1.0,unknown,0.052028,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+1-6,1,electronics,M4-1.1,unknown,0.045437,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+2-0,2,electronics,M3,supported,0.068532,Вывод модели NLI,supported,direct
+2-0,2,electronics,Rules,unknown,0.00102,Связанные работы не подтверждают выполнение требуемой задачи,supported,direct
+2-0,2,electronics,M4-1.0,supported,0.045292,Смысл описанной работы поддерживает требование,supported,direct
+2-0,2,electronics,M4-1.1,supported,0.046424,Смысл описанной работы поддерживает требование,supported,direct
+2-1,2,electronics,M3,supported,0.074799,Вывод модели NLI,supported,paraphrase
+2-1,2,electronics,Rules,unknown,0.001166,,supported,paraphrase
+2-1,2,electronics,M4-1.0,supported,0.062869,Смысл описанной работы поддерживает требование,supported,paraphrase
+2-1,2,electronics,M4-1.1,unknown,0.058891,Не удалось связать объект описанной работы с требованием,supported,paraphrase
+2-2,2,electronics,M3,unknown,0.051066,Вывод модели NLI,unknown,other_object
+2-2,2,electronics,Rules,unknown,0.001199,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_object
+2-2,2,electronics,M4-1.0,unknown,0.051744,Общих слов недостаточно для подтверждения действия и объекта,unknown,other_object
+2-2,2,electronics,M4-1.1,unknown,0.050338,Общих слов недостаточно для подтверждения действия и объекта,unknown,other_object
+2-3,2,electronics,M3,supported,0.070203,Вывод модели NLI,unknown,other_action
+2-3,2,electronics,Rules,unknown,0.001354,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+2-3,2,electronics,M4-1.0,supported,0.045368,Смысл описанной работы поддерживает требование,unknown,other_action
+2-3,2,electronics,M4-1.1,supported,0.046803,Смысл описанной работы поддерживает требование,unknown,other_action
+2-4,2,electronics,M3,contradicted,0.046637,Вывод модели NLI,contradicted,negative
+2-4,2,electronics,Rules,unknown,0.000854,Связанные работы не подтверждают выполнение требуемой задачи,contradicted,negative
+2-4,2,electronics,M4-1.0,unknown,0.050748,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+2-4,2,electronics,M4-1.1,unknown,0.055132,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+2-5,2,electronics,M3,conflict,0.07759,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+2-5,2,electronics,Rules,unknown,0.001249,Связанные работы не подтверждают выполнение требуемой задачи | Связанные работы не подтверждают выполнение требуемой задачи,conflict,conflict
+2-5,2,electronics,M4-1.0,supported,0.076534,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+2-5,2,electronics,M4-1.1,supported,0.07311,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+2-6,2,electronics,M3,unknown,0.047551,Вывод модели NLI,unknown,mention
+2-6,2,electronics,Rules,unknown,0.001332,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+2-6,2,electronics,M4-1.0,unknown,0.049078,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+2-6,2,electronics,M4-1.1,unknown,0.042514,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+3-0,3,electronics,M3,supported,0.068795,Вывод модели NLI,supported,direct
+3-0,3,electronics,Rules,supported,0.000992,Описано выполнение требуемой работы,supported,direct
+3-0,3,electronics,M4-1.0,supported,0.046418,Описано выполнение требуемой работы,supported,direct
+3-0,3,electronics,M4-1.1,supported,0.047281,Описано выполнение требуемой работы,supported,direct
+3-1,3,electronics,M3,supported,0.068792,Вывод модели NLI,supported,paraphrase
+3-1,3,electronics,Rules,supported,0.000925,Описано выполнение требуемой работы,supported,paraphrase
+3-1,3,electronics,M4-1.0,supported,0.063927,Описано выполнение требуемой работы,supported,paraphrase
+3-1,3,electronics,M4-1.1,supported,0.055278,Описано выполнение требуемой работы,supported,paraphrase
+3-2,3,electronics,M3,supported,0.060958,Вывод модели NLI,unknown,other_object
+3-2,3,electronics,Rules,supported,0.000971,Описано выполнение требуемой работы,unknown,other_object
+3-2,3,electronics,M4-1.0,supported,0.057862,Описано выполнение требуемой работы,unknown,other_object
+3-2,3,electronics,M4-1.1,supported,0.057724,Описано выполнение требуемой работы,unknown,other_object
+3-3,3,electronics,M3,supported,0.051643,Вывод модели NLI,unknown,other_action
+3-3,3,electronics,Rules,unknown,0.00127,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+3-3,3,electronics,M4-1.0,supported,0.052216,Смысл описанной работы поддерживает требование,unknown,other_action
+3-3,3,electronics,M4-1.1,supported,0.062331,Смысл описанной работы поддерживает требование,unknown,other_action
+3-4,3,electronics,M3,contradicted,0.051414,Вывод модели NLI,contradicted,negative
+3-4,3,electronics,Rules,contradicted,0.000954,Источник прямо отрицает соответствующий опыт,contradicted,negative
+3-4,3,electronics,M4-1.0,contradicted,0.052828,Источник прямо отрицает соответствующий опыт,contradicted,negative
+3-4,3,electronics,M4-1.1,contradicted,0.060237,Источник прямо отрицает соответствующий опыт,contradicted,negative
+3-5,3,electronics,M3,conflict,0.085937,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+3-5,3,electronics,Rules,conflict,0.001589,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+3-5,3,electronics,M4-1.0,conflict,0.083265,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+3-5,3,electronics,M4-1.1,conflict,0.070929,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+3-6,3,electronics,M3,unknown,0.037554,Вывод модели NLI,unknown,mention
+3-6,3,electronics,Rules,unknown,0.000799,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+3-6,3,electronics,M4-1.0,unknown,0.043001,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+3-6,3,electronics,M4-1.1,unknown,0.044645,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+4-0,4,electronics,M3,supported,0.054673,Вывод модели NLI,supported,direct
+4-0,4,electronics,Rules,supported,0.000951,Описано выполнение требуемой работы,supported,direct
+4-0,4,electronics,M4-1.0,supported,0.036052,Описано выполнение требуемой работы,supported,direct
+4-0,4,electronics,M4-1.1,supported,0.037768,Описано выполнение требуемой работы,supported,direct
+4-1,4,electronics,M3,supported,0.078016,Вывод модели NLI | Вывод модели NLI,supported,paraphrase
+4-1,4,electronics,Rules,supported,0.001123,Описано выполнение требуемой работы,supported,paraphrase
+4-1,4,electronics,M4-1.0,supported,0.049694,Описано выполнение требуемой работы,supported,paraphrase
+4-1,4,electronics,M4-1.1,supported,0.052476,Описано выполнение требуемой работы,supported,paraphrase
+4-2,4,electronics,M3,contradicted,0.048993,Вывод модели NLI,unknown,other_object
+4-2,4,electronics,Rules,supported,0.000845,Описано выполнение требуемой работы,unknown,other_object
+4-2,4,electronics,M4-1.0,supported,0.036114,Описано выполнение требуемой работы,unknown,other_object
+4-2,4,electronics,M4-1.1,supported,0.044311,Описано выполнение требуемой работы,unknown,other_object
+4-3,4,electronics,M3,supported,0.052319,Вывод модели NLI,unknown,other_action
+4-3,4,electronics,Rules,unknown,0.001043,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+4-3,4,electronics,M4-1.0,unknown,0.045791,Упоминание или участие не подтверждает личное выполнение задачи,unknown,other_action
+4-3,4,electronics,M4-1.1,unknown,0.044806,Упоминание или участие не подтверждает личное выполнение задачи,unknown,other_action
+4-4,4,electronics,M3,contradicted,0.048722,Вывод модели NLI,contradicted,negative
+4-4,4,electronics,Rules,contradicted,0.001126,Источник прямо отрицает соответствующий опыт,contradicted,negative
+4-4,4,electronics,M4-1.0,contradicted,0.04959,Источник прямо отрицает соответствующий опыт,contradicted,negative
+4-4,4,electronics,M4-1.1,contradicted,0.049601,Источник прямо отрицает соответствующий опыт,contradicted,negative
+4-5,4,electronics,M3,conflict,0.075953,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+4-5,4,electronics,Rules,conflict,0.001529,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+4-5,4,electronics,M4-1.0,conflict,0.08139,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+4-5,4,electronics,M4-1.1,conflict,0.063251,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+4-6,4,electronics,M3,unknown,0.042954,Вывод модели NLI,unknown,mention
+4-6,4,electronics,Rules,unknown,0.00073,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+4-6,4,electronics,M4-1.0,unknown,0.049128,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+4-6,4,electronics,M4-1.1,unknown,0.052814,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+5-0,5,electronics,M3,supported,0.064028,Вывод модели NLI,supported,direct
+5-0,5,electronics,Rules,supported,0.000683,Описано выполнение требуемой работы,supported,direct
+5-0,5,electronics,M4-1.0,supported,0.054018,Описано выполнение требуемой работы,supported,direct
+5-0,5,electronics,M4-1.1,supported,0.052702,Описано выполнение требуемой работы,supported,direct
+5-1,5,electronics,M3,supported,0.051798,Вывод модели NLI,supported,paraphrase
+5-1,5,electronics,Rules,unknown,0.00119,Связанные работы не подтверждают выполнение требуемой задачи,supported,paraphrase
+5-1,5,electronics,M4-1.0,supported,0.04494,Смысл описанной работы поддерживает требование,supported,paraphrase
+5-1,5,electronics,M4-1.1,unknown,0.043193,Во фрагменте описано другое действие,supported,paraphrase
+5-2,5,electronics,M3,supported,0.047665,Вывод модели NLI,unknown,other_object
+5-2,5,electronics,Rules,supported,0.000915,Описано выполнение требуемой работы,unknown,other_object
+5-2,5,electronics,M4-1.0,supported,0.048099,Описано выполнение требуемой работы,unknown,other_object
+5-2,5,electronics,M4-1.1,supported,0.0445,Описано выполнение требуемой работы,unknown,other_object
+5-3,5,electronics,M3,supported,0.051801,Вывод модели NLI,unknown,other_action
+5-3,5,electronics,Rules,unknown,0.000953,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+5-3,5,electronics,M4-1.0,supported,0.039874,Смысл описанной работы поддерживает требование,unknown,other_action
+5-3,5,electronics,M4-1.1,unknown,0.038668,Во фрагменте описано другое действие,unknown,other_action
+5-4,5,electronics,M3,contradicted,0.039383,Вывод модели NLI,contradicted,negative
+5-4,5,electronics,Rules,contradicted,0.000767,Источник прямо отрицает соответствующий опыт,contradicted,negative
+5-4,5,electronics,M4-1.0,contradicted,0.038394,Источник прямо отрицает соответствующий опыт,contradicted,negative
+5-4,5,electronics,M4-1.1,contradicted,0.038926,Источник прямо отрицает соответствующий опыт,contradicted,negative
+5-5,5,electronics,M3,supported,0.057971,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+5-5,5,electronics,Rules,conflict,0.001166,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+5-5,5,electronics,M4-1.0,conflict,0.058252,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+5-5,5,electronics,M4-1.1,conflict,0.057527,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+5-6,5,electronics,M3,unknown,0.043948,Вывод модели NLI,unknown,mention
+5-6,5,electronics,Rules,unknown,0.000681,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+5-6,5,electronics,M4-1.0,unknown,0.034442,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+5-6,5,electronics,M4-1.1,unknown,0.043553,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+6-0,6,electronics,M3,supported,0.046942,Вывод модели NLI,supported,direct
+6-0,6,electronics,Rules,unknown,0.000596,Связанные работы не подтверждают выполнение требуемой задачи,supported,direct
+6-0,6,electronics,M4-1.0,supported,0.032048,Смысл описанной работы поддерживает требование,supported,direct
+6-0,6,electronics,M4-1.1,supported,0.035454,Смысл описанной работы поддерживает требование,supported,direct
+6-1,6,electronics,M3,supported,0.076418,Вывод модели NLI | Вывод модели NLI,supported,paraphrase
+6-1,6,electronics,Rules,unknown,0.000929,,supported,paraphrase
+6-1,6,electronics,M4-1.0,supported,0.045617,Смысл описанной работы поддерживает требование,supported,paraphrase
+6-1,6,electronics,M4-1.1,unknown,0.045964,Не удалось связать объект описанной работы с требованием,supported,paraphrase
+6-2,6,electronics,M3,supported,0.0467,Вывод модели NLI,unknown,other_object
+6-2,6,electronics,Rules,unknown,0.000621,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_object
+6-2,6,electronics,M4-1.0,supported,0.052351,Смысл описанной работы поддерживает требование,unknown,other_object
+6-2,6,electronics,M4-1.1,supported,0.05113,Смысл описанной работы поддерживает требование,unknown,other_object
+6-3,6,electronics,M3,supported,0.039096,Вывод модели NLI,unknown,other_action
+6-3,6,electronics,Rules,unknown,0.000946,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+6-3,6,electronics,M4-1.0,supported,0.040096,Смысл описанной работы поддерживает требование,unknown,other_action
+6-3,6,electronics,M4-1.1,unknown,0.047033,Во фрагменте описано другое действие,unknown,other_action
+6-4,6,electronics,M3,contradicted,0.04583,Вывод модели NLI,contradicted,negative
+6-4,6,electronics,Rules,unknown,0.000652,Связанные работы не подтверждают выполнение требуемой задачи,contradicted,negative
+6-4,6,electronics,M4-1.0,unknown,0.036487,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+6-4,6,electronics,M4-1.1,unknown,0.041684,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+6-5,6,electronics,M3,conflict,0.060272,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+6-5,6,electronics,Rules,unknown,0.001314,Связанные работы не подтверждают выполнение требуемой задачи | Связанные работы не подтверждают выполнение требуемой задачи,conflict,conflict
+6-5,6,electronics,M4-1.0,supported,0.056812,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+6-5,6,electronics,M4-1.1,supported,0.067863,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+6-6,6,electronics,M3,unknown,0.038954,Вывод модели NLI,unknown,mention
+6-6,6,electronics,Rules,unknown,0.000782,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+6-6,6,electronics,M4-1.0,unknown,0.043162,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+6-6,6,electronics,M4-1.1,unknown,0.043466,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+7-0,7,electronics,M3,supported,0.04849,Вывод модели NLI,supported,direct
+7-0,7,electronics,Rules,supported,0.000738,Описано выполнение требуемой работы,supported,direct
+7-0,7,electronics,M4-1.0,supported,0.044399,Описано выполнение требуемой работы,supported,direct
+7-0,7,electronics,M4-1.1,supported,0.043639,Описано выполнение требуемой работы,supported,direct
+7-1,7,electronics,M3,supported,0.058552,Вывод модели NLI,supported,paraphrase
+7-1,7,electronics,Rules,unknown,0.001118,,supported,paraphrase
+7-1,7,electronics,M4-1.0,supported,0.052428,Смысл описанной работы поддерживает требование,supported,paraphrase
+7-1,7,electronics,M4-1.1,unknown,0.046052,Не удалось связать объект описанной работы с требованием,supported,paraphrase
+7-2,7,electronics,M3,contradicted,0.042511,Вывод модели NLI,unknown,other_object
+7-2,7,electronics,Rules,unknown,0.000821,,unknown,other_object
+7-2,7,electronics,M4-1.0,unknown,0.034806,,unknown,other_object
+7-2,7,electronics,M4-1.1,unknown,0.036553,,unknown,other_object
+7-3,7,electronics,M3,supported,0.044585,Вывод модели NLI,unknown,other_action
+7-3,7,electronics,Rules,unknown,0.000982,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+7-3,7,electronics,M4-1.0,supported,0.04025,Смысл описанной работы поддерживает требование,unknown,other_action
+7-3,7,electronics,M4-1.1,supported,0.044569,Смысл описанной работы поддерживает требование,unknown,other_action
+7-4,7,electronics,M3,contradicted,0.042664,Вывод модели NLI,contradicted,negative
+7-4,7,electronics,Rules,contradicted,0.000637,Источник прямо отрицает соответствующий опыт,contradicted,negative
+7-4,7,electronics,M4-1.0,contradicted,0.038226,Источник прямо отрицает соответствующий опыт,contradicted,negative
+7-4,7,electronics,M4-1.1,contradicted,0.037699,Источник прямо отрицает соответствующий опыт,contradicted,negative
+7-5,7,electronics,M3,conflict,0.066978,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+7-5,7,electronics,Rules,conflict,0.00213,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+7-5,7,electronics,M4-1.0,conflict,0.064243,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+7-5,7,electronics,M4-1.1,conflict,0.061529,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+7-6,7,electronics,M3,unknown,0.03991,Вывод модели NLI,unknown,mention
+7-6,7,electronics,Rules,unknown,0.000721,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+7-6,7,electronics,M4-1.0,unknown,0.041228,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+7-6,7,electronics,M4-1.1,unknown,0.038557,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+8-0,8,electronics,M3,supported,0.046261,Вывод модели NLI,supported,direct
+8-0,8,electronics,Rules,unknown,0.001133,Связанные работы не подтверждают выполнение требуемой задачи,supported,direct
+8-0,8,electronics,M4-1.0,supported,0.039792,Смысл описанной работы поддерживает требование,supported,direct
+8-0,8,electronics,M4-1.1,supported,0.038239,Смысл описанной работы поддерживает требование,supported,direct
+8-1,8,electronics,M3,supported,0.084117,Вывод модели NLI | Вывод модели NLI,supported,paraphrase
+8-1,8,electronics,Rules,unknown,0.001316,,supported,paraphrase
+8-1,8,electronics,M4-1.0,supported,0.06374,Смысл описанной работы поддерживает требование | Смысл описанной работы поддерживает требование,supported,paraphrase
+8-1,8,electronics,M4-1.1,unknown,0.065031,Не удалось связать объект описанной работы с требованием | Не удалось связать объект описанной работы с требованием,supported,paraphrase
+8-2,8,electronics,M3,supported,0.041062,Вывод модели NLI,unknown,other_object
+8-2,8,electronics,Rules,unknown,0.001111,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_object
+8-2,8,electronics,M4-1.0,supported,0.041577,Смысл описанной работы поддерживает требование,unknown,other_object
+8-2,8,electronics,M4-1.1,supported,0.04927,Смысл описанной работы поддерживает требование,unknown,other_object
+8-3,8,electronics,M3,supported,0.047334,Вывод модели NLI,unknown,other_action
+8-3,8,electronics,Rules,unknown,0.001004,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+8-3,8,electronics,M4-1.0,supported,0.041157,Смысл описанной работы поддерживает требование,unknown,other_action
+8-3,8,electronics,M4-1.1,supported,0.04367,Смысл описанной работы поддерживает требование,unknown,other_action
+8-4,8,electronics,M3,contradicted,0.046605,Вывод модели NLI,contradicted,negative
+8-4,8,electronics,Rules,unknown,0.001261,Связанные работы не подтверждают выполнение требуемой задачи,contradicted,negative
+8-4,8,electronics,M4-1.0,unknown,0.040468,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+8-4,8,electronics,M4-1.1,unknown,0.043115,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+8-5,8,electronics,M3,conflict,0.063765,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+8-5,8,electronics,Rules,unknown,0.001494,Связанные работы не подтверждают выполнение требуемой задачи | Связанные работы не подтверждают выполнение требуемой задачи,conflict,conflict
+8-5,8,electronics,M4-1.0,supported,0.069165,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+8-5,8,electronics,M4-1.1,supported,0.071766,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+8-6,8,electronics,M3,unknown,0.045118,Вывод модели NLI,unknown,mention
+8-6,8,electronics,Rules,unknown,0.001284,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+8-6,8,electronics,M4-1.0,unknown,0.043505,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+8-6,8,electronics,M4-1.1,unknown,0.036798,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+9-0,9,electronics,M3,supported,0.048172,Вывод модели NLI,supported,direct
+9-0,9,electronics,Rules,supported,0.001002,Описано выполнение требуемой работы,supported,direct
+9-0,9,electronics,M4-1.0,supported,0.040725,Описано выполнение требуемой работы,supported,direct
+9-0,9,electronics,M4-1.1,supported,0.036587,Описано выполнение требуемой работы,supported,direct
+9-1,9,electronics,M3,supported,0.067417,Вывод модели NLI | Вывод модели NLI,supported,paraphrase
+9-1,9,electronics,Rules,unknown,0.000708,,supported,paraphrase
+9-1,9,electronics,M4-1.0,supported,0.038551,Смысл описанной работы поддерживает требование,supported,paraphrase
+9-1,9,electronics,M4-1.1,unknown,0.04517,Не удалось связать объект описанной работы с требованием,supported,paraphrase
+9-2,9,electronics,M3,supported,0.044845,Вывод модели NLI,unknown,other_object
+9-2,9,electronics,Rules,supported,0.000832,Описано выполнение требуемой работы,unknown,other_object
+9-2,9,electronics,M4-1.0,supported,0.032085,Описано выполнение требуемой работы,unknown,other_object
+9-2,9,electronics,M4-1.1,supported,0.035834,Описано выполнение требуемой работы,unknown,other_object
+9-3,9,electronics,M3,supported,0.044136,Вывод модели NLI,unknown,other_action
+9-3,9,electronics,Rules,unknown,0.000911,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+9-3,9,electronics,M4-1.0,supported,0.042617,Смысл описанной работы поддерживает требование,unknown,other_action
+9-3,9,electronics,M4-1.1,supported,0.035541,Смысл описанной работы поддерживает требование,unknown,other_action
+9-4,9,electronics,M3,contradicted,0.041391,Вывод модели NLI,contradicted,negative
+9-4,9,electronics,Rules,contradicted,0.000827,Источник прямо отрицает соответствующий опыт,contradicted,negative
+9-4,9,electronics,M4-1.0,contradicted,0.034742,Источник прямо отрицает соответствующий опыт,contradicted,negative
+9-4,9,electronics,M4-1.1,contradicted,0.043369,Источник прямо отрицает соответствующий опыт,contradicted,negative
+9-5,9,electronics,M3,conflict,0.056981,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+9-5,9,electronics,Rules,conflict,0.00133,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+9-5,9,electronics,M4-1.0,conflict,0.057909,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+9-5,9,electronics,M4-1.1,conflict,0.061008,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+9-6,9,electronics,M3,unknown,0.042252,Вывод модели NLI,unknown,mention
+9-6,9,electronics,Rules,unknown,0.000798,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+9-6,9,electronics,M4-1.0,unknown,0.037419,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+9-6,9,electronics,M4-1.1,unknown,0.041374,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+10-0,10,electronics,M3,supported,0.03652,Вывод модели NLI,supported,direct
+10-0,10,electronics,Rules,supported,0.000553,Описано выполнение требуемой работы,supported,direct
+10-0,10,electronics,M4-1.0,supported,0.041017,Описано выполнение требуемой работы,supported,direct
+10-0,10,electronics,M4-1.1,supported,0.035248,Описано выполнение требуемой работы,supported,direct
+10-1,10,electronics,M3,supported,0.061019,Вывод модели NLI | Вывод модели NLI,supported,paraphrase
+10-1,10,electronics,Rules,unknown,0.001033,,supported,paraphrase
+10-1,10,electronics,M4-1.0,supported,0.041379,Смысл описанной работы поддерживает требование,supported,paraphrase
+10-1,10,electronics,M4-1.1,unknown,0.042875,Не удалось связать объект описанной работы с требованием,supported,paraphrase
+10-2,10,electronics,M3,contradicted,0.039785,Вывод модели NLI,unknown,other_object
+10-2,10,electronics,Rules,unknown,0.000687,,unknown,other_object
+10-2,10,electronics,M4-1.0,unknown,0.035374,,unknown,other_object
+10-2,10,electronics,M4-1.1,unknown,0.035596,,unknown,other_object
+10-3,10,electronics,M3,supported,0.036868,Вывод модели NLI,unknown,other_action
+10-3,10,electronics,Rules,unknown,0.000571,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+10-3,10,electronics,M4-1.0,supported,0.030745,Смысл описанной работы поддерживает требование,unknown,other_action
+10-3,10,electronics,M4-1.1,unknown,0.035481,Во фрагменте описано другое действие,unknown,other_action
+10-4,10,electronics,M3,contradicted,0.036919,Вывод модели NLI,contradicted,negative
+10-4,10,electronics,Rules,contradicted,0.000762,Источник прямо отрицает соответствующий опыт,contradicted,negative
+10-4,10,electronics,M4-1.0,contradicted,0.035233,Источник прямо отрицает соответствующий опыт,contradicted,negative
+10-4,10,electronics,M4-1.1,contradicted,0.036614,Источник прямо отрицает соответствующий опыт,contradicted,negative
+10-5,10,electronics,M3,conflict,0.060321,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+10-5,10,electronics,Rules,conflict,0.000979,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+10-5,10,electronics,M4-1.0,conflict,0.061782,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+10-5,10,electronics,M4-1.1,conflict,0.065415,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+10-6,10,electronics,M3,supported,0.042341,Вывод модели NLI,unknown,mention
+10-6,10,electronics,Rules,unknown,0.000724,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+10-6,10,electronics,M4-1.0,unknown,0.040882,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+10-6,10,electronics,M4-1.1,unknown,0.036731,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+11-0,11,electronics,M3,supported,0.038688,Вывод модели NLI,supported,direct
+11-0,11,electronics,Rules,supported,0.001034,Описано выполнение требуемой работы,supported,direct
+11-0,11,electronics,M4-1.0,supported,0.042616,Описано выполнение требуемой работы,supported,direct
+11-0,11,electronics,M4-1.1,supported,0.042955,Описано выполнение требуемой работы,supported,direct
+11-1,11,electronics,M3,unknown,0.051294,Вывод модели NLI,supported,paraphrase
+11-1,11,electronics,Rules,unknown,0.000979,Связанные работы не подтверждают выполнение требуемой задачи,supported,paraphrase
+11-1,11,electronics,M4-1.0,unknown,0.047832,Общих слов недостаточно для подтверждения действия и объекта,supported,paraphrase
+11-1,11,electronics,M4-1.1,unknown,0.045303,Общих слов недостаточно для подтверждения действия и объекта,supported,paraphrase
+11-2,11,electronics,M3,supported,0.040524,Вывод модели NLI,unknown,other_object
+11-2,11,electronics,Rules,supported,0.000832,Описано выполнение требуемой работы,unknown,other_object
+11-2,11,electronics,M4-1.0,supported,0.036255,Описано выполнение требуемой работы,unknown,other_object
+11-2,11,electronics,M4-1.1,supported,0.033215,Описано выполнение требуемой работы,unknown,other_object
+11-3,11,electronics,M3,supported,0.040245,Вывод модели NLI,unknown,other_action
+11-3,11,electronics,Rules,unknown,0.000606,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+11-3,11,electronics,M4-1.0,supported,0.035088,Смысл описанной работы поддерживает требование,unknown,other_action
+11-3,11,electronics,M4-1.1,supported,0.040728,Смысл описанной работы поддерживает требование,unknown,other_action
+11-4,11,electronics,M3,contradicted,0.037152,Вывод модели NLI,contradicted,negative
+11-4,11,electronics,Rules,contradicted,0.000914,Источник прямо отрицает соответствующий опыт,contradicted,negative
+11-4,11,electronics,M4-1.0,contradicted,0.037134,Источник прямо отрицает соответствующий опыт,contradicted,negative
+11-4,11,electronics,M4-1.1,contradicted,0.037453,Источник прямо отрицает соответствующий опыт,contradicted,negative
+11-5,11,electronics,M3,conflict,0.056024,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+11-5,11,electronics,Rules,conflict,0.001347,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+11-5,11,electronics,M4-1.0,conflict,0.055858,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+11-5,11,electronics,M4-1.1,conflict,0.056882,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+11-6,11,electronics,M3,unknown,0.034322,Вывод модели NLI,unknown,mention
+11-6,11,electronics,Rules,unknown,0.000839,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+11-6,11,electronics,M4-1.0,unknown,0.035118,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+11-6,11,electronics,M4-1.1,unknown,0.035743,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+12-0,12,electronics,M3,supported,0.051199,Вывод модели NLI,supported,direct
+12-0,12,electronics,Rules,unknown,0.000655,Связанные работы не подтверждают выполнение требуемой задачи,supported,direct
+12-0,12,electronics,M4-1.0,supported,0.033736,Смысл описанной работы поддерживает требование,supported,direct
+12-0,12,electronics,M4-1.1,supported,0.039172,Смысл описанной работы поддерживает требование,supported,direct
+12-1,12,electronics,M3,contradicted,0.044088,Вывод модели NLI,supported,paraphrase
+12-1,12,electronics,Rules,unknown,0.000782,,supported,paraphrase
+12-1,12,electronics,M4-1.0,unknown,0.03584,,supported,paraphrase
+12-1,12,electronics,M4-1.1,unknown,0.039792,,supported,paraphrase
+12-2,12,electronics,M3,supported,0.036086,Вывод модели NLI,unknown,other_object
+12-2,12,electronics,Rules,unknown,0.000671,,unknown,other_object
+12-2,12,electronics,M4-1.0,supported,0.033233,Смысл описанной работы поддерживает требование,unknown,other_object
+12-2,12,electronics,M4-1.1,unknown,0.039986,Не удалось связать объект описанной работы с требованием,unknown,other_object
+12-3,12,electronics,M3,supported,0.053526,Вывод модели NLI,unknown,other_action
+12-3,12,electronics,Rules,unknown,0.000942,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+12-3,12,electronics,M4-1.0,supported,0.049622,Смысл описанной работы поддерживает требование,unknown,other_action
+12-3,12,electronics,M4-1.1,supported,0.040308,Смысл описанной работы поддерживает требование,unknown,other_action
+12-4,12,electronics,M3,contradicted,0.042578,Вывод модели NLI,contradicted,negative
+12-4,12,electronics,Rules,unknown,0.000689,Связанные работы не подтверждают выполнение требуемой задачи,contradicted,negative
+12-4,12,electronics,M4-1.0,unknown,0.037131,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+12-4,12,electronics,M4-1.1,unknown,0.038553,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+12-5,12,electronics,M3,supported,0.064439,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+12-5,12,electronics,Rules,unknown,0.00164,Связанные работы не подтверждают выполнение требуемой задачи | Связанные работы не подтверждают выполнение требуемой задачи,conflict,conflict
+12-5,12,electronics,M4-1.0,supported,0.069258,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+12-5,12,electronics,M4-1.1,supported,0.067476,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+12-6,12,electronics,M3,unknown,0.043017,Вывод модели NLI,unknown,mention
+12-6,12,electronics,Rules,unknown,0.000814,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+12-6,12,electronics,M4-1.0,unknown,0.037385,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+12-6,12,electronics,M4-1.1,unknown,0.043628,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+13-0,13,accounting,M3,supported,0.043978,Вывод модели NLI,supported,direct
+13-0,13,accounting,Rules,unknown,0.000545,Связанные работы не подтверждают выполнение требуемой задачи,supported,direct
+13-0,13,accounting,M4-1.0,supported,0.035154,Смысл описанной работы поддерживает требование,supported,direct
+13-0,13,accounting,M4-1.1,supported,0.033665,Смысл описанной работы поддерживает требование,supported,direct
+13-1,13,accounting,M3,supported,0.046887,Вывод модели NLI,supported,paraphrase
+13-1,13,accounting,Rules,unknown,0.000909,,supported,paraphrase
+13-1,13,accounting,M4-1.0,supported,0.043755,Смысл описанной работы поддерживает требование,supported,paraphrase
+13-1,13,accounting,M4-1.1,unknown,0.03907,Не удалось связать объект описанной работы с требованием,supported,paraphrase
+13-2,13,accounting,M3,supported,0.039468,Вывод модели NLI,unknown,other_object
+13-2,13,accounting,Rules,unknown,0.000741,,unknown,other_object
+13-2,13,accounting,M4-1.0,supported,0.033688,Смысл описанной работы поддерживает требование,unknown,other_object
+13-2,13,accounting,M4-1.1,unknown,0.03366,Не удалось связать объект описанной работы с требованием,unknown,other_object
+13-3,13,accounting,M3,supported,0.040994,Вывод модели NLI,unknown,other_action
+13-3,13,accounting,Rules,supported,0.000663,Описано выполнение требуемой работы,unknown,other_action
+13-3,13,accounting,M4-1.0,supported,0.034334,Описано выполнение требуемой работы,unknown,other_action
+13-3,13,accounting,M4-1.1,supported,0.037713,Описано выполнение требуемой работы,unknown,other_action
+13-4,13,accounting,M3,contradicted,0.031554,Вывод модели NLI,contradicted,negative
+13-4,13,accounting,Rules,unknown,0.000689,Связанные работы не подтверждают выполнение требуемой задачи,contradicted,negative
+13-4,13,accounting,M4-1.0,unknown,0.035797,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+13-4,13,accounting,M4-1.1,unknown,0.034832,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+13-5,13,accounting,M3,conflict,0.059427,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+13-5,13,accounting,Rules,unknown,0.001086,Связанные работы не подтверждают выполнение требуемой задачи | Связанные работы не подтверждают выполнение требуемой задачи,conflict,conflict
+13-5,13,accounting,M4-1.0,supported,0.062055,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+13-5,13,accounting,M4-1.1,supported,0.063672,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+13-6,13,accounting,M3,unknown,0.037997,Вывод модели NLI,unknown,mention
+13-6,13,accounting,Rules,unknown,0.000699,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+13-6,13,accounting,M4-1.0,unknown,0.032015,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+13-6,13,accounting,M4-1.1,unknown,0.036067,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+14-0,14,accounting,M3,supported,0.04871,Вывод модели NLI,supported,direct
+14-0,14,accounting,Rules,supported,0.000584,Описано выполнение требуемой работы,supported,direct
+14-0,14,accounting,M4-1.0,supported,0.033089,Описано выполнение требуемой работы,supported,direct
+14-0,14,accounting,M4-1.1,supported,0.034963,Описано выполнение требуемой работы,supported,direct
+14-1,14,accounting,M3,supported,0.04807,Вывод модели NLI,supported,paraphrase
+14-1,14,accounting,Rules,unknown,0.001049,,supported,paraphrase
+14-1,14,accounting,M4-1.0,supported,0.043057,Смысл описанной работы поддерживает требование,supported,paraphrase
+14-1,14,accounting,M4-1.1,unknown,0.047057,Не удалось связать объект описанной работы с требованием,supported,paraphrase
+14-2,14,accounting,M3,supported,0.043616,Вывод модели NLI,unknown,other_object
+14-2,14,accounting,Rules,supported,0.000772,Описано выполнение требуемой работы,unknown,other_object
+14-2,14,accounting,M4-1.0,supported,0.044091,Описано выполнение требуемой работы,unknown,other_object
+14-2,14,accounting,M4-1.1,supported,0.037393,Описано выполнение требуемой работы,unknown,other_object
+14-3,14,accounting,M3,supported,0.046405,Вывод модели NLI,unknown,other_action
+14-3,14,accounting,Rules,unknown,0.000921,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+14-3,14,accounting,M4-1.0,supported,0.034057,Смысл описанной работы поддерживает требование,unknown,other_action
+14-3,14,accounting,M4-1.1,supported,0.034306,Смысл описанной работы поддерживает требование,unknown,other_action
+14-4,14,accounting,M3,contradicted,0.037176,Вывод модели NLI,contradicted,negative
+14-4,14,accounting,Rules,contradicted,0.000713,Источник прямо отрицает соответствующий опыт,contradicted,negative
+14-4,14,accounting,M4-1.0,contradicted,0.03312,Источник прямо отрицает соответствующий опыт,contradicted,negative
+14-4,14,accounting,M4-1.1,contradicted,0.03411,Источник прямо отрицает соответствующий опыт,contradicted,negative
+14-5,14,accounting,M3,conflict,0.058401,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+14-5,14,accounting,Rules,conflict,0.001298,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+14-5,14,accounting,M4-1.0,conflict,0.055759,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+14-5,14,accounting,M4-1.1,conflict,0.050773,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+14-6,14,accounting,M3,unknown,0.03435,Вывод модели NLI,unknown,mention
+14-6,14,accounting,Rules,unknown,0.000749,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+14-6,14,accounting,M4-1.0,unknown,0.037705,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+14-6,14,accounting,M4-1.1,unknown,0.03734,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+15-0,15,accounting,M3,supported,0.040495,Вывод модели NLI,supported,direct
+15-0,15,accounting,Rules,supported,0.000926,Описано выполнение требуемой работы,supported,direct
+15-0,15,accounting,M4-1.0,supported,0.039779,Описано выполнение требуемой работы,supported,direct
+15-0,15,accounting,M4-1.1,supported,0.037256,Описано выполнение требуемой работы,supported,direct
+15-1,15,accounting,M3,supported,0.073522,Вывод модели NLI | Вывод модели NLI,supported,paraphrase
+15-1,15,accounting,Rules,unknown,0.000954,Связанные работы не подтверждают выполнение требуемой задачи,supported,paraphrase
+15-1,15,accounting,M4-1.0,supported,0.047561,Смысл описанной работы поддерживает требование,supported,paraphrase
+15-1,15,accounting,M4-1.1,unknown,0.047938,Во фрагменте описано другое действие,supported,paraphrase
+15-2,15,accounting,M3,unknown,0.039065,Вывод модели NLI,unknown,other_object
+15-2,15,accounting,Rules,supported,0.000548,Описано выполнение требуемой работы,unknown,other_object
+15-2,15,accounting,M4-1.0,supported,0.032787,Описано выполнение требуемой работы,unknown,other_object
+15-2,15,accounting,M4-1.1,supported,0.033985,Описано выполнение требуемой работы,unknown,other_object
+15-3,15,accounting,M3,unknown,0.040016,Вывод модели NLI,unknown,other_action
+15-3,15,accounting,Rules,unknown,0.00073,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+15-3,15,accounting,M4-1.0,unknown,0.036156,Общих слов недостаточно для подтверждения действия и объекта,unknown,other_action
+15-3,15,accounting,M4-1.1,unknown,0.037734,Общих слов недостаточно для подтверждения действия и объекта,unknown,other_action
+15-4,15,accounting,M3,contradicted,0.038256,Вывод модели NLI,contradicted,negative
+15-4,15,accounting,Rules,contradicted,0.000961,Источник прямо отрицает соответствующий опыт,contradicted,negative
+15-4,15,accounting,M4-1.0,contradicted,0.040551,Источник прямо отрицает соответствующий опыт,contradicted,negative
+15-4,15,accounting,M4-1.1,contradicted,0.041537,Источник прямо отрицает соответствующий опыт,contradicted,negative
+15-5,15,accounting,M3,conflict,0.057271,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+15-5,15,accounting,Rules,conflict,0.001781,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+15-5,15,accounting,M4-1.0,conflict,0.054762,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+15-5,15,accounting,M4-1.1,conflict,0.058436,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+15-6,15,accounting,M3,unknown,0.039969,Вывод модели NLI,unknown,mention
+15-6,15,accounting,Rules,unknown,0.000726,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+15-6,15,accounting,M4-1.0,unknown,0.039819,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+15-6,15,accounting,M4-1.1,unknown,0.03871,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+16-0,16,accounting,M3,supported,0.036712,Вывод модели NLI,supported,direct
+16-0,16,accounting,Rules,supported,0.000763,Описано выполнение требуемой работы,supported,direct
+16-0,16,accounting,M4-1.0,supported,0.030657,Описано выполнение требуемой работы,supported,direct
+16-0,16,accounting,M4-1.1,supported,0.034475,Описано выполнение требуемой работы,supported,direct
+16-1,16,accounting,M3,supported,0.041285,Вывод модели NLI,supported,paraphrase
+16-1,16,accounting,Rules,unknown,0.000834,,supported,paraphrase
+16-1,16,accounting,M4-1.0,supported,0.047446,Смысл описанной работы поддерживает требование,supported,paraphrase
+16-1,16,accounting,M4-1.1,unknown,0.04122,Не удалось связать объект описанной работы с требованием,supported,paraphrase
+16-2,16,accounting,M3,contradicted,0.039209,Вывод модели NLI,unknown,other_object
+16-2,16,accounting,Rules,unknown,0.000704,,unknown,other_object
+16-2,16,accounting,M4-1.0,unknown,0.039652,,unknown,other_object
+16-2,16,accounting,M4-1.1,unknown,0.03768,,unknown,other_object
+16-3,16,accounting,M3,supported,0.048451,Вывод модели NLI,unknown,other_action
+16-3,16,accounting,Rules,supported,0.000897,Описано выполнение требуемой работы,unknown,other_action
+16-3,16,accounting,M4-1.0,supported,0.041429,Описано выполнение требуемой работы,unknown,other_action
+16-3,16,accounting,M4-1.1,supported,0.036525,Описано выполнение требуемой работы,unknown,other_action
+16-4,16,accounting,M3,contradicted,0.044948,Вывод модели NLI,contradicted,negative
+16-4,16,accounting,Rules,contradicted,0.00103,Источник прямо отрицает соответствующий опыт,contradicted,negative
+16-4,16,accounting,M4-1.0,contradicted,0.035733,Источник прямо отрицает соответствующий опыт,contradicted,negative
+16-4,16,accounting,M4-1.1,contradicted,0.034932,Источник прямо отрицает соответствующий опыт,contradicted,negative
+16-5,16,accounting,M3,conflict,0.055436,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+16-5,16,accounting,Rules,conflict,0.001259,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+16-5,16,accounting,M4-1.0,conflict,0.051085,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+16-5,16,accounting,M4-1.1,conflict,0.054901,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+16-6,16,accounting,M3,unknown,0.031829,Вывод модели NLI,unknown,mention
+16-6,16,accounting,Rules,unknown,0.000517,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+16-6,16,accounting,M4-1.0,unknown,0.036683,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+16-6,16,accounting,M4-1.1,unknown,0.035575,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+17-0,17,accounting,M3,supported,0.043587,Вывод модели NLI,supported,direct
+17-0,17,accounting,Rules,supported,0.000769,Описано выполнение требуемой работы,supported,direct
+17-0,17,accounting,M4-1.0,supported,0.032919,Описано выполнение требуемой работы,supported,direct
+17-0,17,accounting,M4-1.1,supported,0.033221,Описано выполнение требуемой работы,supported,direct
+17-1,17,accounting,M3,supported,0.065125,Вывод модели NLI | Вывод модели NLI,supported,paraphrase
+17-1,17,accounting,Rules,unknown,0.001223,,supported,paraphrase
+17-1,17,accounting,M4-1.0,unknown,0.05718,,supported,paraphrase
+17-1,17,accounting,M4-1.1,unknown,0.057214,,supported,paraphrase
+17-2,17,accounting,M3,contradicted,0.04011,Вывод модели NLI,unknown,other_object
+17-2,17,accounting,Rules,unknown,0.000662,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_object
+17-2,17,accounting,M4-1.0,unknown,0.03265,Общих слов недостаточно для подтверждения действия и объекта,unknown,other_object
+17-2,17,accounting,M4-1.1,unknown,0.032959,Общих слов недостаточно для подтверждения действия и объекта,unknown,other_object
+17-3,17,accounting,M3,supported,0.036998,Вывод модели NLI,unknown,other_action
+17-3,17,accounting,Rules,unknown,0.00082,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+17-3,17,accounting,M4-1.0,supported,0.032495,Смысл описанной работы поддерживает требование,unknown,other_action
+17-3,17,accounting,M4-1.1,supported,0.033995,Смысл описанной работы поддерживает требование,unknown,other_action
+17-4,17,accounting,M3,contradicted,0.041944,Вывод модели NLI,contradicted,negative
+17-4,17,accounting,Rules,contradicted,0.001003,Источник прямо отрицает соответствующий опыт,contradicted,negative
+17-4,17,accounting,M4-1.0,contradicted,0.034307,Источник прямо отрицает соответствующий опыт,contradicted,negative
+17-4,17,accounting,M4-1.1,contradicted,0.0369,Источник прямо отрицает соответствующий опыт,contradicted,negative
+17-5,17,accounting,M3,conflict,0.067055,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+17-5,17,accounting,Rules,conflict,0.001079,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+17-5,17,accounting,M4-1.0,conflict,0.058121,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+17-5,17,accounting,M4-1.1,conflict,0.06317,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+17-6,17,accounting,M3,unknown,0.044273,Вывод модели NLI,unknown,mention
+17-6,17,accounting,Rules,unknown,0.0007,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+17-6,17,accounting,M4-1.0,unknown,0.040287,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+17-6,17,accounting,M4-1.1,unknown,0.042739,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+18-0,18,accounting,M3,unknown,0.05442,Вывод модели NLI,supported,direct
+18-0,18,accounting,Rules,unknown,0.000621,Связанные работы не подтверждают выполнение требуемой задачи,supported,direct
+18-0,18,accounting,M4-1.0,unknown,0.044647,Общих слов недостаточно для подтверждения действия и объекта,supported,direct
+18-0,18,accounting,M4-1.1,unknown,0.038759,Общих слов недостаточно для подтверждения действия и объекта,supported,direct
+18-1,18,accounting,M3,supported,0.052289,Вывод модели NLI,supported,paraphrase
+18-1,18,accounting,Rules,unknown,0.001154,,supported,paraphrase
+18-1,18,accounting,M4-1.0,supported,0.050562,Смысл описанной работы поддерживает требование,supported,paraphrase
+18-1,18,accounting,M4-1.1,unknown,0.048034,Не удалось связать объект описанной работы с требованием,supported,paraphrase
+18-2,18,accounting,M3,supported,0.047305,Вывод модели NLI,unknown,other_object
+18-2,18,accounting,Rules,unknown,0.000584,,unknown,other_object
+18-2,18,accounting,M4-1.0,supported,0.036956,Смысл описанной работы поддерживает требование,unknown,other_object
+18-2,18,accounting,M4-1.1,unknown,0.041503,Не удалось связать объект описанной работы с требованием,unknown,other_object
+18-3,18,accounting,M3,supported,0.043295,Вывод модели NLI,unknown,other_action
+18-3,18,accounting,Rules,unknown,0.000832,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+18-3,18,accounting,M4-1.0,supported,0.035587,Смысл описанной работы поддерживает требование,unknown,other_action
+18-3,18,accounting,M4-1.1,supported,0.040709,Смысл описанной работы поддерживает требование,unknown,other_action
+18-4,18,accounting,M3,contradicted,0.042131,Вывод модели NLI,contradicted,negative
+18-4,18,accounting,Rules,unknown,0.001511,Связанные работы не подтверждают выполнение требуемой задачи,contradicted,negative
+18-4,18,accounting,M4-1.0,unknown,0.040256,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+18-4,18,accounting,M4-1.1,unknown,0.056204,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+18-5,18,accounting,M3,contradicted,0.068063,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+18-5,18,accounting,Rules,unknown,0.001103,Связанные работы не подтверждают выполнение требуемой задачи | Связанные работы не подтверждают выполнение требуемой задачи,conflict,conflict
+18-5,18,accounting,M4-1.0,unknown,0.072375,Общих слов недостаточно для подтверждения действия и объекта | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+18-5,18,accounting,M4-1.1,unknown,0.070318,Общих слов недостаточно для подтверждения действия и объекта | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+18-6,18,accounting,M3,unknown,0.041418,Вывод модели NLI,unknown,mention
+18-6,18,accounting,Rules,unknown,0.000846,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+18-6,18,accounting,M4-1.0,unknown,0.041052,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+18-6,18,accounting,M4-1.1,unknown,0.042381,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+19-0,19,logistics,M3,supported,0.046706,Вывод модели NLI,supported,direct
+19-0,19,logistics,Rules,unknown,0.000768,Связанные работы не подтверждают выполнение требуемой задачи,supported,direct
+19-0,19,logistics,M4-1.0,supported,0.041819,Смысл описанной работы поддерживает требование,supported,direct
+19-0,19,logistics,M4-1.1,supported,0.039707,Смысл описанной работы поддерживает требование,supported,direct
+19-1,19,logistics,M3,supported,0.05175,Вывод модели NLI,supported,paraphrase
+19-1,19,logistics,Rules,unknown,0.000964,Связанные работы не подтверждают выполнение требуемой задачи,supported,paraphrase
+19-1,19,logistics,M4-1.0,supported,0.041386,Смысл описанной работы поддерживает требование,supported,paraphrase
+19-1,19,logistics,M4-1.1,supported,0.042738,Смысл описанной работы поддерживает требование,supported,paraphrase
+19-2,19,logistics,M3,contradicted,0.041269,Вывод модели NLI,unknown,other_object
+19-2,19,logistics,Rules,unknown,0.000538,,unknown,other_object
+19-2,19,logistics,M4-1.0,unknown,0.03585,,unknown,other_object
+19-2,19,logistics,M4-1.1,unknown,0.049233,,unknown,other_object
+19-3,19,logistics,M3,supported,0.057293,Вывод модели NLI,unknown,other_action
+19-3,19,logistics,Rules,unknown,0.001045,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+19-3,19,logistics,M4-1.0,supported,0.051827,Смысл описанной работы поддерживает требование,unknown,other_action
+19-3,19,logistics,M4-1.1,supported,0.044733,Смысл описанной работы поддерживает требование,unknown,other_action
+19-4,19,logistics,M3,contradicted,0.044178,Вывод модели NLI,contradicted,negative
+19-4,19,logistics,Rules,unknown,0.001012,Связанные работы не подтверждают выполнение требуемой задачи,contradicted,negative
+19-4,19,logistics,M4-1.0,unknown,0.044808,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+19-4,19,logistics,M4-1.1,unknown,0.047403,Общих слов недостаточно для подтверждения действия и объекта,contradicted,negative
+19-5,19,logistics,M3,conflict,0.069863,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+19-5,19,logistics,Rules,unknown,0.001573,Связанные работы не подтверждают выполнение требуемой задачи | Связанные работы не подтверждают выполнение требуемой задачи,conflict,conflict
+19-5,19,logistics,M4-1.0,supported,0.057892,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+19-5,19,logistics,M4-1.1,supported,0.072415,Смысл описанной работы поддерживает требование | Общих слов недостаточно для подтверждения действия и объекта,conflict,conflict
+19-6,19,logistics,M3,unknown,0.040503,Вывод модели NLI,unknown,mention
+19-6,19,logistics,Rules,unknown,0.000818,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+19-6,19,logistics,M4-1.0,unknown,0.03973,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+19-6,19,logistics,M4-1.1,unknown,0.043647,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+20-0,20,logistics,M3,supported,0.057707,Вывод модели NLI,supported,direct
+20-0,20,logistics,Rules,supported,0.000806,Описано выполнение требуемой работы,supported,direct
+20-0,20,logistics,M4-1.0,supported,0.045403,Описано выполнение требуемой работы,supported,direct
+20-0,20,logistics,M4-1.1,supported,0.041602,Описано выполнение требуемой работы,supported,direct
+20-1,20,logistics,M3,supported,0.061426,Вывод модели NLI | Вывод модели NLI,supported,paraphrase
+20-1,20,logistics,Rules,supported,0.001096,Описано выполнение требуемой работы,supported,paraphrase
+20-1,20,logistics,M4-1.0,supported,0.045916,Описано выполнение требуемой работы | Смысл описанной работы поддерживает требование,supported,paraphrase
+20-1,20,logistics,M4-1.1,supported,0.051778,Описано выполнение требуемой работы | Во фрагменте описано другое действие,supported,paraphrase
+20-2,20,logistics,M3,supported,0.038707,Вывод модели NLI,unknown,other_object
+20-2,20,logistics,Rules,unknown,0.000555,,unknown,other_object
+20-2,20,logistics,M4-1.0,supported,0.032819,Смысл описанной работы поддерживает требование,unknown,other_object
+20-2,20,logistics,M4-1.1,unknown,0.038854,Не удалось связать объект описанной работы с требованием,unknown,other_object
+20-3,20,logistics,M3,unknown,0.080109,Вывод модели NLI,unknown,other_action
+20-3,20,logistics,Rules,unknown,0.00076,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+20-3,20,logistics,M4-1.0,unknown,0.036919,Общих слов недостаточно для подтверждения действия и объекта,unknown,other_action
+20-3,20,logistics,M4-1.1,unknown,0.041162,Общих слов недостаточно для подтверждения действия и объекта,unknown,other_action
+20-4,20,logistics,M3,contradicted,0.035947,Вывод модели NLI,contradicted,negative
+20-4,20,logistics,Rules,contradicted,0.000632,Источник прямо отрицает соответствующий опыт,contradicted,negative
+20-4,20,logistics,M4-1.0,contradicted,0.03271,Источник прямо отрицает соответствующий опыт,contradicted,negative
+20-4,20,logistics,M4-1.1,contradicted,0.033681,Источник прямо отрицает соответствующий опыт,contradicted,negative
+20-5,20,logistics,M3,conflict,0.051465,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+20-5,20,logistics,Rules,conflict,0.001232,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+20-5,20,logistics,M4-1.0,conflict,0.053502,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+20-5,20,logistics,M4-1.1,conflict,0.048507,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+20-6,20,logistics,M3,unknown,0.031085,Вывод модели NLI,unknown,mention
+20-6,20,logistics,Rules,unknown,0.000452,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+20-6,20,logistics,M4-1.0,unknown,0.032725,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+20-6,20,logistics,M4-1.1,unknown,0.031988,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+21-0,21,logistics,M3,supported,0.033995,Вывод модели NLI,supported,direct
+21-0,21,logistics,Rules,supported,0.000971,Описано выполнение требуемой работы,supported,direct
+21-0,21,logistics,M4-1.0,supported,0.029685,Описано выполнение требуемой работы,supported,direct
+21-0,21,logistics,M4-1.1,supported,0.028896,Описано выполнение требуемой работы,supported,direct
+21-1,21,logistics,M3,supported,0.041411,Вывод модели NLI,supported,paraphrase
+21-1,21,logistics,Rules,unknown,0.00089,,supported,paraphrase
+21-1,21,logistics,M4-1.0,supported,0.037632,Смысл описанной работы поддерживает требование,supported,paraphrase
+21-1,21,logistics,M4-1.1,unknown,0.038915,Не удалось связать объект описанной работы с требованием,supported,paraphrase
+21-2,21,logistics,M3,contradicted,0.032256,Вывод модели NLI,unknown,other_object
+21-2,21,logistics,Rules,supported,0.00057,Описано выполнение требуемой работы,unknown,other_object
+21-2,21,logistics,M4-1.0,supported,0.030764,Описано выполнение требуемой работы,unknown,other_object
+21-2,21,logistics,M4-1.1,supported,0.027433,Описано выполнение требуемой работы,unknown,other_object
+21-3,21,logistics,M3,supported,0.039739,Вывод модели NLI,unknown,other_action
+21-3,21,logistics,Rules,unknown,0.000841,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+21-3,21,logistics,M4-1.0,supported,0.034927,Смысл описанной работы поддерживает требование,unknown,other_action
+21-3,21,logistics,M4-1.1,supported,0.029337,Смысл описанной работы поддерживает требование,unknown,other_action
+21-4,21,logistics,M3,contradicted,0.032202,Вывод модели NLI,contradicted,negative
+21-4,21,logistics,Rules,contradicted,0.000769,Источник прямо отрицает соответствующий опыт,contradicted,negative
+21-4,21,logistics,M4-1.0,contradicted,0.029832,Источник прямо отрицает соответствующий опыт,contradicted,negative
+21-4,21,logistics,M4-1.1,contradicted,0.032699,Источник прямо отрицает соответствующий опыт,contradicted,negative
+21-5,21,logistics,M3,conflict,0.053974,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+21-5,21,logistics,Rules,conflict,0.00124,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+21-5,21,logistics,M4-1.0,conflict,0.06405,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+21-5,21,logistics,M4-1.1,conflict,0.052127,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+21-6,21,logistics,M3,unknown,0.037698,Вывод модели NLI,unknown,mention
+21-6,21,logistics,Rules,unknown,0.001294,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+21-6,21,logistics,M4-1.0,unknown,0.038596,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+21-6,21,logistics,M4-1.1,unknown,0.037092,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+22-0,22,logistics,M3,unknown,0.037175,Вывод модели NLI,supported,direct
+22-0,22,logistics,Rules,supported,0.001,Описано выполнение требуемой работы,supported,direct
+22-0,22,logistics,M4-1.0,supported,0.034292,Описано выполнение требуемой работы,supported,direct
+22-0,22,logistics,M4-1.1,supported,0.03786,Описано выполнение требуемой работы,supported,direct
+22-1,22,logistics,M3,supported,0.048894,Вывод модели NLI,supported,paraphrase
+22-1,22,logistics,Rules,unknown,0.000956,,supported,paraphrase
+22-1,22,logistics,M4-1.0,supported,0.042278,Смысл описанной работы поддерживает требование,supported,paraphrase
+22-1,22,logistics,M4-1.1,unknown,0.043914,Не удалось связать объект описанной работы с требованием,supported,paraphrase
+22-2,22,logistics,M3,unknown,0.0385,Вывод модели NLI,unknown,other_object
+22-2,22,logistics,Rules,supported,0.000824,Описано выполнение требуемой работы,unknown,other_object
+22-2,22,logistics,M4-1.0,supported,0.035441,Описано выполнение требуемой работы,unknown,other_object
+22-2,22,logistics,M4-1.1,supported,0.030786,Описано выполнение требуемой работы,unknown,other_object
+22-3,22,logistics,M3,supported,0.039301,Вывод модели NLI,unknown,other_action
+22-3,22,logistics,Rules,unknown,0.000605,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+22-3,22,logistics,M4-1.0,supported,0.027637,Смысл описанной работы поддерживает требование,unknown,other_action
+22-3,22,logistics,M4-1.1,unknown,0.03126,Во фрагменте описано другое действие,unknown,other_action
+22-4,22,logistics,M3,contradicted,0.035726,Вывод модели NLI,contradicted,negative
+22-4,22,logistics,Rules,contradicted,0.000532,Источник прямо отрицает соответствующий опыт,contradicted,negative
+22-4,22,logistics,M4-1.0,contradicted,0.027863,Источник прямо отрицает соответствующий опыт,contradicted,negative
+22-4,22,logistics,M4-1.1,contradicted,0.030684,Источник прямо отрицает соответствующий опыт,contradicted,negative
+22-5,22,logistics,M3,contradicted,0.048406,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+22-5,22,logistics,Rules,conflict,0.001073,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+22-5,22,logistics,M4-1.0,conflict,0.052304,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+22-5,22,logistics,M4-1.1,conflict,0.04644,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+22-6,22,logistics,M3,unknown,0.033257,Вывод модели NLI,unknown,mention
+22-6,22,logistics,Rules,unknown,0.000793,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+22-6,22,logistics,M4-1.0,unknown,0.03564,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+22-6,22,logistics,M4-1.1,unknown,0.030257,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+23-0,23,logistics,M3,supported,0.0347,Вывод модели NLI,supported,direct
+23-0,23,logistics,Rules,supported,0.001377,Описано выполнение требуемой работы,supported,direct
+23-0,23,logistics,M4-1.0,supported,0.033968,Описано выполнение требуемой работы,supported,direct
+23-0,23,logistics,M4-1.1,supported,0.031236,Описано выполнение требуемой работы,supported,direct
+23-1,23,logistics,M3,supported,0.038009,Вывод модели NLI,supported,paraphrase
+23-1,23,logistics,Rules,unknown,0.000929,,supported,paraphrase
+23-1,23,logistics,M4-1.0,supported,0.031369,Смысл описанной работы поддерживает требование,supported,paraphrase
+23-1,23,logistics,M4-1.1,unknown,0.039302,Не удалось связать объект описанной работы с требованием,supported,paraphrase
+23-2,23,logistics,M3,supported,0.03368,Вывод модели NLI,unknown,other_object
+23-2,23,logistics,Rules,supported,0.000882,Описано выполнение требуемой работы,unknown,other_object
+23-2,23,logistics,M4-1.0,supported,0.025385,Описано выполнение требуемой работы,unknown,other_object
+23-2,23,logistics,M4-1.1,supported,0.028192,Описано выполнение требуемой работы,unknown,other_object
+23-3,23,logistics,M3,supported,0.04336,Вывод модели NLI,unknown,other_action
+23-3,23,logistics,Rules,unknown,0.000562,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+23-3,23,logistics,M4-1.0,supported,0.034342,Смысл описанной работы поддерживает требование,unknown,other_action
+23-3,23,logistics,M4-1.1,unknown,0.033177,Во фрагменте описано другое действие,unknown,other_action
+23-4,23,logistics,M3,contradicted,0.032557,Вывод модели NLI,contradicted,negative
+23-4,23,logistics,Rules,contradicted,0.000552,Источник прямо отрицает соответствующий опыт,contradicted,negative
+23-4,23,logistics,M4-1.0,contradicted,0.029922,Источник прямо отрицает соответствующий опыт,contradicted,negative
+23-4,23,logistics,M4-1.1,contradicted,0.037315,Источник прямо отрицает соответствующий опыт,contradicted,negative
+23-5,23,logistics,M3,conflict,0.050535,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+23-5,23,logistics,Rules,conflict,0.001458,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+23-5,23,logistics,M4-1.0,conflict,0.055995,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+23-5,23,logistics,M4-1.1,conflict,0.050297,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+23-6,23,logistics,M3,unknown,0.031671,Вывод модели NLI,unknown,mention
+23-6,23,logistics,Rules,unknown,0.000548,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+23-6,23,logistics,M4-1.0,unknown,0.032386,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+23-6,23,logistics,M4-1.1,unknown,0.031501,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+24-0,24,logistics,M3,supported,0.043729,Вывод модели NLI,supported,direct
+24-0,24,logistics,Rules,supported,0.000786,Описано выполнение требуемой работы,supported,direct
+24-0,24,logistics,M4-1.0,supported,0.034635,Описано выполнение требуемой работы,supported,direct
+24-0,24,logistics,M4-1.1,supported,0.031819,Описано выполнение требуемой работы,supported,direct
+24-1,24,logistics,M3,supported,0.045578,Вывод модели NLI,supported,paraphrase
+24-1,24,logistics,Rules,unknown,0.000657,Связанные работы не подтверждают выполнение требуемой задачи,supported,paraphrase
+24-1,24,logistics,M4-1.0,supported,0.037909,Смысл описанной работы поддерживает требование,supported,paraphrase
+24-1,24,logistics,M4-1.1,supported,0.043203,Смысл описанной работы поддерживает требование,supported,paraphrase
+24-2,24,logistics,M3,supported,0.035103,Вывод модели NLI,unknown,other_object
+24-2,24,logistics,Rules,supported,0.000848,Описано выполнение требуемой работы,unknown,other_object
+24-2,24,logistics,M4-1.0,supported,0.035003,Описано выполнение требуемой работы,unknown,other_object
+24-2,24,logistics,M4-1.1,supported,0.034439,Описано выполнение требуемой работы,unknown,other_object
+24-3,24,logistics,M3,supported,0.04348,Вывод модели NLI,unknown,other_action
+24-3,24,logistics,Rules,unknown,0.000838,Связанные работы не подтверждают выполнение требуемой задачи,unknown,other_action
+24-3,24,logistics,M4-1.0,supported,0.037414,Смысл описанной работы поддерживает требование,unknown,other_action
+24-3,24,logistics,M4-1.1,supported,0.041084,Смысл описанной работы поддерживает требование,unknown,other_action
+24-4,24,logistics,M3,contradicted,0.030397,Вывод модели NLI,contradicted,negative
+24-4,24,logistics,Rules,contradicted,0.000775,Источник прямо отрицает соответствующий опыт,contradicted,negative
+24-4,24,logistics,M4-1.0,contradicted,0.038123,Источник прямо отрицает соответствующий опыт,contradicted,negative
+24-4,24,logistics,M4-1.1,contradicted,0.04005,Источник прямо отрицает соответствующий опыт,contradicted,negative
+24-5,24,logistics,M3,conflict,0.055254,Вывод модели NLI | Вывод модели NLI,conflict,conflict
+24-5,24,logistics,Rules,conflict,0.001044,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+24-5,24,logistics,M4-1.0,conflict,0.054341,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+24-5,24,logistics,M4-1.1,conflict,0.056192,Описано выполнение требуемой работы | Источник прямо отрицает соответствующий опыт,conflict,conflict
+24-6,24,logistics,M3,unknown,0.030745,Вывод модели NLI,unknown,mention
+24-6,24,logistics,Rules,unknown,0.0009,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+24-6,24,logistics,M4-1.0,unknown,0.032624,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
+24-6,24,logistics,M4-1.1,unknown,0.034965,Упоминание или участие не подтверждает личное выполнение задачи,unknown,mention
