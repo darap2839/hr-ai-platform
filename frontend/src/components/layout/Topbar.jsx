@@ -60,7 +60,7 @@ export default function Topbar({ user, onLogout, onToggleSidebar }) {
       <div className="top-actions" id="topbar-actions">
         <TopbarSearch />
         <TopbarNotifications />
-        <span className="user-name" id="topbar-user-name">{user?.full_name || 'Дарья Попова'}</span>
+        <span className="user-name" id="topbar-user-name">{user?.name || user?.full_name || user?.username}</span>
         <button className="logout-button" aria-label="Выйти" onClick={onLogout} id="topbar-logout">
           <LogOut size={16} /> <span>выйти</span>
         </button>

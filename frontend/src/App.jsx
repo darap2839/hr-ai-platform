@@ -159,7 +159,8 @@ function App() {
   useEffect(() => {
     if (authenticated && getToken()) {
       console.log('[App] Initializing SSE client...');
-      initSSEClient(getToken());
+      const stream = initSSEClient(getToken);
+      return () => stream.disconnect();
     }
   }, [authenticated, getToken]);
 

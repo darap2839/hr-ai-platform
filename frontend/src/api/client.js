@@ -100,6 +100,11 @@ export const authApi = {
 
 // API для работы с вакансиями, кандидатами, откликами
 export const hrApi = {
+  compareEngineering: (payload, signal) => apiRequest('/api/engineering/compare', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    signal,
+  }),
   dashboard: () => apiRequest('/api/dashboard'),
   vacancies: (params = {}) => {
     const queryString = new URLSearchParams(params).toString();

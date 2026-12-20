@@ -60,4 +60,4 @@ def get_cache_stats():
 
 app.include_router(api_router)
 # app.include_router(websocket_router, prefix="/ws")  # WebSocket пока не используем
-app.include_router(sse_router)  # SSE для real-time уведомлений
+app.include_router(sse_router, prefix="/api")

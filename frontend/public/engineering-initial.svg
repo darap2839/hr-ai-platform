@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="465" viewBox="0 0 1000 465">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial,sans-serif" fill="#334155" font-size="17">
+<text x="34" y="46" font-size="24" font-weight="bold">Отложенная проверка · 48 синтетических пар</text>
+<text x="132" y="90">Macro-F1 ↑</text>
+<text x="34" y="133">M0</text>
+<rect x="132" y="116" width="190" height="21" fill="#f1f5f9"/>
+<rect x="132" y="116" width="46.512" height="21" fill="#2563eb"/>
+<text x="330" y="133">0.245</text>
+<text x="34" y="183">M1</text>
+<rect x="132" y="166" width="190" height="21" fill="#f1f5f9"/>
+<rect x="132" y="166" width="73.967" height="21" fill="#2563eb"/>
+<text x="330" y="183">0.389</text>
+<text x="34" y="233">M2</text>
+<rect x="132" y="216" width="190" height="21" fill="#f1f5f9"/>
+<rect x="132" y="216" width="31.673" height="21" fill="#2563eb"/>
+<text x="330" y="233">0.167</text>
+<text x="34" y="283">M3</text>
+<rect x="132" y="266" width="190" height="21" fill="#f1f5f9"/>
+<rect x="132" y="266" width="133.209" height="21" fill="#2563eb"/>
+<text x="330" y="283">0.701</text>
+<text x="34" y="333">M4</text>
+<rect x="132" y="316" width="190" height="21" fill="#f1f5f9"/>
+<rect x="132" y="316" width="170.677" height="21" fill="#2563eb"/>
+<text x="330" y="333">0.898</text>
+<text x="34" y="383">Правила</text>
+<rect x="132" y="366" width="190" height="21" fill="#f1f5f9"/>
+<rect x="132" y="366" width="186.656" height="21" fill="#2563eb"/>
+<text x="330" y="383">0.982</text>
+<text x="419" y="90">Ложные подтверждения ↓</text>
+<rect x="419" y="116" width="190" height="21" fill="#f1f5f9"/>
+<rect x="419" y="116" width="47.5" height="21" fill="#c2410c"/>
+<text x="617" y="133">0.250</text>
+<rect x="419" y="166" width="190" height="21" fill="#f1f5f9"/>
+<rect x="419" y="166" width="65.322" height="21" fill="#c2410c"/>
+<text x="617" y="183">0.344</text>
+<rect x="419" y="216" width="190" height="21" fill="#f1f5f9"/>
+<rect x="419" y="216" width="190.0" height="21" fill="#c2410c"/>
+<text x="617" y="233">1.000</text>
+<rect x="419" y="266" width="190" height="21" fill="#f1f5f9"/>
+<rect x="419" y="266" width="65.322" height="21" fill="#c2410c"/>
+<text x="617" y="283">0.344</text>
+<rect x="419" y="316" width="190" height="21" fill="#f1f5f9"/>
+<rect x="419" y="316" width="5.928" height="21" fill="#c2410c"/>
+<text x="617" y="333">0.031</text>
+<rect x="419" y="366" width="190" height="21" fill="#f1f5f9"/>
+<rect x="419" y="366" width="0.0" height="21" fill="#c2410c"/>
+<text x="617" y="383">0.000</text>
+<text x="706" y="90">Переформулировки ↑</text>
+<rect x="706" y="116" width="190" height="21" fill="#f1f5f9"/>
+<rect x="706" y="116" width="0.0" height="21" fill="#15803d"/>
+<text x="904" y="133">0.000</text>
+<rect x="706" y="166" width="190" height="21" fill="#f1f5f9"/>
+<rect x="706" y="166" width="47.5" height="21" fill="#15803d"/>
+<text x="904" y="183">0.250</text>
+<rect x="706" y="216" width="190" height="21" fill="#f1f5f9"/>
+<rect x="706" y="216" width="190.0" height="21" fill="#15803d"/>
+<text x="904" y="233">1.000</text>
+<rect x="706" y="266" width="190" height="21" fill="#f1f5f9"/>
+<rect x="706" y="266" width="166.25" height="21" fill="#15803d"/>
+<text x="904" y="283">0.875</text>
+<rect x="706" y="316" width="190" height="21" fill="#f1f5f9"/>
+<rect x="706" y="316" width="142.5" height="21" fill="#15803d"/>
+<text x="904" y="333">0.750</text>
+<rect x="706" y="366" width="190" height="21" fill="#f1f5f9"/>
+<rect x="706" y="366" width="166.25" height="21" fill="#15803d"/>
+<text x="904" y="383">0.875</text>
+<text x="34" y="440">Шкала 0–1 · стрелка указывает предпочтительное направление</text></g></svg>

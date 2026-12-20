@@ -19,11 +19,11 @@ from enum import Enum
 from typing import AsyncGenerator, Dict, Optional
 from uuid import uuid4
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from app.services.auth.service import AuthService
+from app.core.session import session_subject
 
 
 class EventPriority(str, Enum):
@@ -245,7 +245,7 @@ async def heartbeat_loop(queues: Dict[EventPriority, asyncio.Queue]) -> None:
 @router.get("/sse/notifications")
 async def sse_notifications(
     request: Request,
-    token: str = Query(..., description="Auth token"),
+    user_id: str = Depends(session_subject),
     last_event_id: Optional[str] = Query(None, description="Last event ID для resumability"),
 ):
     """
@@ -260,21 +260,10 @@ async def sse_notifications(
     
     **Подключение:**
     ```javascript
-    const es = new EventSource('/api/sse/notifications?token=xxx&last_event_id=xxx');
+    const stream = await fetch('/api/sse/notifications', {headers: {Authorization: 'Bearer ' + token}});
     
-    es.addEventListener('notification_new', (e) => {
-      const notification = JSON.parse(e.data);
-      console.log('Новое уведомление:', notification);
-      console.log('Priority:', e.lastEventId);
-    });
-    
-    // Обработка ошибок и реконнект
-    es.onerror = (e) => {
-      // Browser автоматически попробует переподключиться
-      console.log('SSE error, reconnecting...');
-    };
     ```
-    
+
     **Формат событий:**
     ```
     id: notification_new-abc123
@@ -285,15 +274,6 @@ async def sse_notifications(
     data: {"id": "...", "type": "application_new", ...}
     ```
     """
-    # Аутентификация
-    user_id = AuthService.authenticate(token)
-    
-    if not user_id:
-        return StreamingResponse(
-            iter(["event: error\ndata: {\"message\": \"Unauthorized\"}\n\n"]),
-            media_type="text/event-stream"
-        )
-    
     return StreamingResponse(
         generate_sse_stream(user_id, request, last_event_id),
         media_type="text/event-stream",

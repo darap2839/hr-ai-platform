@@ -60,10 +60,10 @@ export default function Sidebar({ user, isOpen, onToggle }) {
       </div>
 
       <div className="profile" id="sidebar-profile">
-        <div className="profile-avatar" id="profile-avatar">ДП</div>
-        <strong id="profile-name">{user?.full_name || 'Дарья Попова'}</strong>
-        <span id="profile-role">{user?.role || 'HR business partner'}</span>
-        <small id="profile-login">{user?.login || 'depopova'}</small>
+        <div className="profile-avatar" id="profile-avatar">{(user?.name || user?.full_name || '').split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase()}</div>
+        <strong id="profile-name">{user?.name || user?.full_name || user?.username}</strong>
+        <span id="profile-role">{user?.role || user?.roles?.[0]}</span>
+        <small id="profile-login">{user?.username || user?.login}</small>
       </div>
 
       {isDirectory ? (

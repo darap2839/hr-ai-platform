@@ -66,41 +66,47 @@ class AdvancedSSEClient {
       return;
     }
     
+    const controller = new AbortController();
+    this.eventSource = { close: () => controller.abort() };
     try {
-      // Build URL with lastEventId for session resumption
       const url = new URL(this.baseUrl, window.location.origin);
-      url.searchParams.set('token', this.authToken);
-      
-      if (this.lastEventId) {
-        url.searchParams.set('last_event_id', this.lastEventId);
-        console.log('[SSE] Resuming from event:', this.lastEventId);
+      if (this.lastEventId) url.searchParams.set('last_event_id', this.lastEventId);
+      const token = typeof this.authToken === 'function' ? this.authToken() : this.authToken;
+      const response = await fetch(url.toString(), {
+        headers: { Authorization: 'Bearer ' + token, Accept: 'text/event-stream' },
+        signal: controller.signal,
+      });
+      if (!response.ok || !response.body) throw new Error('SSE HTTP ' + response.status);
+      if (controller.signal.aborted) return;
+      this.handleOpen();
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = '';
+      while (!controller.signal.aborted) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += value;
+        const frames = buffer.split(/\r?\n\r?\n/);
+        buffer = frames.pop();
+        for (const frame of frames) {
+          const lines = frame.split(/\r?\n/);
+          const data = lines.filter(l => l.startsWith('data:')).map(l => l.slice(5).trimStart());
+          if (data.length) this.handleMessage({
+            data: data.join('\n'),
+            type: lines.find(l => l.startsWith('event:'))?.slice(6).trim(),
+            lastEventId: lines.find(l => l.startsWith('id:'))?.slice(3).trim(),
+          });
+        }
       }
-      
-      // Create EventSource
-      this.eventSource = new EventSource(url.toString());
-      
-      // Setup handlers
-      this.eventSource.onopen = this.handleOpen;
-      this.eventSource.onmessage = this.handleMessage;
-      this.eventSource.onerror = this.handleError;
-      
-      // Setup event type listeners
-      this.eventSource.addEventListener('notification_new', this.handleMessage);
-      this.eventSource.addEventListener('notification_read', this.handleMessage);
-      this.eventSource.addEventListener('notification_read_all', this.handleMessage);
-      this.eventSource.addEventListener('heartbeat', this.handleMessage);
-      this.eventSource.addEventListener('error', this.handleError);
-      
+      if (!controller.signal.aborted) this.handleError(new Error('SSE stream closed'));
     } catch (error) {
-      console.error('[SSE] Connection error:', error);
-      this.scheduleReconnect();
+      if (!controller.signal.aborted) this.handleError(error);
     }
   }
-  
-  /**
-   * Отключиться от SSE потока
-   */
+
+  /** Закрыть поток и отменить ожидающий повтор. */
   disconnect() {
+    clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = null;
     if (this.eventSource) {
       this.eventSource.close();
       this.eventSource = null;
@@ -199,8 +205,8 @@ class AdvancedSSEClient {
     this.stats.errors++;
     console.error('[SSE] Error:', error);
     
-    // EventSource автоматически пытается переподключиться
-    // Но мы можем контролировать это
+    this.clearHeartbeat();
+    if (!this.eventSource) return;
     this.eventSource.close();
     this.eventSource = null;
     this.isConnected = false;
