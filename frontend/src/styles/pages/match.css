@@ -61,3 +61,6 @@
 .activity-detail { border-top: 1px solid var(--line); margin-top:12px; padding-top:12px; }
 .activity-detail button { float:right; }
 .activity-detail blockquote { margin:8px 0; }
+.activity-link:focus:not(:focus-visible) { outline: none; }
+.activity-link:focus-visible path:last-child { stroke-width: 4; }
+.match-page .activity-node { font-weight: 500; }

@@ -515,7 +515,7 @@ export default function RecruitmentPage({ open }) {
 
           {viewMode === 'list' ? (
             <>
-              <div className="cards-grid" style={{ gridTemplateColumns: 'repeat(6, 1fr)', marginBottom: 20 }}>{stages.map(stage => { const view = stageView[stage]; return <button key={stage} type="button" onClick={() => setFilterStage(stage)} className="card" style={{ padding: 16, textAlign: 'center', borderColor: filterStage === stage ? view.color : view.border, background: filterStage === stage ? view.bg : '#fff' }}><div style={{ fontSize: 24, fontWeight: 900, color: view.color }}>{stats[stage] || 0}</div><div style={{ fontSize: 12, color: view.color, marginTop: 4, fontWeight: 900 }}>{stageLabels[stage]}</div><div style={{ fontSize: 11, color: '#64748b', marginTop: 4 }}>{view.label}</div></button>; })}</div>
+              <div className="cards-grid" style={{ gridTemplateColumns: 'repeat(6, 1fr)', marginBottom: 20 }}>{stages.map(stage => { const view = stageView[stage]; return <button key={stage} type="button" onClick={() => setFilterStage(stage)} className="card" style={{ padding: 16, textAlign: 'center', borderColor: filterStage === stage ? view.color : view.border, background: filterStage === stage ? view.bg : '#fff' }}><div style={{ fontSize: 24, fontWeight: 600, color: view.color }}>{stats[stage] || 0}</div><div style={{ fontSize: 12, color: view.color, marginTop: 4, fontWeight: 600 }}>{stageLabels[stage]}</div><div style={{ fontSize: 11, color: '#64748b', marginTop: 4 }}>{view.label}</div></button>; })}</div>
               <div className="card"><div style={{ display: 'grid', gap: 16 }}>{visibleApplications.map(application => <PipelineRow key={application.id} application={application} vacancies={vacancies} candidates={candidates} analyze={analyze} loadQuestions={loadQuestions} updateStage={updateStage} openStageModal={openStageModal} />)}{!visibleApplications.length && <div style={{ textAlign: 'center', padding: 40, color: '#9ca3af' }}><Target size={48} style={{ marginBottom: 12, opacity: 0.5 }} /><p>Нет откликов под выбранные фильтры</p><button className="primary-button" onClick={() => setActiveTab('matching')} style={{ marginTop: 12 }}><Sparkles size={18} /> Вернуться к подбору</button></div>}</div></div>
             </>
           ) : (
@@ -552,7 +552,7 @@ export default function RecruitmentPage({ open }) {
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                         <StageIcon size={18} style={{ color: view.color }} />
-                        <span style={{ fontWeight: 800, color: view.color, fontSize: 14 }}>
+                        <span style={{ fontWeight: 600, color: view.color, fontSize: 14 }}>
                           {rules?.title || stageLabels[stage]}
                         </span>
                       </div>
@@ -786,7 +786,7 @@ export default function RecruitmentPage({ open }) {
                         <CurrentIcon size={18} style={{ color: stageView[selectedApplication.stage]?.color }} />
                         <span style={{ 
                           color: stageView[selectedApplication.stage]?.color,
-                          fontWeight: 800,
+                          fontWeight: 600,
                           fontSize: 14
                         }}>
                           {currentRules?.title || stageLabels[selectedApplication.stage]}
@@ -955,7 +955,7 @@ export default function RecruitmentPage({ open }) {
 }
 
 function SummaryCard({ color, icon, title, value, text }) {
-  return <div className="card" style={{ borderLeft: `5px solid ${color}` }}><div style={{ display: 'flex', gap: 10, color, fontWeight: 900 }}>{icon} {title}</div><div style={{ marginTop: 10, fontSize: 30, fontWeight: 900 }}>{value}</div><div style={{ color: '#64748b', fontSize: 13 }}>{text}</div></div>;
+  return <div className="card" style={{ borderLeft: `5px solid ${color}` }}><div style={{ display: 'flex', gap: 10, color, fontWeight: 600 }}>{icon} {title}</div><div style={{ marginTop: 10, fontSize: 30, fontWeight: 600 }}>{value}</div><div style={{ color: '#64748b', fontSize: 13 }}>{text}</div></div>;
 }
 
 function SearchBox({ value, onChange, placeholder }) {
@@ -963,11 +963,11 @@ function SearchBox({ value, onChange, placeholder }) {
 }
 
 function VacancySelector({ vacancyStats, selectedVacancyFilter, search, setSearch, onSelect }) {
-  return <div><h2 style={{ margin: '0 0 6px', fontSize: 20 }}>Вакансии</h2><p style={{ margin: '0 0 12px', color: '#64748b', fontSize: 13 }}>Список с поиском и прокруткой для больших баз.</p><SearchBox value={search} onChange={setSearch} placeholder="Поиск вакансии, отдела или навыка..." /><div style={compactListStyle}>{vacancyStats.map(({ vacancy, total, active, hired }) => { const status = vacancyStatuses[vacancy.status] || vacancyStatuses.open; const selected = selectedVacancyFilter === String(vacancy.id); return <button key={vacancy.id} type="button" onClick={() => onSelect(vacancy.id)} style={{ textAlign: 'left', border: selected ? '2px solid #0b73ff' : '1px solid var(--line)', borderRadius: 14, background: selected ? '#eff6ff' : '#fff', padding: 12, cursor: 'pointer' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><strong>{vacancy.title}</strong><span style={{ borderRadius: 999, padding: '3px 8px', background: status.bg, color: status.color, fontSize: 11, fontWeight: 900 }}>{status.label}</span></div><div style={{ marginTop: 4, color: '#64748b', fontSize: 12 }}>{vacancy.department}</div><div style={{ display: 'flex', gap: 14, marginTop: 8, color: '#64748b', fontSize: 12 }}><span><b>{total}</b> всего</span><span><b>{active}</b> в работе</span><span><b>{hired}</b> нанято</span></div></button>; })}{!vacancyStats.length && <SmallEmpty text="Ничего не найдено" />}</div></div>;
+  return <div><h2 style={{ margin: '0 0 6px', fontSize: 20 }}>Вакансии</h2><p style={{ margin: '0 0 12px', color: '#64748b', fontSize: 13 }}>Список с поиском и прокруткой для больших баз.</p><SearchBox value={search} onChange={setSearch} placeholder="Поиск вакансии, отдела или навыка..." /><div style={compactListStyle}>{vacancyStats.map(({ vacancy, total, active, hired }) => { const status = vacancyStatuses[vacancy.status] || vacancyStatuses.open; const selected = selectedVacancyFilter === String(vacancy.id); return <button key={vacancy.id} type="button" onClick={() => onSelect(vacancy.id)} style={{ textAlign: 'left', border: selected ? '2px solid #0b73ff' : '1px solid var(--line)', borderRadius: 14, background: selected ? '#eff6ff' : '#fff', padding: 12, cursor: 'pointer' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><strong>{vacancy.title}</strong><span style={{ borderRadius: 999, padding: '3px 8px', background: status.bg, color: status.color, fontSize: 11, fontWeight: 600 }}>{status.label}</span></div><div style={{ marginTop: 4, color: '#64748b', fontSize: 12 }}>{vacancy.department}</div><div style={{ display: 'flex', gap: 14, marginTop: 8, color: '#64748b', fontSize: 12 }}><span><b>{total}</b> всего</span><span><b>{active}</b> в работе</span><span><b>{hired}</b> нанято</span></div></button>; })}{!vacancyStats.length && <SmallEmpty text="Ничего не найдено" />}</div></div>;
 }
 
 function CandidateSelector({ candidateStats, selectedCandidateCenter, search, setSearch, onSelect }) {
-  return <div><h2 style={{ margin: '0 0 6px', fontSize: 20 }}>Кандидаты</h2><p style={{ margin: '0 0 12px', color: '#64748b', fontSize: 13 }}>Список кандидатов не раздувает страницу.</p><SearchBox value={search} onChange={setSearch} placeholder="Поиск кандидата, email или навыка..." /><div style={compactListStyle}>{candidateStats.map(({ candidate, active }) => { const selected = selectedCandidateCenter === String(candidate.id); return <button key={candidate.id} type="button" onClick={() => onSelect(candidate.id)} style={{ textAlign: 'left', border: selected ? '2px solid #0b73ff' : '1px solid var(--line)', borderRadius: 14, background: selected ? '#eff6ff' : '#fff', padding: 12, cursor: 'pointer' }}><div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><div className="candidate-avatar" style={{ width: 38, height: 38, margin: 0, fontSize: 13 }}>{initials(candidate.full_name)}</div><div><strong>{candidate.full_name}</strong><div style={{ color: '#64748b', fontSize: 12 }}>{candidate.experience_years || 0} лет опыта · {active} в работе</div></div></div><div className="skills" style={{ marginTop: 8 }}>{(candidate.skills || []).slice(0, 3).map(skill => <span key={skill} className="skill-tag">{skill}</span>)}</div></button>; })}{!candidateStats.length && <SmallEmpty text="Ничего не найдено" />}</div></div>;
+  return <div><h2 style={{ margin: '0 0 6px', fontSize: 20 }}>Кандидаты</h2><p style={{ margin: '0 0 12px', color: '#64748b', fontSize: 13 }}>Выберите профиль для подбора вакансий.</p><SearchBox value={search} onChange={setSearch} placeholder="Поиск кандидата, email или навыка..." /><div style={compactListStyle}>{candidateStats.map(({ candidate, active }) => { const selected = selectedCandidateCenter === String(candidate.id); return <button key={candidate.id} type="button" onClick={() => onSelect(candidate.id)} style={{ textAlign: 'left', border: selected ? '2px solid #0b73ff' : '1px solid var(--line)', borderRadius: 14, background: selected ? '#eff6ff' : '#fff', padding: 12, cursor: 'pointer' }}><div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><div className="candidate-avatar" style={{ width: 38, height: 38, margin: 0, fontSize: 13 }}>{initials(candidate.full_name)}</div><div><strong>{candidate.full_name}</strong><div style={{ color: '#64748b', fontSize: 12 }}>{candidate.experience_years || 0} лет опыта · {active} в работе</div></div></div><div className="skills" style={{ marginTop: 8 }}>{(candidate.skills || []).slice(0, 3).map(skill => <span key={skill} className="skill-tag">{skill}</span>)}</div></button>; })}{!candidateStats.length && <SmallEmpty text="Ничего не найдено" />}</div></div>;
 }
 
 function SelectedVacancyPanel({ vacancy, stats, onCloseClick }) {
@@ -1022,7 +1022,7 @@ function SelectedVacancyPanel({ vacancy, stats, onCloseClick }) {
           </div>
         )}
       </div>
-      <span style={{ borderRadius: 999, padding: '5px 12px', background: status.bg, color: status.color, fontSize: 12, fontWeight: 900 }}>
+      <span style={{ borderRadius: 999, padding: '5px 12px', background: status.bg, color: status.color, fontSize: 12, fontWeight: 600 }}>
         {status.label}
       </span>
     </div>
@@ -1079,7 +1079,7 @@ function SelectedCandidatePanel({ candidate, stats }) {
 }
 
 function MiniStat({ label, value }) {
-  return <div style={{ border: '1px solid var(--line)', borderRadius: 12, padding: '10px 12px', background: '#f8fafc' }}><div style={{ fontSize: 18, fontWeight: 900 }}>{value}</div><div style={{ color: '#64748b', fontSize: 12 }}>{label}</div></div>;
+  return <div style={{ border: '1px solid var(--line)', borderRadius: 12, padding: '10px 12px', background: '#f8fafc' }}><div style={{ fontSize: 18, fontWeight: 600 }}>{value}</div><div style={{ color: '#64748b', fontSize: 12 }}>{label}</div></div>;
 }
 
 function SectionHeader({ icon, title, subtitle }) {

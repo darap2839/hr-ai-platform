@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="320" font-family="sans-serif">
+<text x="10" y="28">Macro-F1 · dev</text>
+<text x="10" y="60">M0</text><rect x="60" y="45" width="24.171499999999998" height="18" fill="#1874d4"/><text x="210" y="60">0.1667</text>
+<text x="10" y="102">M1</text><rect x="60" y="87" width="34.162" height="18" fill="#1874d4"/><text x="210" y="102">0.2356</text>
+<text x="10" y="144">M2</text><rect x="60" y="129" width="18.125" height="18" fill="#1874d4"/><text x="210" y="144">0.125</text>
+<text x="10" y="186">M3</text><rect x="60" y="171" width="109.91" height="18" fill="#1874d4"/><text x="210" y="186">0.758</text>
+<text x="10" y="228">M4</text><rect x="60" y="213" width="99.325" height="18" fill="#1874d4"/><text x="210" y="228">0.685</text>
+<text x="10" y="270">rules</text><rect x="60" y="255" width="85.144" height="18" fill="#1874d4"/><text x="210" y="270">0.5872</text>
+<text x="280" y="28">Macro-F1 · test</text>
+<text x="280" y="60">M0</text><rect x="330" y="45" width="18.125" height="18" fill="#1874d4"/><text x="480" y="60">0.125</text>
+<text x="280" y="102">M1</text><rect x="330" y="87" width="33.524" height="18" fill="#1874d4"/><text x="480" y="102">0.2312</text>
+<text x="280" y="144">M2</text><rect x="330" y="129" width="29.2755" height="18" fill="#1874d4"/><text x="480" y="144">0.2019</text>
+<text x="280" y="186">M3</text><rect x="330" y="171" width="113.361" height="18" fill="#1874d4"/><text x="480" y="186">0.7818</text>
+<text x="280" y="228">M4</text><rect x="330" y="213" width="103.4285" height="18" fill="#1874d4"/><text x="480" y="228">0.7133</text>
+<text x="280" y="270">rules</text><rect x="330" y="255" width="86.13" height="18" fill="#1874d4"/><text x="480" y="270">0.594</text>
+<text x="550" y="28">Macro-F1 · transfer</text>
+<text x="550" y="60">M0</text><rect x="600" y="45" width="18.125" height="18" fill="#1874d4"/><text x="750" y="60">0.125</text>
+<text x="550" y="102">M1</text><rect x="600" y="87" width="21.1265" height="18" fill="#1874d4"/><text x="750" y="102">0.1457</text>
+<text x="550" y="144">M2</text><rect x="600" y="129" width="29.2755" height="18" fill="#1874d4"/><text x="750" y="144">0.2019</text>
+<text x="550" y="186">M3</text><rect x="600" y="171" width="96.4975" height="18" fill="#1874d4"/><text x="750" y="186">0.6655</text>
+<text x="550" y="228">M4</text><rect x="600" y="213" width="80.2285" height="18" fill="#1874d4"/><text x="750" y="228">0.5533</text>
+<text x="550" y="270">rules</text><rect x="600" y="255" width="67.3235" height="18" fill="#1874d4"/><text x="750" y="270">0.4643</text>
+</svg>
