@@ -1,14 +1,14 @@
 :root {
   --font-ui: "Golos Text", system-ui, sans-serif;
-  --text-title: clamp(1.5rem, 3vw, 2.5rem);
-  --text-section: clamp(1.25rem, 2vw, 1.5rem);
+  --text-title: 24px;
+  --text-section: 18px;
   --text-heading: 1.125rem;
-  --text-body: 1rem;
-  --text-control: .9375rem;
+  --text-body: 15px;
+  --text-control: 14px;
   --text-caption: .8125rem;
   --weight-body: 400;
   --weight-action: 600;
-  --weight-title: 700;
+  --weight-title: 600;
   --leading-title: 1.18;
   --leading-compact: 1.32;
   --leading-body: 1.5;
@@ -29,3 +29,9 @@ th, summary, legend { font-weight: var(--weight-action); }
 summary { cursor: pointer; }
 textarea { line-height: var(--leading-body); }
 button, input, select, textarea { font-family: var(--font-ui); }
+
+#root h1 { font-size: var(--text-title); }
+#root h2 { font-size: var(--text-section); }
+#root :is(h1,h2,h3,strong,button,th) { font-weight: var(--weight-action); }
+#root button { font-size: var(--text-control); }
+#root small { font-size: var(--text-caption); }

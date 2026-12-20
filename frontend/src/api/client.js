@@ -100,6 +100,17 @@ export const authApi = {
 
 // API для работы с вакансиями, кандидатами, откликами
 export const hrApi = {
+  async downloadProtocol(id, format) {
+    const response = await fetch(API_URL + '/api/engineering/protocol/' + id + '?format=' + format,
+      { headers: getAuthHeaders() });
+    if (!response.ok) throw new Error('Протокол недоступен. Повторите анализ.');
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'analysis-' + id + '.' + format;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  },
   compareEngineering: (payload, signal) => apiRequest('/api/engineering/compare', {
     method: 'POST',
     body: JSON.stringify(payload),

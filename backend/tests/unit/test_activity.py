@@ -60,3 +60,17 @@ def test_frozen_split() -> None:
     assert len({(x["requirement"],x["split"]) for x in cases}) == len({x["requirement"] for x in cases}) == 24
     assert all((x["domain"] == "logistics") == (x["split"] == "transfer") for x in cases)
     assert not {x["profile"] for x in DIAG} & {x["resume"] for x in cases}
+
+
+def test_protocol_owner() -> None:
+    """Чужая сессия не должна получать даже JSON."""
+    from app.api.engineering import protocol
+    from app.services.engineering.snapshots import snapshot
+    from fastapi import HTTPException
+    item = snapshot("owner", RequestData(requirements=["Проверка плат"], resume="Проверял платы <1>"))
+    key = item["analysis_id"]
+    assert protocol(key, "pdf", "owner").body.startswith(b"%PDF")
+    assert key.encode() in protocol(key, "json", "owner").body
+    with pytest.raises(HTTPException) as exc:
+        protocol(key, "json", "someone")
+    assert exc.value.status_code == 404

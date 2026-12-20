@@ -1,5 +1,9 @@
 """Статический анализ переданных фрагментов без доступа к БД."""
 from threading import Lock
+from typing import Literal
+from fastapi.responses import Response, JSONResponse
+from app.services.engineering.protocol import render
+from app.services.engineering.snapshots import get
 from fastapi import APIRouter, Depends, HTTPException
 from app.core.session import session_subject
 from app.schemas.engineering import RequestData
@@ -26,3 +30,17 @@ def analyze(data: RequestData, subject: str = Depends(session_subject)) -> dict:
         raise HTTPException(422, str(exc)) from exc
     except (ImportError, OSError, ValueError, RuntimeError, KeyError) as exc:
         raise HTTPException(503, "Проверьте веса, токенизатор и конфигурацию локальных моделей") from exc
+
+
+@router.get("/protocol/{identifier}")
+def protocol(identifier: str, format: Literal["pdf", "json"] = "pdf",
+             subject: str = Depends(session_subject)) -> Response:
+    """Выгрузить только собственный снимок до его истечения."""
+    data = get(subject, identifier)
+    if not data:
+        raise HTTPException(404, "Протокол недоступен")
+    headers = {"Cache-Control": "private, no-store",
+               "Content-Disposition": f'attachment; filename="analysis-{identifier}.{format}"'}
+    if format == "json":
+        return JSONResponse(data, headers=headers)
+    return Response(render(data), media_type="application/pdf", headers=headers)

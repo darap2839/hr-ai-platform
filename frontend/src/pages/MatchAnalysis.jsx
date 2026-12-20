@@ -162,6 +162,10 @@ function Analysis({ candidate, vacancy }) {
     {data && <>
       <div className="match-bar">
         <span className="skill-tag">{methodName(data)}</span>
+        {data.analysis_id && ['pdf','json'].map(format =>
+          <button key={format} className="secondary-button" disabled={busy}
+            onClick={() => hrApi.downloadProtocol(data.analysis_id,format).catch(()=>setError('Не удалось скачать протокол. Повторите анализ.'))}>
+            {format==='pdf'?'Скачать протокол':'Данные исследования'}</button>)}
         {rows.length > 0 && data.method === 'rules' && available &&
           <button className="primary-button" disabled={busy} onClick={() => setRequest({ method: 'M4', answers })}>Запустить комплексный анализ</button>}
         <small>{notice || (!available && 'Нейронные модели недоступны. Использованы правила.')}</small>
