@@ -1,0 +1,31 @@
+:root {
+  --font-ui: "Golos Text", system-ui, sans-serif;
+  --text-title: clamp(1.5rem, 3vw, 2.5rem);
+  --text-section: clamp(1.25rem, 2vw, 1.5rem);
+  --text-heading: 1.125rem;
+  --text-body: 1rem;
+  --text-control: .9375rem;
+  --text-caption: .8125rem;
+  --weight-body: 400;
+  --weight-action: 600;
+  --weight-title: 700;
+  --leading-title: 1.18;
+  --leading-compact: 1.32;
+  --leading-body: 1.5;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-weight: var(--weight-title);
+  line-height: var(--leading-title);
+  overflow-wrap: anywhere;
+}
+h1 { font-size: var(--text-title); }
+h2 { font-size: var(--text-section); }
+h3 { font-size: var(--text-heading); }
+h4 { font-size: var(--text-body); }
+h5, h6, small { font-size: var(--text-caption); }
+table, dialog, [role="dialog"], [role="menu"], option { font-family: var(--font-ui); }
+table, nav, [role="menu"], label { font-size: var(--text-control); line-height: var(--leading-compact); }
+th, summary, legend { font-weight: var(--weight-action); }
+summary { cursor: pointer; }
+textarea { line-height: var(--leading-body); }
+button, input, select, textarea { font-family: var(--font-ui); }

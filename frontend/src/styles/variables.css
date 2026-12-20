@@ -24,7 +24,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font: var(--weight-body) var(--text-body)/var(--leading-body) var(--font-ui);
 }
 
 button, select, input, textarea { font: inherit; }
