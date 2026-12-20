@@ -1,9 +1,10 @@
+import ActivityGraph from '../components/ActivityGraph';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useOutlet, useParams } from 'react-router-dom';
-import { ArrowLeft, Briefcase, UserRound, ListChecks } from 'lucide-react';
+import { ArrowLeft, ListChecks } from 'lucide-react';
 import { hrApi } from '../api/client';
 import RecruitmentPage from './RecruitmentFlow';
-import CompetenceGraph, { ControlMatrix, EvidenceGraph, labels } from '../components/CompetenceGraph';
+import CompetenceGraph, { ControlMatrix } from '../components/CompetenceGraph';
 
 /** Список остаётся смонтированным, включая прокрутку отдельных селекторов. */
 export function RecruitmentWorkspace() {
@@ -95,7 +96,7 @@ function Pair({ candidateId, vacancyId }) {
   }, [candidateId, vacancyId, retry]);
   return <div className="match-page">
     <Back />
-    <h1>Обоснование соответствия</h1>
+
     {error ? <div role="alert">{error} <button className="secondary-button" onClick={() => setRetry(retry + 1)}>Повторить</button></div>
       : pair ? <Analysis {...pair} /> : <p role="status">Загружаем данные…</p>}
   </div>;
@@ -110,7 +111,7 @@ function Analysis({ candidate, vacancy }) {
   const [notice, setNotice] = useState('');
   const [answer, setAnswer] = useState('');
   const [previous, setPrevious] = useState(null);
-  const [diagnostics, setDiagnostics] = useState(false);
+  const [survey, setSurvey] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -118,7 +119,8 @@ function Analysis({ candidate, vacancy }) {
     const input = {
       title: vacancy.title, requirements: vacancy.required_skills || [],
       skills: candidate.skills || [], resume: candidate.resume_text || '',
-      answers: request.answers,
+      answers: request.answers, previous_id: request.previousId,
+      candidate_id: candidate.id, candidate_name: candidate.full_name, vacancy_id: vacancy.id,
     };
     async function compare() {
       setBusy(true);
@@ -153,83 +155,51 @@ function Analysis({ candidate, vacancy }) {
   const answers = data?.answers?.map(a => a.text) || [];
   const available = data?.models?.E5 && data.models.NLI;
   return <>
-    <div className="match-pair">
-      <section className="card">
-        <span><UserRound size={18} /> Кандидат</span>
-        <h2><Link to={'/candidates/' + candidate.id}>{candidate.full_name}</Link></h2>
-        <p>Стаж, лет — {candidate.experience_years ?? 'не указан'}</p>
-        <details><summary>Посмотреть резюме</summary><p>{candidate.resume_text || 'Текст отсутствует'}</p></details>
-      </section>
-      <section className="card">
-        <span><Briefcase size={18} /> Вакансия</span>
-        <h2><Link to={'/vacancies/' + vacancy.id}>{vacancy.title}</Link></h2>
-        <p>{vacancy.department}</p>
-        <details><summary>Описание вакансии</summary><p>{vacancy.description}</p></details>
-      </section>
-    </div>
+    <h1><Link to={'/candidates/'+candidate.id}>{candidate.full_name}</Link> · {vacancy.title}</h1>
     {busy && <p role="status">Проверяем требования по профилю…</p>}
     {error && <div role="alert">{error} {data && 'Показан предыдущий результат.'}
       <button className="secondary-button" onClick={() => setRequest({ ...request })}>Повторить анализ</button></div>}
     {data && <>
-      <section className="card match-summary">
-        <div className="match-bar">
-          <h2>Покрытие требований</h2>
-          <span className="skill-tag">{methodName(data)}</span>
-        </div>
-        {rows.length ? <>
-          <div className="match-pair">
-            <div>
-              <strong className="match-range">{coverage(data)}</strong>
-              <p>Профиль поддерживает {data.counts.supported || 0} из {rows.length} требований.
-                Противоречий — {data.counts.contradicted || 0}.</p>
-              <small>Верхняя граница включает спорные пункты и пробелы. Интервал не оценивает вероятность найма.</small>
-            </div>
-            <div>
-              <h3>Обязательные требования</h3>
-              <p>{!mandatory.length ? 'Не заданы' : !blocked.length ? 'Все поддержаны' : 'Требуют проверки'}</p>
-              {mandatory.map(({requirement: r, state}) => <p key={r.id}>{r.name} — {labels[state].toLowerCase()}</p>)}
-            </div>
-          </div>
-          {previous && <p className="match-change">До уточнения {previous} → после уточнения {coverage(data)}</p>}
+      <div className="match-bar">
+        <span className="skill-tag">{methodName(data)}</span>
+        {rows.length > 0 && data.method === 'rules' && available &&
+          <button className="primary-button" disabled={busy} onClick={() => setRequest({ method: 'M4', answers })}>Запустить комплексный анализ</button>}
+        <small>{notice || (!available && 'Нейронные модели недоступны. Использованы правила.')}</small>
+      </div>
+      {rows.length ? <>
+        <div className="card match-summary">
           <div className="match-bar">
-            {data.method === 'rules' && available && <button className="primary-button" disabled={busy}
-              onClick={() => setRequest({ method: 'M4', answers })}>Запустить комплексный анализ</button>}
-            <small>{notice || (!available ? 'Нейронные модели недоступны. Использованы правила.' :
-              data.method === 'rules' ? 'Комплексный анализ дополнительно проверит смысл фрагментов и логические противоречия.' :
-              'Проверены смысл фрагментов, связи компетенций и характер опыта.')}</small>
+            <h2>Покрытие {coverage(data)}</h2>
+            <span>Поддержано {data.counts.supported || 0} из {rows.length}</span>
+            <span>Мало сведений · {data.counts.unknown || 0}</span>
+            <span>Противоречия · {data.counts.contradicted || 0}</span>
+            <span>Конфликты · {data.counts.conflict || 0}</span>
+            <strong>Обязательные · {mandatory.length ? mandatory.length-blocked.length+' из '+mandatory.length : 'не заданы'}</strong>
           </div>
-        </> : <p>У вакансии нет требований для сопоставления.</p>}
-      </section>
-      {!!rows.length && <section className="card match-graph">
-        <h2>Граф соответствия компетенций</h2>
-        <small>Выберите фрагмент, связь или требование, чтобы увидеть основание вывода. ★ — обязательный пункт.</small>
-        <EvidenceGraph key={data.method + answers.length} data={data} technical={false} />
-      </section>}
-      <section className="card match-questions">
-        <h2><ListChecks size={21} /> Что уточнить</h2>
-        {pending.length ? <ul>{pending.map(({requirement: r, state}) =>
-          <li key={r.id}>{r.name} — {labels[state].toLowerCase()}</li>)}</ul> : <p>Нет требований с недостаточными или конфликтующими сведениями.</p>}
-        {data.answers?.map(a => <blockquote key={a.source}><strong>{a.source}</strong><p>{a.text}</p></blockquote>)}
-        {!!data.questions?.length && <>
-          <h3>Уточняющий опросник</h3>
+          <small>Верхняя граница включает спорные пункты и пробелы. Интервал не оценивает вероятность найма.</small>
+          {previous && <p>До уточнения {previous} → после уточнения {coverage(data)}</p>}
+        </div>
+        <ActivityGraph key={data.analysis_id || data.method+answers.length} data={data}/>
+      </> : <p>У вакансии нет требований для сопоставления.</p>}
+      {pending.length > 0 && <section className="card match-questions">
+        <div className="match-bar">
+          <h2>Что уточнить</h2>
+          {!!data.questions?.length && <button className="secondary-button" onClick={()=>setSurvey(!survey)}>
+            <ListChecks size={17}/>{survey?'Скрыть опросник':'Сформировать опросник'}</button>}
+        </div>
+        <p>{pending.map(r=>r.requirement.name).join(' · ')}</p>
+        {survey && <>
           <ol>{data.questions.map(q => <li key={q}>{q}</li>)}</ol>
           {answers.length < 10 ? <form onSubmit={e => {
             e.preventDefault();
-            if (answer.trim() && !busy) setRequest({ method: data.method, answers: [...answers, answer.trim()], added: true, before: coverage(data) });
+            if (answer.trim() && !busy) setRequest({ method: data.method, answers: [...answers, answer.trim()], previousId: data.analysis_id, added: true, before: coverage(data) });
           }}>
             <label>Ответ кандидата<textarea rows={3} maxLength={2000} value={answer} disabled={busy} onChange={e => setAnswer(e.target.value)} /></label>
             <button className="primary-button" disabled={!answer.trim() || busy}>Уточнить результат</button>
           </form> : <p>Получено максимальное число ответов.</p>}
         </>}
-        {!!answers.length && <a download="answers.json" href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data.answers, null, 2))}>Сохранить ответы с источниками</a>}
-        <small>Ответы хранятся до ухода со страницы и отражают слова кандидата. Решение принимает специалист.</small>
-      </section>
-      <details className="card" onToggle={e => setDiagnostics(e.currentTarget.open)}>
-        <summary>Экспериментальное представление</summary>
-        {diagnostics && <><p>Метод {data.method} · M0 {data.baseline}%</p>
-          <EvidenceGraph data={data} key={data.method + answers.length} />
-          <pre>{JSON.stringify(data.task, null, 2)}</pre></>}
-      </details>
+        <small>Ответы отражают слова кандидата. Решение принимает специалист.</small>
+      </section>}
     </>}
   </>;
 }

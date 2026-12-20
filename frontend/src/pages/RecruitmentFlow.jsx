@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Award, Brain, Briefcase, Calendar, CheckCircle2, FileQuestion, Plus, Search, Sparkles, Target, UserPlus, UsersRound } from 'lucide-react';
 import { hrApi } from '../api/client';
@@ -1093,15 +1094,35 @@ function SmallEmpty({ text }) {
   return <div style={{ padding: 24, color: '#94a3b8', textAlign: 'center', border: '1px dashed var(--line)', borderRadius: 14 }}>{text}</div>;
 }
 
-function MatchCandidateRow({ onExplain, candidate, existingApplication, match, vacancyClosed, onCreate, onOpen }) {
-  const view = getScoreView(match.score);
-  return <div className="match-result" style={{ border: `1px solid ${view.border}`, borderRadius: 16, padding: 16, background: '#fff' }}><div><div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><div className="candidate-avatar" style={{ width: 42, height: 42, margin: 0, fontSize: 14 }}>{initials(candidate.full_name)}</div><div><strong>{candidate.full_name}</strong><div style={{ display: 'flex', gap: 12, color: '#64748b', fontSize: 13, marginTop: 3 }}><span><Calendar size={13} /> {candidate.experience_years || 0} лет опыта</span><span>{candidate.email}</span></div></div></div><div className="skills" style={{ marginTop: 12 }}>{(candidate.skills || []).slice(0, 7).map(skill => { const matched = match.matchedSkills.map(normalize).includes(normalize(skill)); return <span key={skill} className="skill-tag" style={{ background: matched ? '#dcfce7' : '#f1f5f9', color: matched ? '#166534' : '#64748b' }}>{skill}</span>; })}</div><p style={{ margin: '10px 0 0', color: '#475569', fontSize: 13 }}>Совпадений в списке навыков — {match.matchedSkills.length}</p>{!!match.missedSkills.length && <p style={{ margin: '6px 0 0', color: '#b91c1c', fontSize: 12 }}>Не указано в навыках: {match.missedSkills.join(', ')}</p>}</div><ScoreCard match={match} view={view} /><div style={{ display: 'grid', gap: 8 }}>{existingApplication ? <><span className="status-badge" style={{ justifySelf: 'start', background: stageView[existingApplication.stage]?.bg, color: stageView[existingApplication.stage]?.color }}>уже в pipeline: {stageLabels[existingApplication.stage]}</span><button className="secondary-button" onClick={onOpen}>Открыть отклик</button></> : <button className="primary-button" onClick={onCreate} disabled={vacancyClosed} style={{ opacity: vacancyClosed ? 0.55 : 1 }}><UserPlus size={16} /> Создать отклик</button>}<button type="button" className="secondary-button" onClick={onExplain}>Обоснование соответствия</button></div></div>;
+function MatchCandidateRow(props) {
+  return <CompactRow {...props} />;
 }
 
-function MatchVacancyRow({ onExplain, vacancy, existingApplication, match, onCreate, onOpen }) {
+function MatchVacancyRow(props) {
+  return <CompactRow {...props} vacancyClosed={props.vacancy.status === 'closed'} />;
+}
+
+/** Баллы используются только для сортировки предварительной выдачи. */
+function CompactRow({candidate, vacancy, match, vacancyClosed, existingApplication, onOpen, onCreate, onExplain}) {
+  const title = candidate?.full_name || vacancy?.title;
+  const href = candidate ? '/candidates/' + candidate.id : '/vacancies/' + vacancy.id;
+  const description = candidate?.resume_text || vacancy?.description;
   const view = getScoreView(match.score);
-  const status = vacancyStatuses[vacancy.status] || vacancyStatuses.open;
-  return <div className="match-result" style={{ border: `1px solid ${view.border}`, borderRadius: 16, padding: 16, background: '#fff' }}><div><div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}><div><strong>{vacancy.title}</strong><div style={{ color: '#64748b', fontSize: 13, marginTop: 3 }}>{vacancy.department}</div></div><span style={{ borderRadius: 999, padding: '4px 10px', background: status.bg, color: status.color, fontSize: 12, fontWeight: 900 }}>{status.label}</span></div><div className="skills" style={{ marginTop: 12 }}>{(vacancy.required_skills || []).slice(0, 7).map(skill => { const matched = match.matchedSkills.map(normalize).includes(normalize(skill)); return <span key={skill} className="skill-tag" style={{ background: matched ? '#dcfce7' : '#f1f5f9', color: matched ? '#166534' : '#64748b' }}>{skill}</span>; })}</div><p style={{ margin: '10px 0 0', color: '#475569', fontSize: 13 }}>Совпадений в списке навыков — {match.matchedSkills.length}</p>{!!match.missedSkills.length && <p style={{ margin: '6px 0 0', color: '#b91c1c', fontSize: 12 }}>Не указано в навыках: {match.missedSkills.join(', ')}</p>}</div><ScoreCard match={match} view={view} /><div style={{ display: 'grid', gap: 8 }}>{existingApplication ? <><span className="status-badge" style={{ justifySelf: 'start', background: stageView[existingApplication.stage]?.bg, color: stageView[existingApplication.stage]?.color }}>уже в pipeline: {stageLabels[existingApplication.stage]}</span><button className="secondary-button" onClick={onOpen}>Открыть отклик</button></> : <button className="primary-button" onClick={onCreate} disabled={vacancy.status === 'closed'} style={{ opacity: vacancy.status === 'closed' ? 0.55 : 1 }}><Plus size={16} /> Создать отклик</button>}<button type="button" className="secondary-button" onClick={onExplain}>Обоснование соответствия</button></div></div>;
+  return <article className="match-result">
+    <div>
+      <Link to={href}><strong>{title}</strong></Link>
+      <small> · {candidate ? candidate.position || candidate.skills?.[0] || 'Специализация не указана' : vacancy.department}</small>
+      <p>{description || 'Описание отсутствует'}</p>
+      <div className="skills">{match.matchedSkills.slice(0,3).map(skill =>
+        <span className="skill-tag" key={skill}>{skill.replace(/[*]/g,'')}</span>)}</div>
+    </div>
+    <div style={{color:view.color}}><strong>{match.score} из 100</strong><br/>{view.label}</div>
+    <div className="result-actions">
+      <button className="secondary-button" onClick={onExplain}>Обоснование</button>
+      {existingApplication ? <button className="secondary-button" onClick={onOpen}>Открыть отклик</button> :
+        <button className="primary-button" disabled={vacancyClosed} onClick={onCreate}>Создать отклик</button>}
+    </div>
+  </article>;
 }
 
 function PipelineRow({ application, vacancies, candidates, analyze, loadQuestions, updateStage, openStageModal }) {
@@ -1180,8 +1201,4 @@ function PipelineRow({ application, vacancies, candidates, analyze, loadQuestion
       )}
     </div>
   );
-}
-
-function ScoreCard({ match, view }) {
-  return <div style={{ textAlign: 'center', borderRadius: 14, background: view.bg, color: view.color, padding: 12 }}><div style={{ fontSize: 28, fontWeight: 900 }}>{match.score} / 100</div><div style={{ fontSize: 12, fontWeight: 900 }}>Баллы подбора</div></div>;
 }

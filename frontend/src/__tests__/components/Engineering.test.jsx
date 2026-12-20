@@ -37,10 +37,10 @@ const back = () => fireEvent.click(screen.getByText('К результатам �
 
 it('сохраняет сортировку и выбирает одну пару в обоих режимах', async () => {
   renderPage();
-  const buttons = await screen.findAllByRole('button', { name: 'Обоснование соответствия' });
+  const buttons = await screen.findAllByRole('button', { name: 'Обоснование' });
   expect(hrApi.compareEngineering).not.toHaveBeenCalled();
   fireEvent.click(buttons[0]);
-  await screen.findByText('Без связей');
+  await screen.findByText('Анализ по правилам');
   expect(hrApi.compareEngineering.mock.calls[0][0].resume).toBe('Проверял ERC');
   back();
   fireEvent.click(buttons[1]);
@@ -48,8 +48,8 @@ it('сохраняет сортировку и выбирает одну пар�
   expect(hrApi.compareEngineering.mock.calls[0][1].aborted).toBe(true);
   back();
   fireEvent.click(screen.getByText('Вокруг кандидата'));
-  fireEvent.click(screen.getByRole('button', { name: 'Обоснование соответствия' }));
-  await screen.findByText('Без связей');
+  fireEvent.click(screen.getByRole('button', { name: 'Обоснование' }));
+  await screen.findByText('Анализ по правилам');
   expect(hrApi.compareEngineering.mock.calls[2][0]).toMatchObject({ title: 'Платы', resume: 'DRC' });
   back();
   fireEvent.click(screen.getByText('Экспериментальные данные'));
@@ -123,13 +123,14 @@ it('сохраняет поиск и позицию, запускает комп
   renderPage();
   const search = await screen.findByPlaceholderText(/Поиск вакансии/);
   fireEvent.change(search, { target: { value: 'Платы' } });
-  const button = (await screen.findAllByText('Обоснование соответствия'))[0];
+  const button = (await screen.findAllByText('Обоснование'))[0];
   Object.defineProperty(window, 'scrollY', { configurable: true, value: 345 });
   fireEvent.click(button);
   await screen.findByText('Анализ по правилам');
   expect(hrApi.compareEngineering).toHaveBeenCalledTimes(1);
   fireEvent.click(screen.getByText('Запустить комплексный анализ'));
   await screen.findByText('Комплексный анализ');
+  fireEvent.click(screen.getByText('Сформировать опросник'));
   fireEvent.change(screen.getByLabelText('Ответ кандидата'), {target:{value:'Проверял ERC'}});
   expect(hrApi.compareEngineering).toHaveBeenCalledTimes(2);
   fireEvent.click(screen.getByText('Уточнить результат'));
@@ -157,4 +158,19 @@ it('показывает ошибку загрузки без оценки и п
   expect(hrApi.compareEngineering).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText('Повторить'));
   await screen.findByText('Анализ по правилам');
+});
+
+import ActivityGraph from '../../components/ActivityGraph';
+
+it('объединяет общий источник и не добавляет связи изолированному узлу', () => {
+  const edge = { state:'supported', evidence:{ text:'Плата', context:'Разводил платы', source:'Резюме' }, reason:'Практика' };
+  const rows = ['Схема','Разводка','Документы'].map((name,id)=>({
+    requirement:{name,id},state:id===2?'unknown':'supported', edges:id===2?[]:[edge,edge]
+  }));
+  render(<ActivityGraph data={{rows}}/>);
+  expect(screen.getAllByRole('button',{name:/Связь с/})).toHaveLength(2);
+  fireEvent.click(screen.getByRole('button',{name:/Связь с требованием «Разводка/}));
+  expect(screen.getByText('Разводил платы')).toBeVisible();
+  fireEvent.click(screen.getByRole('button',{name:'Документы'}));
+  expect(screen.getByText(/нет подходящего фрагмента/)).toBeVisible();
 });
