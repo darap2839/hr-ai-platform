@@ -5,7 +5,20 @@ from pydantic import BaseModel, Field
 State = Literal["supported", "unknown", "contradicted", "conflict"]
 
 
-class Requirement(BaseModel):
+class Activity(BaseModel):
+    """Фрагменты описания работы. Неизвестные признаки не заполняются."""
+    operation: str | None = None
+    target: str | None = None
+    tool: str | None = None
+    outcome: str | None = None
+    period: tuple[int, int] | None = None
+    setting: str | None = None
+    autonomy: str | None = None
+    constraints: list[str] = Field(default_factory=list)
+    practice: bool | None = None
+
+
+class Requirement(Activity):
     """Атомарное требование."""
     id: str
     action: str
@@ -21,7 +34,7 @@ class Task(BaseModel):
     requirements: list[Requirement]
 
 
-class Evidence(BaseModel):
+class Evidence(Activity):
     """Заявление и его происхождение."""
     source: str
     text: str
@@ -50,6 +63,10 @@ class Result(BaseModel):
 class RequestData(BaseModel):
     """Передаются только данные выбранной пары."""
     demo: Literal["А", "Б", "В"] | None = None
+    candidate_name: str | None = Field(None, max_length=300)
+    candidate_id: int | None = None
+    vacancy_id: int | None = None
+    previous_id: str | None = Field(None, max_length=64)
     title: str = Field("", max_length=500)
     requirements: list[Annotated[str, Field(max_length=300)]] = Field(default_factory=list, max_length=100)
     skills: list[Annotated[str, Field(max_length=300)]] | None = Field(None, max_length=200)

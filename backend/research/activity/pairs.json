@@ -1,0 +1,1346 @@
+[
+  {
+    "id": "1-0",
+    "group": 1,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Разработка СВЧ-фильтров",
+    "resume": "Разрабатывал СВЧ-фильтры для приёмного тракта",
+    "answers": []
+  },
+  {
+    "id": "1-1",
+    "group": 1,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Разработка СВЧ-фильтров",
+    "resume": "Спроектировал узел селекции микроволнового сигнала, добился полосы 40 МГц",
+    "answers": []
+  },
+  {
+    "id": "1-2",
+    "group": 1,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Разработка СВЧ-фильтров",
+    "resume": "Изучал паспорта СВЧ-фильтров",
+    "answers": []
+  },
+  {
+    "id": "1-3",
+    "group": 1,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Разработка СВЧ-фильтров",
+    "resume": "Не разрабатывал СВЧ-фильтры для приёмного тракта",
+    "answers": []
+  },
+  {
+    "id": "1-4",
+    "group": 1,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Разработка СВЧ-фильтров",
+    "resume": "В 2023 году разрабатывал СВЧ-фильтры для приёмного тракта",
+    "answers": [
+      "В 2023 году не разрабатывал СВЧ-фильтры для приёмного тракта"
+    ]
+  },
+  {
+    "id": "1-5",
+    "group": 1,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Разработка СВЧ-фильтров",
+    "resume": "Подбирал персонал в отдел продаж",
+    "answers": []
+  },
+  {
+    "id": "2-0",
+    "group": 2,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Расчёт антенн в CST Studio",
+    "resume": "Рассчитывал антенны в CST Studio",
+    "answers": []
+  },
+  {
+    "id": "2-1",
+    "group": 2,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Расчёт антенн в CST Studio",
+    "resume": "В CST Studio моделировал излучатели и получил диаграммы направленности",
+    "answers": []
+  },
+  {
+    "id": "2-2",
+    "group": 2,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Расчёт антенн в CST Studio",
+    "resume": "Рассчитывал антенны для телеметрии",
+    "answers": []
+  },
+  {
+    "id": "2-3",
+    "group": 2,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Расчёт антенн в CST Studio",
+    "resume": "Не рассчитывал антенны в CST Studio",
+    "answers": []
+  },
+  {
+    "id": "2-4",
+    "group": 2,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Расчёт антенн в CST Studio",
+    "resume": "В 2023 году рассчитывал антенны в CST Studio",
+    "answers": [
+      "В 2023 году не рассчитывал антенны в CST Studio"
+    ]
+  },
+  {
+    "id": "2-5",
+    "group": 2,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Расчёт антенн в CST Studio",
+    "resume": "Оформлял отпускные приказы",
+    "answers": []
+  },
+  {
+    "id": "3-0",
+    "group": 3,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Настройка радиоприёмных устройств",
+    "resume": "Настраивал радиоприёмные устройства на стенде",
+    "answers": []
+  },
+  {
+    "id": "3-1",
+    "group": 3,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Настройка радиоприёмных устройств",
+    "resume": "Доводил чувствительность приёмника подстроечными элементами ВЧ-тракта",
+    "answers": []
+  },
+  {
+    "id": "3-2",
+    "group": 3,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Настройка радиоприёмных устройств",
+    "resume": "Наблюдал за настройкой приёмника",
+    "answers": []
+  },
+  {
+    "id": "3-3",
+    "group": 3,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Настройка радиоприёмных устройств",
+    "resume": "Не настраивал радиоприёмные устройства на стенде",
+    "answers": []
+  },
+  {
+    "id": "3-4",
+    "group": 3,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Настройка радиоприёмных устройств",
+    "resume": "В 2023 году настраивал радиоприёмные устройства на стенде",
+    "answers": [
+      "В 2023 году не настраивал радиоприёмные устройства на стенде"
+    ]
+  },
+  {
+    "id": "3-5",
+    "group": 3,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Настройка радиоприёмных устройств",
+    "resume": "Проводил экскурсии для посетителей",
+    "answers": []
+  },
+  {
+    "id": "4-0",
+    "group": 4,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Входной контроль микросхем",
+    "resume": "Проводил входной контроль микросхем",
+    "answers": []
+  },
+  {
+    "id": "4-1",
+    "group": 4,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Входной контроль микросхем",
+    "resume": "На приёмке партии ИС отбраковывал экземпляры с завышенным током утечки",
+    "answers": []
+  },
+  {
+    "id": "4-2",
+    "group": 4,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Входной контроль микросхем",
+    "resume": "Знаком с картами входного контроля ИС",
+    "answers": []
+  },
+  {
+    "id": "4-3",
+    "group": 4,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Входной контроль микросхем",
+    "resume": "Не проводил входной контроль микросхем",
+    "answers": []
+  },
+  {
+    "id": "4-4",
+    "group": 4,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Входной контроль микросхем",
+    "resume": "В 2023 году проводил входной контроль микросхем",
+    "answers": [
+      "В 2023 году не проводил входной контроль микросхем"
+    ]
+  },
+  {
+    "id": "4-5",
+    "group": 4,
+    "domain": "electronics",
+    "split": "dev",
+    "requirement": "Входной контроль микросхем",
+    "resume": "Обновлял фотографии в каталоге",
+    "answers": []
+  },
+  {
+    "id": "5-0",
+    "group": 5,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Оформление документации по ЕСКД",
+    "resume": "Оформлял документацию по ЕСКД",
+    "answers": []
+  },
+  {
+    "id": "5-1",
+    "group": 5,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Оформление документации по ЕСКД",
+    "resume": "Выпускал комплект чертежей по ЕСКД для серии РЭА",
+    "answers": []
+  },
+  {
+    "id": "5-2",
+    "group": 5,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Оформление документации по ЕСКД",
+    "resume": "Оформлял документацию на опытную партию",
+    "answers": []
+  },
+  {
+    "id": "5-3",
+    "group": 5,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Оформление документации по ЕСКД",
+    "resume": "Не оформлял документацию по ЕСКД",
+    "answers": []
+  },
+  {
+    "id": "5-4",
+    "group": 5,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Оформление документации по ЕСКД",
+    "resume": "В 2023 году оформлял документацию по ЕСКД",
+    "answers": [
+      "В 2023 году не оформлял документацию по ЕСКД"
+    ]
+  },
+  {
+    "id": "5-5",
+    "group": 5,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Оформление документации по ЕСКД",
+    "resume": "Ремонтировал мебель в офисе",
+    "answers": []
+  },
+  {
+    "id": "6-0",
+    "group": 6,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Моделирование усилителей в Multisim",
+    "resume": "Моделировал усилители в Multisim",
+    "answers": []
+  },
+  {
+    "id": "6-1",
+    "group": 6,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Моделирование усилителей в Multisim",
+    "resume": "В Multisim собрал виртуальный каскад усиления и снял АЧХ",
+    "answers": []
+  },
+  {
+    "id": "6-2",
+    "group": 6,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Моделирование усилителей в Multisim",
+    "resume": "Моделировал усилители, среду выбирал заказчик",
+    "answers": []
+  },
+  {
+    "id": "6-3",
+    "group": 6,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Моделирование усилителей в Multisim",
+    "resume": "Не моделировал усилители в Multisim",
+    "answers": []
+  },
+  {
+    "id": "6-4",
+    "group": 6,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Моделирование усилителей в Multisim",
+    "resume": "В 2023 году моделировал усилители в Multisim",
+    "answers": [
+      "В 2023 году не моделировал усилители в Multisim"
+    ]
+  },
+  {
+    "id": "6-5",
+    "group": 6,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Моделирование усилителей в Multisim",
+    "resume": "Обслуживал кофемашины",
+    "answers": []
+  },
+  {
+    "id": "7-0",
+    "group": 7,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Подготовка маршрутных карт сборки",
+    "resume": "Готовил маршрутные карты сборки",
+    "answers": []
+  },
+  {
+    "id": "7-1",
+    "group": 7,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Подготовка маршрутных карт сборки",
+    "resume": "Описывал последовательность операций монтажа в картах техпроцесса",
+    "answers": []
+  },
+  {
+    "id": "7-2",
+    "group": 7,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Подготовка маршрутных карт сборки",
+    "resume": "Читал маршрутные карты сборки",
+    "answers": []
+  },
+  {
+    "id": "7-3",
+    "group": 7,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Подготовка маршрутных карт сборки",
+    "resume": "Не готовил маршрутные карты сборки",
+    "answers": []
+  },
+  {
+    "id": "7-4",
+    "group": 7,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Подготовка маршрутных карт сборки",
+    "resume": "В 2023 году готовил маршрутные карты сборки",
+    "answers": [
+      "В 2023 году не готовил маршрутные карты сборки"
+    ]
+  },
+  {
+    "id": "7-5",
+    "group": 7,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Подготовка маршрутных карт сборки",
+    "resume": "Подбирал персонал в отдел продаж",
+    "answers": []
+  },
+  {
+    "id": "8-0",
+    "group": 8,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Анализ отказов компонентов",
+    "resume": "Анализировал отказы компонентов",
+    "answers": []
+  },
+  {
+    "id": "8-1",
+    "group": 8,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Анализ отказов компонентов",
+    "resume": "Нашёл причину выхода из строя партии конденсаторов при нагреве",
+    "answers": []
+  },
+  {
+    "id": "8-2",
+    "group": 8,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Анализ отказов компонентов",
+    "resume": "Передавал отказавшие компоненты на экспертизу",
+    "answers": []
+  },
+  {
+    "id": "8-3",
+    "group": 8,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Анализ отказов компонентов",
+    "resume": "Не анализировал отказы компонентов",
+    "answers": []
+  },
+  {
+    "id": "8-4",
+    "group": 8,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Анализ отказов компонентов",
+    "resume": "В 2023 году анализировал отказы компонентов",
+    "answers": [
+      "В 2023 году не анализировал отказы компонентов"
+    ]
+  },
+  {
+    "id": "8-5",
+    "group": 8,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Анализ отказов компонентов",
+    "resume": "Оформлял отпускные приказы",
+    "answers": []
+  },
+  {
+    "id": "9-0",
+    "group": 9,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Разработка синтезаторов частоты",
+    "resume": "Разрабатывал синтезаторы частоты",
+    "answers": []
+  },
+  {
+    "id": "9-1",
+    "group": 9,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Разработка синтезаторов частоты",
+    "resume": "Спроектировал генератор с перестройкой частоты на базе ФАПЧ",
+    "answers": []
+  },
+  {
+    "id": "9-2",
+    "group": 9,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Разработка синтезаторов частоты",
+    "resume": "Знаком с назначением синтезатора частоты",
+    "answers": []
+  },
+  {
+    "id": "9-3",
+    "group": 9,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Разработка синтезаторов частоты",
+    "resume": "Не разрабатывал синтезаторы частоты",
+    "answers": []
+  },
+  {
+    "id": "9-4",
+    "group": 9,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Разработка синтезаторов частоты",
+    "resume": "В 2023 году разрабатывал синтезаторы частоты",
+    "answers": [
+      "В 2023 году не разрабатывал синтезаторы частоты"
+    ]
+  },
+  {
+    "id": "9-5",
+    "group": 9,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Разработка синтезаторов частоты",
+    "resume": "Проводил экскурсии для посетителей",
+    "answers": []
+  },
+  {
+    "id": "10-0",
+    "group": 10,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Проверка технологичности конструкции",
+    "resume": "Проверял технологичность конструкции",
+    "answers": []
+  },
+  {
+    "id": "10-1",
+    "group": 10,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Проверка технологичности конструкции",
+    "resume": "Оценивал возможность серийного выпуска узла на имеющейся оснастке",
+    "answers": []
+  },
+  {
+    "id": "10-2",
+    "group": 10,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Проверка технологичности конструкции",
+    "resume": "Получал заключения о технологичности",
+    "answers": []
+  },
+  {
+    "id": "10-3",
+    "group": 10,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Проверка технологичности конструкции",
+    "resume": "Не проверял технологичность конструкции",
+    "answers": []
+  },
+  {
+    "id": "10-4",
+    "group": 10,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Проверка технологичности конструкции",
+    "resume": "В 2023 году проверял технологичность конструкции",
+    "answers": [
+      "В 2023 году не проверял технологичность конструкции"
+    ]
+  },
+  {
+    "id": "10-5",
+    "group": 10,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Проверка технологичности конструкции",
+    "resume": "Обновлял фотографии в каталоге",
+    "answers": []
+  },
+  {
+    "id": "11-0",
+    "group": 11,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Испытания изделий на вибростенде",
+    "resume": "Испытывал изделия на вибростенде",
+    "answers": []
+  },
+  {
+    "id": "11-1",
+    "group": 11,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Испытания изделий на вибростенде",
+    "resume": "На вибрационной установке проверял стойкость приборов к тряске",
+    "answers": []
+  },
+  {
+    "id": "11-2",
+    "group": 11,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Испытания изделий на вибростенде",
+    "resume": "Испытывал изделия в лаборатории",
+    "answers": []
+  },
+  {
+    "id": "11-3",
+    "group": 11,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Испытания изделий на вибростенде",
+    "resume": "Не испытывал изделия на вибростенде",
+    "answers": []
+  },
+  {
+    "id": "11-4",
+    "group": 11,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Испытания изделий на вибростенде",
+    "resume": "В 2023 году испытывал изделия на вибростенде",
+    "answers": [
+      "В 2023 году не испытывал изделия на вибростенде"
+    ]
+  },
+  {
+    "id": "11-5",
+    "group": 11,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Испытания изделий на вибростенде",
+    "resume": "Ремонтировал мебель в офисе",
+    "answers": []
+  },
+  {
+    "id": "12-0",
+    "group": 12,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Регулировка аналоговых блоков",
+    "resume": "Регулировал аналоговые блоки",
+    "answers": []
+  },
+  {
+    "id": "12-1",
+    "group": 12,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Регулировка аналоговых блоков",
+    "resume": "Выставлял рабочие точки транзисторов собранных линейных усилителей",
+    "answers": []
+  },
+  {
+    "id": "12-2",
+    "group": 12,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Регулировка аналоговых блоков",
+    "resume": "Изучал инструкции по регулировке",
+    "answers": []
+  },
+  {
+    "id": "12-3",
+    "group": 12,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Регулировка аналоговых блоков",
+    "resume": "Не регулировал аналоговые блоки",
+    "answers": []
+  },
+  {
+    "id": "12-4",
+    "group": 12,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Регулировка аналоговых блоков",
+    "resume": "В 2023 году регулировал аналоговые блоки",
+    "answers": [
+      "В 2023 году не регулировал аналоговые блоки"
+    ]
+  },
+  {
+    "id": "12-5",
+    "group": 12,
+    "domain": "electronics",
+    "split": "test",
+    "requirement": "Регулировка аналоговых блоков",
+    "resume": "Обслуживал кофемашины",
+    "answers": []
+  },
+  {
+    "id": "13-0",
+    "group": 13,
+    "domain": "accounting",
+    "split": "dev",
+    "requirement": "Проведение банковских выписок в 1С",
+    "resume": "Проводил банковские выписки в 1С",
+    "answers": []
+  },
+  {
+    "id": "13-1",
+    "group": 13,
+    "domain": "accounting",
+    "split": "dev",
+    "requirement": "Проведение банковских выписок в 1С",
+    "resume": "В 1С разносил операции расчётного счёта по данным банка",
+    "answers": []
+  },
+  {
+    "id": "13-2",
+    "group": 13,
+    "domain": "accounting",
+    "split": "dev",
+    "requirement": "Проведение банковских выписок в 1С",
+    "resume": "Проводил банковские выписки ежедневно",
+    "answers": []
+  },
+  {
+    "id": "13-3",
+    "group": 13,
+    "domain": "accounting",
+    "split": "dev",
+    "requirement": "Проведение банковских выписок в 1С",
+    "resume": "Не проводил банковские выписки в 1С",
+    "answers": []
+  },
+  {
+    "id": "13-4",
+    "group": 13,
+    "domain": "accounting",
+    "split": "dev",
+    "requirement": "Проведение банковских выписок в 1С",
+    "resume": "В 2023 году проводил банковские выписки в 1С",
+    "answers": [
+      "В 2023 году не проводил банковские выписки в 1С"
+    ]
+  },
+  {
+    "id": "13-5",
+    "group": 13,
+    "domain": "accounting",
+    "split": "dev",
+    "requirement": "Проведение банковских выписок в 1С",
+    "resume": "Подбирал персонал в отдел продаж",
+    "answers": []
+  },
+  {
+    "id": "14-0",
+    "group": 14,
+    "domain": "accounting",
+    "split": "dev",
+    "requirement": "Архивирование договоров",
+    "resume": "Архивировал договоры по годам",
+    "answers": []
+  },
+  {
+    "id": "14-1",
+    "group": 14,
+    "domain": "accounting",
+    "split": "dev",
+    "requirement": "Архивирование договоров",
+    "resume": "Подшивал подписанные соглашения в дела и сдавал в архив",
+    "answers": []
+  },
+  {
+    "id": "14-2",
+    "group": 14,
+    "domain": "accounting",
+    "split": "dev",
+    "requirement": "Архивирование договоров",
+    "resume": "Запрашивал копии из архива договоров",
+    "answers": []
+  },
+  {
+    "id": "14-3",
+    "group": 14,
+    "domain": "accounting",
+    "split": "dev",
+    "requirement": "Архивирование договоров",
+    "resume": "Не архивировал договоры по годам",
+    "answers": []
+  },
+  {
+    "id": "14-4",
+    "group": 14,
+    "domain": "accounting",
+    "split": "dev",
+    "requirement": "Архивирование договоров",
+    "resume": "В 2023 году архивировал договоры по годам",
+    "answers": [
+      "В 2023 году не архивировал договоры по годам"
+    ]
+  },
+  {
+    "id": "14-5",
+    "group": 14,
+    "domain": "accounting",
+    "split": "dev",
+    "requirement": "Архивирование договоров",
+    "resume": "Оформлял отпускные приказы",
+    "answers": []
+  },
+  {
+    "id": "15-0",
+    "group": 15,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Проверка реквизитов счетов-фактур",
+    "resume": "Проверял реквизиты счетов-фактур",
+    "answers": []
+  },
+  {
+    "id": "15-1",
+    "group": 15,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Проверка реквизитов счетов-фактур",
+    "resume": "Сверял ИНН и КПП в полученных СФ с карточками контрагентов",
+    "answers": []
+  },
+  {
+    "id": "15-2",
+    "group": 15,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Проверка реквизитов счетов-фактур",
+    "resume": "Сканировал счета-фактуры для коллег",
+    "answers": []
+  },
+  {
+    "id": "15-3",
+    "group": 15,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Проверка реквизитов счетов-фактур",
+    "resume": "Не проверял реквизиты счетов-фактур",
+    "answers": []
+  },
+  {
+    "id": "15-4",
+    "group": 15,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Проверка реквизитов счетов-фактур",
+    "resume": "В 2023 году проверял реквизиты счетов-фактур",
+    "answers": [
+      "В 2023 году не проверял реквизиты счетов-фактур"
+    ]
+  },
+  {
+    "id": "15-5",
+    "group": 15,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Проверка реквизитов счетов-фактур",
+    "resume": "Проводил экскурсии для посетителей",
+    "answers": []
+  },
+  {
+    "id": "16-0",
+    "group": 16,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Контроль просроченной дебиторской задолженности",
+    "resume": "Контролировал просроченную дебиторскую задолженность",
+    "answers": []
+  },
+  {
+    "id": "16-1",
+    "group": 16,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Контроль просроченной дебиторской задолженности",
+    "resume": "Еженедельно отслеживал долги покупателей за пределами отсрочки платежа",
+    "answers": []
+  },
+  {
+    "id": "16-2",
+    "group": 16,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Контроль просроченной дебиторской задолженности",
+    "resume": "Получал готовый отчёт о дебиторке",
+    "answers": []
+  },
+  {
+    "id": "16-3",
+    "group": 16,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Контроль просроченной дебиторской задолженности",
+    "resume": "Не контролировал просроченную дебиторскую задолженность",
+    "answers": []
+  },
+  {
+    "id": "16-4",
+    "group": 16,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Контроль просроченной дебиторской задолженности",
+    "resume": "В 2023 году контролировал просроченную дебиторскую задолженность",
+    "answers": [
+      "В 2023 году не контролировал просроченную дебиторскую задолженность"
+    ]
+  },
+  {
+    "id": "16-5",
+    "group": 16,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Контроль просроченной дебиторской задолженности",
+    "resume": "Обновлял фотографии в каталоге",
+    "answers": []
+  },
+  {
+    "id": "17-0",
+    "group": 17,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Регистрация поступления материалов в 1С",
+    "resume": "Регистрировал поступление материалов в 1С",
+    "answers": []
+  },
+  {
+    "id": "17-1",
+    "group": 17,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Регистрация поступления материалов в 1С",
+    "resume": "В 1С оприходовал ТМЦ по приходным ордерам",
+    "answers": []
+  },
+  {
+    "id": "17-2",
+    "group": 17,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Регистрация поступления материалов в 1С",
+    "resume": "Регистрировал поступление материалов вручную",
+    "answers": []
+  },
+  {
+    "id": "17-3",
+    "group": 17,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Регистрация поступления материалов в 1С",
+    "resume": "Не регистрировал поступление материалов в 1С",
+    "answers": []
+  },
+  {
+    "id": "17-4",
+    "group": 17,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Регистрация поступления материалов в 1С",
+    "resume": "В 2023 году регистрировал поступление материалов в 1С",
+    "answers": [
+      "В 2023 году не регистрировал поступление материалов в 1С"
+    ]
+  },
+  {
+    "id": "17-5",
+    "group": 17,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Регистрация поступления материалов в 1С",
+    "resume": "Ремонтировал мебель в офисе",
+    "answers": []
+  },
+  {
+    "id": "18-0",
+    "group": 18,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Подготовка заявок на оплату",
+    "resume": "Готовил заявки на оплату",
+    "answers": []
+  },
+  {
+    "id": "18-1",
+    "group": 18,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Подготовка заявок на оплату",
+    "resume": "Формировал запросы казначею для перечисления средств подрядчикам",
+    "answers": []
+  },
+  {
+    "id": "18-2",
+    "group": 18,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Подготовка заявок на оплату",
+    "resume": "Визировал готовые заявки на оплату",
+    "answers": []
+  },
+  {
+    "id": "18-3",
+    "group": 18,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Подготовка заявок на оплату",
+    "resume": "Не готовил заявки на оплату",
+    "answers": []
+  },
+  {
+    "id": "18-4",
+    "group": 18,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Подготовка заявок на оплату",
+    "resume": "В 2023 году готовил заявки на оплату",
+    "answers": [
+      "В 2023 году не готовил заявки на оплату"
+    ]
+  },
+  {
+    "id": "18-5",
+    "group": 18,
+    "domain": "accounting",
+    "split": "test",
+    "requirement": "Подготовка заявок на оплату",
+    "resume": "Обслуживал кофемашины",
+    "answers": []
+  },
+  {
+    "id": "19-0",
+    "group": 19,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Выбор перевозчиков",
+    "resume": "Выбирал перевозчиков для рейсов",
+    "answers": []
+  },
+  {
+    "id": "19-1",
+    "group": 19,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Выбор перевозчиков",
+    "resume": "Сравнивал ставки и назначал исполнителя на каждую отправку",
+    "answers": []
+  },
+  {
+    "id": "19-2",
+    "group": 19,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Выбор перевозчиков",
+    "resume": "Получал список согласованных перевозчиков",
+    "answers": []
+  },
+  {
+    "id": "19-3",
+    "group": 19,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Выбор перевозчиков",
+    "resume": "Не выбирал перевозчиков для рейсов",
+    "answers": []
+  },
+  {
+    "id": "19-4",
+    "group": 19,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Выбор перевозчиков",
+    "resume": "В 2023 году выбирал перевозчиков для рейсов",
+    "answers": [
+      "В 2023 году не выбирал перевозчиков для рейсов"
+    ]
+  },
+  {
+    "id": "19-5",
+    "group": 19,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Выбор перевозчиков",
+    "resume": "Подбирал персонал в отдел продаж",
+    "answers": []
+  },
+  {
+    "id": "20-0",
+    "group": 20,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Расчёт стоимости перевозки в Excel",
+    "resume": "Рассчитывал стоимость перевозки в Excel",
+    "answers": []
+  },
+  {
+    "id": "20-1",
+    "group": 20,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Расчёт стоимости перевозки в Excel",
+    "resume": "В Excel считал цену рейса с учётом платных дорог и топлива",
+    "answers": []
+  },
+  {
+    "id": "20-2",
+    "group": 20,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Расчёт стоимости перевозки в Excel",
+    "resume": "Рассчитывал стоимость перевозки по тарифной сетке",
+    "answers": []
+  },
+  {
+    "id": "20-3",
+    "group": 20,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Расчёт стоимости перевозки в Excel",
+    "resume": "Не рассчитывал стоимость перевозки в Excel",
+    "answers": []
+  },
+  {
+    "id": "20-4",
+    "group": 20,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Расчёт стоимости перевозки в Excel",
+    "resume": "В 2023 году рассчитывал стоимость перевозки в Excel",
+    "answers": [
+      "В 2023 году не рассчитывал стоимость перевозки в Excel"
+    ]
+  },
+  {
+    "id": "20-5",
+    "group": 20,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Расчёт стоимости перевозки в Excel",
+    "resume": "Оформлял отпускные приказы",
+    "answers": []
+  },
+  {
+    "id": "21-0",
+    "group": 21,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Согласование условий фрахта",
+    "resume": "Согласовывал условия фрахта",
+    "answers": []
+  },
+  {
+    "id": "21-1",
+    "group": 21,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Согласование условий фрахта",
+    "resume": "Договаривался с линиями о цене и свободном времени использования контейнера",
+    "answers": []
+  },
+  {
+    "id": "21-2",
+    "group": 21,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Согласование условий фрахта",
+    "resume": "Изучал типовые условия фрахта",
+    "answers": []
+  },
+  {
+    "id": "21-3",
+    "group": 21,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Согласование условий фрахта",
+    "resume": "Не согласовывал условия фрахта",
+    "answers": []
+  },
+  {
+    "id": "21-4",
+    "group": 21,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Согласование условий фрахта",
+    "resume": "В 2023 году согласовывал условия фрахта",
+    "answers": [
+      "В 2023 году не согласовывал условия фрахта"
+    ]
+  },
+  {
+    "id": "21-5",
+    "group": 21,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Согласование условий фрахта",
+    "resume": "Проводил экскурсии для посетителей",
+    "answers": []
+  },
+  {
+    "id": "22-0",
+    "group": 22,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Обработка транспортных заявок",
+    "resume": "Обрабатывал транспортные заявки",
+    "answers": []
+  },
+  {
+    "id": "22-1",
+    "group": 22,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Обработка транспортных заявок",
+    "resume": "Принимал заказы на вывоз, проверял адреса и назначал машину",
+    "answers": []
+  },
+  {
+    "id": "22-2",
+    "group": 22,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Обработка транспортных заявок",
+    "resume": "Видел реестр транспортных заявок",
+    "answers": []
+  },
+  {
+    "id": "22-3",
+    "group": 22,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Обработка транспортных заявок",
+    "resume": "Не обрабатывал транспортные заявки",
+    "answers": []
+  },
+  {
+    "id": "22-4",
+    "group": 22,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Обработка транспортных заявок",
+    "resume": "В 2023 году обрабатывал транспортные заявки",
+    "answers": [
+      "В 2023 году не обрабатывал транспортные заявки"
+    ]
+  },
+  {
+    "id": "22-5",
+    "group": 22,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Обработка транспортных заявок",
+    "resume": "Обновлял фотографии в каталоге",
+    "answers": []
+  },
+  {
+    "id": "23-0",
+    "group": 23,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Организация международных перевозок",
+    "resume": "Организовывал международные перевозки",
+    "answers": []
+  },
+  {
+    "id": "23-1",
+    "group": 23,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Организация международных перевозок",
+    "resume": "Вёл груз от склада в Шанхае до получателя в Москве через два погранперехода",
+    "answers": []
+  },
+  {
+    "id": "23-2",
+    "group": 23,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Организация международных перевозок",
+    "resume": "Изучал тарифы международных перевозок",
+    "answers": []
+  },
+  {
+    "id": "23-3",
+    "group": 23,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Организация международных перевозок",
+    "resume": "Не организовывал международные перевозки",
+    "answers": []
+  },
+  {
+    "id": "23-4",
+    "group": 23,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Организация международных перевозок",
+    "resume": "В 2023 году организовывал международные перевозки",
+    "answers": [
+      "В 2023 году не организовывал международные перевозки"
+    ]
+  },
+  {
+    "id": "23-5",
+    "group": 23,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Организация международных перевозок",
+    "resume": "Ремонтировал мебель в офисе",
+    "answers": []
+  },
+  {
+    "id": "24-0",
+    "group": 24,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Проверка транспортных накладных",
+    "resume": "Проверял транспортные накладные",
+    "answers": []
+  },
+  {
+    "id": "24-1",
+    "group": 24,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Проверка транспортных накладных",
+    "resume": "Сверял вес и число грузовых мест в ТТН перед выпуском машины",
+    "answers": []
+  },
+  {
+    "id": "24-2",
+    "group": 24,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Проверка транспортных накладных",
+    "resume": "Передавал транспортные накладные водителю",
+    "answers": []
+  },
+  {
+    "id": "24-3",
+    "group": 24,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Проверка транспортных накладных",
+    "resume": "Не проверял транспортные накладные",
+    "answers": []
+  },
+  {
+    "id": "24-4",
+    "group": 24,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Проверка транспортных накладных",
+    "resume": "В 2023 году проверял транспортные накладные",
+    "answers": [
+      "В 2023 году не проверял транспортные накладные"
+    ]
+  },
+  {
+    "id": "24-5",
+    "group": 24,
+    "domain": "logistics",
+    "split": "transfer",
+    "requirement": "Проверка транспортных накладных",
+    "resume": "Обслуживал кофемашины",
+    "answers": []
+  }
+]
