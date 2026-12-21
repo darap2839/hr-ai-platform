@@ -22,6 +22,8 @@ export default function Sidebar({ user, isOpen, onToggle }) {
     { label: 'Подбор', icon: CalendarDays, path: '/recruitment', id: 'nav-recruitment' },
     { label: 'База знаний', icon: BookOpen, path: '/knowledge-base', id: 'nav-knowledge-base' },
     { label: 'Оргструктура', icon: Network, path: '/organization', id: 'nav-organization' },
+    ...(Array.isArray(user?.roles) && user.roles.includes('researcher') ?
+      [{label: 'Исследования', icon: LayoutGrid, path: '/research', id: 'nav-research'}] : []),
     { label: 'Аналитика', icon: BarChart3, path: '/analytics', id: 'nav-analytics' },
     { label: 'Поддержка', icon: HelpCircle, path: '/support', id: 'nav-support' },
   ];

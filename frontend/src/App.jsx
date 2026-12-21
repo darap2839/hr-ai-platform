@@ -1,10 +1,11 @@
+import Research from './pages/Research';
 import { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ArrowRight, Briefcase, CalendarCheck2, BarChart3, FileText, UserRoundCheck, UsersRound, Users, BookOpen } from 'lucide-react';
 import Sidebar from './components/layout/Sidebar';
 import Topbar from './components/layout/Topbar';
 import MobileBottomNav from './components/layout/MobileBottomNav';
-import { RecruitmentWorkspace, MatchAnalysis, Experiment } from './pages/MatchAnalysis';
+import { RecruitmentWorkspace, MatchAnalysis } from './pages/MatchAnalysis';
 import VacanciesPage from './pages/Vacancies';
 import VacancyDetailPage from './pages/VacancyDetail';
 import CandidatesPage from './pages/Candidates';
@@ -153,7 +154,7 @@ function AppLayout({ children }) {
 
 // Root компонент приложения с React Router
 function App() {
-  const { authenticated, initializing, getToken } = useKeycloak();
+  const { authenticated, initializing, getToken, userInfo } = useKeycloak();
 
   // Инициализация SSE client после входа
   useEffect(() => {
@@ -188,8 +189,9 @@ function App() {
             <Route path="/candidates" element={<CandidatesPage />} />
             <Route path="/recruitment" element={<RecruitmentWorkspace />}>
               <Route path="analysis/:candidateId/:vacancyId" element={<MatchAnalysis />} />
-              <Route path="experiment" element={<Experiment />} />
             </Route>
+            {Array.isArray(userInfo?.roles) && userInfo.roles.includes('researcher') &&
+              <Route path="/research" element={<Research />} />}
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/support" element={<SupportPage />} />
             <Route path="/knowledge-base" element={<KnowledgeBase />} />

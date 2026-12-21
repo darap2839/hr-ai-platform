@@ -28,8 +28,9 @@ function renderPage(path = '/recruitment') {
     <Routes>
       <Route path="/recruitment" element={<RecruitmentWorkspace />}>
         <Route path="analysis/:candidateId/:vacancyId" element={<MatchAnalysis />} />
-        <Route path="experiment" element={<Experiment />} />
+
       </Route>
+      <Route path="/research" element={<Experiment />} />
     </Routes>
   </MemoryRouter>);
 }
@@ -52,11 +53,7 @@ it('сохраняет сортировку и выбирает одну пар�
   await screen.findByText('Анализ по правилам');
   expect(hrApi.compareEngineering.mock.calls[2][0]).toMatchObject({ title: 'Платы', resume: 'DRC' });
   back();
-  fireEvent.click(screen.getByText('Экспериментальные данные'));
-  await screen.findByText('Без связей');
-  fireEvent.change(screen.getByLabelText('Метод анализа'), { target: { value: 'M1' } });
-  await waitFor(() => expect(hrApi.compareEngineering.mock.calls[4][0].method).toBe('M1'));
-  back();
+  expect(screen.queryByText('Экспериментальные данные')).toBeNull();
   fireEvent.click(screen.getByText('Pipeline откликов'));
   const stage = screen.getByText('Все этапы').closest('select');
   fireEvent.change(stage, { target: { value: 'screening' } });
@@ -173,4 +170,20 @@ it('объединяет общий источник и не добавляет 
   expect(screen.getByText('Разводил платы')).toBeVisible();
   fireEvent.click(screen.getByRole('button',{name:'Документы'}));
   expect(screen.getByText(/нет подходящего фрагмента/)).toBeVisible();
+});
+
+it('открывает архив на отдельном маршруте', async () => {
+  renderPage('/research');
+  await screen.findByText('Без связей');
+  fireEvent.change(screen.getByLabelText('Метод анализа'), { target: { value: 'M1' } });
+  await waitFor(() => expect(hrApi.compareEngineering.mock.calls[1][0].method).toBe('M1'));
+});
+
+it('переключает основные и косвенные связи без потери исходной цитаты', () => {
+  const edges=['supported','unknown'].map((state,i)=>({state,evidence:{text:'Пример '+i,context:'Текст '+i,source:'Резюме'}}));
+  render(<ActivityGraph data={{rows:[{requirement:{id:'1',name:'Проверка'},state:'supported',edges}]}}/>);
+  expect(screen.queryByText('Пример 1')).toBeNull();
+  fireEvent.click(screen.getByText('Все связи'));
+  fireEvent.click(screen.getByText('Пример 1'));
+  expect(screen.getByText('Текст 1')).toBeVisible();
 });

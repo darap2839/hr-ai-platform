@@ -1,5 +1,6 @@
 """Версия анализа деятельности для рабочих пар. Архивный расчёт остаётся в matching."""
 import re
+from hashlib import sha256
 from collections import Counter
 from typing import Iterable
 
@@ -8,7 +9,7 @@ from app.schemas.engineering import Activity, Edge, Evidence, RequestData, Requi
 from . import matching as old, neural
 from .questions import questionnaire
 
-VERSION = "activity-1.1"
+VERSION = "activity-1.2"
 # Лексические варианты обозначений действий и объектов, общие для всех записей.
 ACTIONS = {
     "проектирование": r"проектир|разраб|спроектир",
@@ -60,7 +61,10 @@ def features(text: str, mode: str | None = None) -> Activity:
     setting = re.search(r"\b(?:в рамках|для|на проекте|в составе|перед|при)\s+[^,.;]+", text, re.I)
     constraints = re.findall(r"(?:не менее|не более|от \d|по ГОСТ|согласно|строго|только в|по ЕСКД)[^,;.]*", text, re.I)
     independent = bool(re.search(r"\b(?:самостоятельн|лично|сам\b)", s)) and 'не самостоятельно' not in s
-    return Activity(operation=action, target=target, tool=tool[0] if tool else None,
+    technology = re.search(r"\b(?:SMD|SMT|FPGA|UART|SPI|I2C|CAN|HDL|ERC|DRC)\b", text, re.I)
+    duration = re.search(r"\b\d+(?:[.,]\d+)?\s*(?:лет|года?|месяц(?:а|ев)?)\b", text, re.I)
+    return Activity(technology=technology[0] if technology else None, duration=duration[0] if duration else None,
+                    operation=action, target=target, tool=tool[0] if tool else None,
                     period=(min(years), max(years)) if years else None,
                     autonomy="independent" if independent else "partial" if mode == "partial" else None,
                     outcome=result[0] if result else None, setting=setting[0] if setting else None,
@@ -70,6 +74,7 @@ def features(text: str, mode: str | None = None) -> Activity:
 
 def fragments(text: str, source: str) -> Iterable[Evidence]:
     """Делить по предложениям и смене предиката, не теряя исходный контекст."""
+    version = sha256(text.encode()).hexdigest()
     for sentence in re.split(r"(?<=[.!?;])\s+|\n+", text):
         if not sentence.strip():
             continue
@@ -90,7 +95,7 @@ def fragments(text: str, source: str) -> Iterable[Evidence]:
             for concept in concepts or [None]:
                 feat = features(part, mode)
                 yield Evidence(text=part.strip(), context=sentence.strip(), source=source,
-                               experience=mode, concept=concept, **feat.model_dump())
+                               experience=mode, concept=concept, **feat.model_copy(update={"document_version":version}).model_dump())
 
 
 def tokens(text: str) -> set[str]:
@@ -156,9 +161,16 @@ def judge(r: Requirement, e: Evidence, score: float | None, *, grounded: bool = 
     state, reason = "unknown", "Общих слов недостаточно для подтверждения действия и объекта"
     if link in ("RELATED","PREREQUISITE","reverse_SPECIALIZES","reverse_PREREQUISITE"):
         reason = "Связанные работы не подтверждают выполнение требуемой задачи"
+    elif (grounded and not tool_only and r.operation in ACTIONS and e.operation in ACTIONS
+          and r.operation != e.operation and "работа" not in (r.operation, e.operation)
+          and link not in ("EQUIVALENT", "SPECIALIZES")):
+        reason = "Совпадение объекта или инструмента не подтверждает другую операцию"
+    elif r.technology and (not e.technology or norm(r.technology) != norm(e.technology)) and not re.search(
+            r"\b" + re.escape(r.technology) + r"\b", e.text, re.I) and grounded and link not in ("normalized","EQUIVALENT"):
+        reason = "Технология не установлена"
     elif disjoint(r, e):
         reason = "Указан другой период работы"
-    elif r.tool and (not e.tool or norm(r.tool) != norm(e.tool)):
+    elif r.tool and (not e.tool or norm(e.tool) not in {norm(t) for t in [r.tool, *r.alternatives]}):
         reason = f"Нет сведений о выполнении этой работы с помощью {r.tool}"
     elif r.constraints and any(norm(c) not in s for c in r.constraints):
         reason = "Не подтверждены условия выполнения работы"
@@ -193,7 +205,23 @@ def evaluate(r: Requirement, items: list[Evidence], method: str, *, grounded: bo
     return Result(requirement=r, state=state, edges=edges)
 
 
-def analyze(data: RequestData, *, grounded: bool = True) -> dict:
+def contextualize(row: Result, reference: dict) -> None:
+    """Уточнить только перенос смысла перед агрегацией. Норма не заменяет опыт."""
+    row.reference = reference
+    if row.state != "supported":
+        return
+    for edge in row.edges:
+        if edge.state == "supported" and edge.relation == "semantic":
+            edge.context_nli = neural.infer(edge.evidence.text, "Специалист выполнял работу: " +
+                                            row.requirement.name + ". Контекст термина: " + reference["text"])
+            if edge.context_nli != "entailment":
+                edge.state = "unknown"
+                edge.reason = "Перенос не подтверждён при уточнении термина"
+    if not any(edge.state == "supported" for edge in row.edges):
+        row.state = "unknown"
+
+
+def analyze(data: RequestData, *, grounded: bool = True, references: list[dict] | None = None) -> dict:
     """Сохранить прежние методы и демо, использовать общее представление для новых пар."""
     if data.demo or data.method not in ("rules", "M4"):
         return old.compare(data)
@@ -202,6 +230,10 @@ def analyze(data: RequestData, *, grounded: bool = True) -> dict:
         fields = features(r.name)
         for key, value in fields.model_dump().items():
             setattr(r, key, value)
+        r.original = data.requirements[int(r.id[1:])-1]
+        r.document_version = sha256(data.model_dump_json(include={"title","requirements"}).encode()).hexdigest()
+        if re.search(r"\bили\b", r.name, re.I):
+            r.alternatives = TOOL.findall(r.name)
         if fields.autonomy == "independent":
             r.execution_mode = "independent"
     sources = [("Резюме", data.resume)] + [(f"Ответ кандидата №{i}", a) for i,a in enumerate(data.answers,1)]
@@ -210,6 +242,9 @@ def analyze(data: RequestData, *, grounded: bool = True) -> dict:
     if max(1,len(task.requirements))*max(1,len(items)) > (1500 if data.method == "M4" else 12000) or any(len(e.context)>4000 for e in items):
         raise old.AnalysisLimit("Сократите перечень требований или текст профиля")
     rows = [evaluate(r, items, data.method, grounded=grounded) for r in task.requirements]
+    if references is not None:
+        for row, reference in zip(rows, references, strict=True):
+            contextualize(row, reference)
     n = len(rows)
     counts = Counter(x.state for x in rows)
     baseline = old.AIAnalyzer.analyze_candidate({"skills": data.skills if data.skills is not None else [e.text for e in items]},
@@ -217,11 +252,18 @@ def analyze(data: RequestData, *, grounded: bool = True) -> dict:
     questions = []
     for row in rows:
         r = row.requirement
-        if row.state == "unknown" and r.tool and any(not e.evidence.tool or norm(e.evidence.tool)!=norm(r.tool) for e in row.edges):
+        if row.state == "unknown" and r.execution_mode=="independent":
+            questions.append(f"Какие этапы работы «{r.name}» вы выполняли самостоятельно? Опишите личный результат.")
+        elif row.state=="unknown" and r.technology and not any(e.evidence.technology==r.technology for e in row.edges):
+            questions.append(f"Как вы применяли {r.technology} при выполнении задачи «{r.name}»? Укажите результат.")
+        elif row.state == "unknown" and r.tool and any(not e.evidence.tool or norm(e.evidence.tool)!=norm(r.tool) for e in row.edges):
             questions.append(f"Какую часть работы «{r.name}» вы выполняли в {r.tool} и что получили в результате?")
         else:
             questions.extend(questionnaire([row]))
-    return dict(task=task,method=data.method,rows=rows,baseline=baseline["score"],models=neural.availability(),
+    return dict(checks=[dict(requirement_id=row.requirement.id, method=data.method,
+                             contextual=bool(row.reference), limitation="Заявления требуют проверки специалистом",
+                             conclusion=row.state, evidence_count=len(row.edges)) for row in rows],
+                task=task,method=data.method,rows=rows,baseline=baseline["score"],models=neural.availability(),
                 interval=[round(100*k/n,2) for k in (counts["supported"],n-counts["contradicted"])] if n else None,
                 blockers=[x.requirement.id for x in rows if x.requirement.mandatory and x.state!="supported"],
                 questions=list(dict.fromkeys(questions)),answers=[dict(source=s,text=t) for s,t in sources if s.startswith("Ответ")],

@@ -70,7 +70,13 @@ def test_protocol_owner() -> None:
     item = snapshot("owner", RequestData(requirements=["Проверка плат"], resume="Проверял платы <1>"))
     key = item["analysis_id"]
     assert protocol(key, "pdf", "owner").body.startswith(b"%PDF")
-    assert key.encode() in protocol(key, "json", "owner").body
+    from app.core.session import Subject
+    owner = Subject("owner")
+    with pytest.raises(HTTPException) as denied:
+        protocol(key, "json", owner)
+    assert denied.value.status_code == 403
+    owner.roles = ("researcher",)
+    assert key.encode() in protocol(key, "json", owner).body
     with pytest.raises(HTTPException) as exc:
         protocol(key, "json", "someone")
     assert exc.value.status_code == 404

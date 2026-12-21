@@ -3,7 +3,15 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from app.api.engineering import router
-from app.core.session import session_subject
+from app.core.session import session_subject, Subject
+
+
+def lab_user() -> Subject:
+    """Изолированный субъект для тестов исследовательских методов."""
+    user = Subject("lab")
+    user.roles = ("researcher",)
+    return user
+
 from app.services.engineering.matching import compare, RequestData, neural
 from research.run import GOLD, GROUPS, cases, metrics
 
@@ -50,7 +58,7 @@ def test_api(monkeypatch: pytest.MonkeyPatch) -> None:
     client = TestClient(app)
     url = "/engineering/compare"
     assert client.post(url, json={"demo":"А"}).status_code == 401
-    app.dependency_overrides[session_subject] = lambda: "lab"
+    app.dependency_overrides[session_subject] = lab_user
     monkeypatch.setattr(neural,"availability",lambda: {"E5":False,"NLI":False})
     for method in ("M2","M3","M4"):
         assert client.post(url,json={"demo":"Б","method":method}).status_code == 503
@@ -85,7 +93,7 @@ def test_limits_and_empty_skills() -> None:
     assert result["rows"][0].state == "unknown"
     app = FastAPI()
     app.include_router(router)
-    app.dependency_overrides[session_subject] = lambda: "lab"
+    app.dependency_overrides[session_subject] = lab_user
     assert TestClient(app).post("/engineering/compare", json={"resume": "x"*4001}).status_code == 422
 
 
@@ -93,7 +101,7 @@ def test_limits_and_empty_skills() -> None:
 def test_local_models(monkeypatch: pytest.MonkeyPatch) -> None:
     """Сквозной запрос через главный маршрутизатор с настоящими весами."""
     from app.main import app
-    monkeypatch.setitem(app.dependency_overrides, session_subject, lambda: "lab")
+    monkeypatch.setitem(app.dependency_overrides, session_subject, lab_user)
     client = TestClient(app)
     for method in ("M2", "M3", "M4"):
         response = client.post("/api/engineering/compare", json={
@@ -128,3 +136,14 @@ def test_session(monkeypatch: pytest.MonkeyPatch) -> None:
     assert client.get("/sse/notifications").status_code == 401
     assert client.post("/engineering/compare", json={"demo": "Б"},
                        headers={"Authorization": "Bearer synthetic"}).status_code == 401
+
+
+def test_research_access() -> None:
+    """Сессия кадрового специалиста не даёт доступ к архиву и диагностике."""
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[session_subject] = lambda: "ordinary"
+    client = TestClient(app)
+    for payload in ({"demo":"Б"}, {"method":"M3"}):
+        assert client.post("/engineering/compare", json=payload).status_code == 403
+    assert client.post("/engineering/compare", json={}).status_code == 200

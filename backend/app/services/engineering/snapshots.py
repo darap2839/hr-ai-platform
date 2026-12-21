@@ -34,14 +34,25 @@ def get(subject: str, identifier: str) -> dict | None:
 def snapshot(subject: str, request: RequestData) -> dict:
     """Зафиксировать вход, метод, результат и историю без повторной оценки при экспорте."""
     version = "engineering-legacy" if request.demo or request.method not in ("M4","rules") else activity.VERSION
-    key = version + request.model_dump_json() + str(neural.availability())
+    references = None
+    if request.use_context:
+        if request.method != "M4" or request.demo or not request.requirements:
+            raise ValueError("Для контекста требуется комплексный анализ")
+        from research.documents.retrieval import retrieve
+        try:
+            references = retrieve(request.title, [n for n in request.requirements if n.strip().strip("*").strip()])
+        except Exception as exc:
+            from fastapi import HTTPException
+            raise HTTPException(503, "Источники недоступны. Выберите анализ без базы знаний.") from exc
+        version += "-RAG"
+    key = str(references) + version + request.model_dump_json() + str(neural.availability())
     with _lock:
         prune()
         for _, owner, cached_key, result in _store.values():
             if owner == subject and key == cached_key:
                 return result
     previous = get(subject, request.previous_id) if request.previous_id else None
-    outcome = jsonable_encoder(activity.analyze(request))
+    outcome = jsonable_encoder(activity.analyze(request, references=references))
     history = []
     raw = request.model_dump(exclude={"previous_id"})
     if previous:

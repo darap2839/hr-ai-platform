@@ -64,3 +64,12 @@
 .activity-link:focus:not(:focus-visible) { outline: none; }
 .activity-link:focus-visible path:last-child { stroke-width: 4; }
 .match-page .activity-node { font-weight: 500; }
+
+.evidence-preview {font-size:13px;color:#475569;margin:5px 0;line-height:1.55}
+.evidence-preview strong {color:#1855a1}
+.evidence-table table {width:100%;table-layout:fixed;border-collapse:collapse}
+.evidence-table th,.evidence-table td {text-align:left;padding:14px;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.evidence-table th:nth-child(2){width:45%}
+.evidence-table summary {cursor:pointer;color:#175bab}
+.match-intro .match-bar {margin:8px 0}
+.match-intro :is(input,select) {border:1px solid var(--line);border-radius:8px;padding:8px;background:white}

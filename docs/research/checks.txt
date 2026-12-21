@@ -1,0 +1,42 @@
+........................................................................ [ 77%]
+.....................                                                    [100%]
+93 passed, 15 warnings in 28.18s
+
+ Test Files  9 passed (9)
+      Tests  50 passed (50)
+   Start at  21:40:11
+   Duration  7.80s (transform 3.43s, setup 2.93s, import 9.99s, tests 15.85s, environment 19.43s)
+
+computing gzip size...
+dist/index.html                   0.60 kB │ gzip:   0.35 kB
+dist/assets/index-CWcYUNiF.css   55.17 kB │ gzip:  11.16 kB
+dist/assets/index-BxU-N0DE.js   492.86 kB │ gzip: 137.61 kB
+
+✓ built in 533ms
+lab-engineer guest
+1366-01-vacancy
+1366-02-list
+1366-03-graph
+1366-04-source
+1366-05-table
+1366-06-survey
+До уточнения 20–80% → после уточнения 60–80%
+1366-07-after
+1366-08-reverse
+lab-research researcher
+1920-01-vacancy
+1920-02-list
+1920-03-graph
+1920-04-source
+1920-05-table
+1920-06-survey
+До уточнения 20–80% → после уточнения 60–80%
+1920-07-after
+1920-08-reverse
+1920-09-metrics
+1920-10-example
+1920-11-export
+research-22113325638f428eb5a94cb3e3c24069.pdf
+research-22113325638f428eb5a94cb3e3c24069.json
+research-22113325638f428eb5a94cb3e3c24069.csv
+job OK
