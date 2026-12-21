@@ -117,9 +117,9 @@ export default function ActivityGraph({ data, sources: references = [] }) {
           return <g key={'ref'+r.id} role="button" aria-label={'Источник '+source.number+' для '+r.name}
             tabIndex={0} style={{cursor:'pointer'}} onClick={()=>select({index:i})}
             onKeyDown={e=>{if(e.key==='Enter')select({index:i});}}>
-            <path d={'M'+(w-nodeWidth-94)+' '+(cy+19)+'h88'} stroke="#64748b" strokeDasharray="3 3"/>
-            <rect x={w-nodeWidth-100} y={cy+8} width="76" height="22" rx="8" fill="#e2e8f0"/>
-            <text x={w-nodeWidth-62} y={cy+23} fontSize="12" textAnchor="middle">{source.number}</text>
+            <path d={'M'+(w-nodeWidth-130)+' '+(cy+19)+'h124'} stroke="#64748b" strokeDasharray="3 3"/>
+            <rect x={w-nodeWidth-138} y={cy+8} width="116" height="22" rx="8" fill="#e2e8f0"/>
+            <text x={w-nodeWidth-80} y={cy+23} fontSize="12" textAnchor="middle">{source.number}</text>
           </g>
         })}
       </svg>}

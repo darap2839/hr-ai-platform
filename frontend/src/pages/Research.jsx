@@ -90,7 +90,7 @@ export default function Research(){
       onClick={()=>{setTab(i);setPair('');}}>{name}</button>)}</div>
     {error && <p role="alert">{error}</p>}
     {tab===0 && <section className="card lab-cols"><div><h2>Корпус · {Object.keys(docs).length}</h2>
-      {Object.keys(docs).map(k=><button key={k} className="lab-doc" aria-pressed={doc===k} onClick={()=>setDoc(k)}>{k} · {title(docs,k)}</button>)}
+      {[...catalog.vacancies,...catalog.resumes,...Object.keys(docs).filter(k=>k.startsWith('D'))].map(k=><button key={k} className="lab-doc" aria-pressed={doc===k} onClick={()=>setDoc(k)}>{k} · {title(docs,k)}</button>)}
       </div><div><p>{docs[doc]}</p></div></section>}
     {tab===0 && <section className="card"><h2>Реальные источники · {cards.length} аналитических карточек</h2>
       {cards.map(c=><details key={c.id}><summary>{c.category} · {c.number} · {c.title}</summary>
@@ -114,8 +114,8 @@ export default function Research(){
       <div className="lab-stats">{[[group(0).length+group(1).length,'Документы'],[keys.length,'Уникальные пары'],[keys.length*5,'Проверки на метод'],[entries.length,'Методы']].map(([n,t])=>
         <div key={t} className="card"><small>{t}</small><h1>{n}</h1></div>)}</div>
       <section className="card"><h2>Сравнение · Macro-F1</h2>
-        {entries.map(([m,s])=><div className="lab-bar" key={m}><strong>{m}</strong><div><div style={{width:s.macro*100+'%'}}/></div>
-          <span>{s.macro.toFixed(3)}</span><span>{s.correct} из {s.n} верно</span><span>{s.false_support} ложных подтверждений</span></div>)}</section>
+        {entries.map(([m,s])=><div className="lab-bar" key={m}><strong>{m==='rules'?'Rules':m}</strong><div><div style={{width:s.macro*100+'%'}}/></div>
+          <span>{s.macro.toFixed(3)}</span><span>{s.correct} из {s.n} верно</span><span>Ложная поддержка · {s.false_support}</span></div>)}</section>
       <section className="card"><div className="match-bar"><h2>Матрица · число поддержанных требований из пяти</h2>{methods}</div>
         <table><thead><tr><th>Вакансия</th>{group(1).map(r=><th key={r} title={title(report.docs,r)}>{r}</th>)}</tr></thead>
           <tbody>{group(0).map(v=><tr key={v}><td>{title(report.docs,v)}</td>{group(1).map(r=>{

@@ -47,7 +47,27 @@ def client():
     return QdrantClient(url=os.environ["RESEARCH_QDRANT"], check_compatibility=False)
 
 
-def index() -> None:
+def sections(text: str, section: str) -> list[tuple[str,str]]:
+    """Удерживать заголовок пункта при переносе длинного абзаца."""
+    import textwrap
+    current = section
+    chunks = []
+    for part in re.split(r"\n+|(?=§\s*\d)",text):
+        part = part.strip()
+        if not part:
+            continue
+        heading = re.match(r"^(?:§\s*\d+|(?:раздел|статья)\s+\S+|трудовая функция|[0-9]+(?:\.[0-9]+)*\.?\s)",part,re.I)
+        if heading:
+            current = part[:100]
+        if re.search(r"@|(?:\+?\d[\s()\-]*){10,}|(?:^|\s)(?:ул\.|улица|телефон|адрес|e-mail)\s*",part,re.I):
+            continue
+        chunks.extend((current,x) for x in textwrap.wrap(part, width=800))
+    if not chunks:
+        raise ValueError("Нет разрешённых текстовых фрагментов")
+    return chunks
+
+
+def index(originals: Path | None = None) -> None:
     """Загрузить контролируемый реестр без резюме и контактных данных."""
     from minio import Minio
     from qdrant_client import models as m
@@ -69,29 +89,34 @@ def index() -> None:
         for card in CARDS:
             doc = card["id"]
             original = json.dumps(card,ensure_ascii=False,sort_keys=True)
-            version = digest(original)
-            key = f"{doc}/{version}.json"
-            raw = original.encode()
-            store.put_object(BUCKET,key,BytesIO(raw),len(raw),content_type="application/json")
+            paths = [originals/(doc+ext) for ext in (".pdf",".docx",".txt")] if originals else []
+            paths = [path for path in paths if path.is_file()]
+            if len(paths)>1:
+                raise ValueError("Неоднозначный оригинал")
+            raw = paths[0].read_bytes() if paths else original.encode()
+            version = digest(original+hashlib.sha256(raw).hexdigest()) if paths else digest(original)
+            name = paths[0].name if paths else "card.json"
+            key = f"{doc}/{version}."+name.split(".")[-1]
+            store.put_object(BUCKET,key,BytesIO(raw),len(raw))
             conn.execute(text("""INSERT INTO research_sources VALUES (:id,:v,CAST(:meta AS jsonb),:key)
                 ON CONFLICT(id) DO UPDATE SET version=excluded.version, metadata=excluded.metadata,
                 object_key=excluded.object_key"""),dict(id=doc,v=version,meta=original,key=key))
-            parsed = json.loads(TextExtractionService.extract_text(raw,"card.txt"))
-            for j,part in enumerate(re.split(r"\n+|(?=§\s*\d)",parsed["comment"])):
-                if not part.strip():
-                    continue
-                content = parsed["title"]+". "+part
-                if re.search(r"@|\+7[\d (]|ул\.|телефон",content,re.I):
-                    raise ValueError("Удалите контакты")
+            extracted = TextExtractionService.extract_text(raw,name if paths else "card.txt")
+            if not extracted:
+                raise ValueError("Нет текста в "+name)
+            body = extracted if paths else json.loads(extracted)["comment"]
+            for j,(section,part) in enumerate(sections(body,card["section"])):
+                content = card["title"]+". "+part
                 fragment = f"{doc}/{j}"
                 payload = dict(document=doc,fragment=fragment,version=version,source=card["url"],
-                               section=card["section"],category=card["category"],area=card["area"],
+                               section=section,category=card["category"],area=card["area"],
                                model=fingerprint(),text_hash=digest(content),text=content,number=card["number"])
                 points.append(m.PointStruct(id=str(uuid.uuid5(uuid.NAMESPACE_URL,COLLECTION+fragment)),
                               vector=encode([content],"passage")[0],payload=payload))
         db.upsert(COLLECTION,points=points,wait=True)
         db.delete(COLLECTION,points_selector=m.Filter(must_not=[m.HasIdCondition(has_id=[p.id for p in points])]),wait=True)
         conn.execute(text("DELETE FROM research_sources WHERE NOT (id=ANY(:ids))"),dict(ids=[c["id"] for c in CARDS]))
+    context_for.cache_clear()
     print(db.count(COLLECTION,exact=True).count)
 
 
@@ -118,5 +143,6 @@ def context_for(v: str) -> list[dict]:
 
 
 if __name__=="__main__":
-    index()
+    import sys
+    index(Path(sys.argv[1]) if len(sys.argv)>1 else None)
     print(context_for("V1")[0]["fragment"])

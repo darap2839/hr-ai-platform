@@ -37,3 +37,11 @@ def test_statistics() -> None:
     """Не засчитывать ложную поддержку как правильный ответ."""
     s=score([dict(state="supported",expected="unknown",located=False)])
     assert s["false_support"]==1 and s["macro"]==0 and s["recall"] is None
+
+
+def test_sections() -> None:
+    """Разделы сохраняются, строки с контактами исключаются."""
+    from research.documents.retrieval import sections
+    parts = sections("Раздел 3\nУсловия\nТелефон +7 900 000 00 00\n§ 10 Монтаж", "Обзор")
+    assert len(parts)==3 and parts[1]==("Раздел 3","Условия")
+    assert parts[2][0].startswith("§ 10")
