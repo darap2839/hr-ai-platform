@@ -56,13 +56,7 @@ export function Experiment() {
             className={demo === letter ? 'primary-button' : 'secondary-button'}
             onClick={() => { setDemo(letter); }}>Профиль {letter}</button>)}
           <button className="secondary-button" onClick={() => { setDemo('matrix'); }}>Матрица M4</button>
-          <button className="secondary-button" onClick={() => { setDemo('chart'); }}>Показатели эксперимента</button>
-          {demo === 'matrix' ? <ControlMatrix /> : demo === 'chart' ?
-            <section className="card" style={{marginTop: 16}}>
-              <h3>Первичный эксперимент · M0–M4 и правила</h3>
-              <img src="/engineering-initial.svg" style={{width: '100%', maxWidth: 1100}} alt="Метрики первичного эксперимента" />
-              <p>Результаты до уточнения M4. Доля ложных подтверждений рассчитана по 32 неподдержанным парам.</p>
-            </section> : demo && <CompetenceGraph key={demo} demo={demo} />}
+          {demo === 'matrix' ? <ControlMatrix /> : demo && <CompetenceGraph key={demo} demo={demo} />}
     </div>
   </div>;
 }

@@ -153,7 +153,7 @@ function AppLayout({ children }) {
 
 // Root компонент приложения с React Router
 function App() {
-  const { authenticated, initializing, getToken } = useKeycloak();
+  const { authenticated, initializing, getToken, userInfo } = useKeycloak();
 
   // Инициализация SSE client после входа
   useEffect(() => {
@@ -188,8 +188,9 @@ function App() {
             <Route path="/candidates" element={<CandidatesPage />} />
             <Route path="/recruitment" element={<RecruitmentWorkspace />}>
               <Route path="analysis/:candidateId/:vacancyId" element={<MatchAnalysis />} />
-              <Route path="experiment" element={<Experiment />} />
             </Route>
+            {Array.isArray(userInfo?.roles) && userInfo.roles.includes('researcher') &&
+              <Route path="/research" element={<Experiment />} />}
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/support" element={<SupportPage />} />
             <Route path="/knowledge-base" element={<KnowledgeBase />} />

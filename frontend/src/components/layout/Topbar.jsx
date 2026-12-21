@@ -13,7 +13,7 @@ export default function Topbar({ user, onLogout, onToggleSidebar }) {
     if (path === '/' || path === '/vacancies') return 'вакансии';
     if (path === '/candidates') return 'кандидаты';
     if (path.startsWith('/recruitment/analysis/')) return 'обоснование соответствия';
-    if (path === '/recruitment/experiment') return 'экспериментальные данные';
+    if (path === '/research') return 'исследования';
     if (path === '/recruitment') return 'подбор';
     if (path === '/analytics') return 'аналитика';
     if (path === '/support') return 'поддержка';

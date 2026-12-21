@@ -5,7 +5,7 @@ from fastapi.responses import Response, JSONResponse
 from app.services.engineering.protocol import render
 from app.services.engineering.snapshots import get
 from fastapi import APIRouter, Depends, HTTPException
-from app.core.session import session_subject
+from app.core.session import session_subject, researcher
 from app.schemas.engineering import RequestData
 from app.services.engineering.matching import AnalysisLimit
 from app.services.engineering.snapshots import snapshot
@@ -18,6 +18,8 @@ cpu = Lock()
 @router.post("/compare")
 def analyze(data: RequestData, subject: str = Depends(session_subject)) -> dict:
     """Рассчитать единственную пару, сохраняя снимок в памяти процесса."""
+    if data.demo or data.method not in ("rules", "M4"):
+        researcher(subject)
     models = neural.availability()
     try:
         if data.method not in ("M2", "M3", "M4"):
@@ -39,6 +41,8 @@ def protocol(identifier: str, format: Literal["pdf", "json"] = "pdf",
     data = get(subject, identifier)
     if not data:
         raise HTTPException(404, "Протокол недоступен")
+    if data["input"].get("demo") or data["method"] not in ("rules", "M4"):
+        researcher(subject)
     headers = {"Cache-Control": "private, no-store",
                "Content-Disposition": f'attachment; filename="analysis-{identifier}.{format}"'}
     if format == "json":
