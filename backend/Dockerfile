@@ -24,6 +24,7 @@ RUN pip install --upgrade pip && \
 
 # Copy application code
 COPY backend/app ./app
+COPY backend/research ./research
 
 # Copy migration files to root (alembic expects them here)
 COPY backend/alembic.ini .

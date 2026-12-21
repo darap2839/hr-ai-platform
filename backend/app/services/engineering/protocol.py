@@ -13,7 +13,7 @@ STATES = dict(supported="Поддержано", unknown="Недостаточн�
               conflict="Конфликт", contradicted="Противоречие")
 
 
-def render(data: dict) -> bytes:
+def render(data: dict, *, technical: bool = True) -> bytes:
     """Сформировать отчёт без вычисления новых признаков."""
     out = BytesIO()
     doc = SimpleDocTemplate(out, leftMargin=40, rightMargin=40, topMargin=36, bottomMargin=36,
@@ -40,15 +40,16 @@ def render(data: dict) -> bytes:
     line(data["analysis_id"] + " · " + data["created_at"])
     line(f'{raw.get("candidate_name") or raw.get("demo") or "Профиль"} — {data["task"]["title"]}', 14)
     line(f'Кандидат {raw.get("candidate_id") or "—"} · Вакансия {raw.get("vacancy_id") or "—"}')
-    line(f'{data["method"]} · {data["version"]} · Модели  {fields(data["models"])}')
+    if technical:
+        line(f'{data["method"]} · {data["version"]} · Модели  {fields(data["models"])}')
     line("Покрытие требований", 14)
     line("–".join(map(str, data["interval"])) + "%" if data["interval"] else "Нет оценки")
     line("Верхняя граница включает конфликты и пробелы. Обязательные пункты для проверки — "
-         + (", ".join(data["blockers"]) or "нет"))
+         + (", ".join(r["requirement"]["name"] for r in data["rows"] if r["requirement"]["id"] in data["blockers"]) or "нет"))
     cells = [["Требование", "Обязательное", "Состояние"]]
     for row in data["rows"]:
         req = row["requirement"]
-        cells.append([req["id"]+"  "+req["name"], "Да" if req["mandatory"] else "Нет", STATES[row["state"]]])
+        cells.append([(req["id"]+"  " if technical else "")+req["name"], "Да" if req["mandatory"] else "Нет", STATES[row["state"]]])
     story.append(Table([[paragraph(x) for x in row] for row in cells], colWidths=[278,95,137],
                        repeatRows=1, style=TableStyle([("BACKGROUND",(0,0),(-1,0),"#dbeafe"),
                        ("VALIGN",(0,0),(-1,-1),"TOP"),("LINEBELOW",(0,0),(-1,-1),.5,"#ccd9ea")])))
@@ -58,7 +59,7 @@ def render(data: dict) -> bytes:
     line(" · ".join(raw["skills"] or []))
     for h in data["history"]:
         line("До уточнения", 14)
-        line(fields({k:v for k,v in h.items() if k != "questions"}))
+        line(str(h["interval"]))
         for question in h["questions"]:
             line(question)
     for answer in data["answers"]:
@@ -66,16 +67,16 @@ def render(data: dict) -> bytes:
     line("Извлечённые сведения", 14)
     for evidence in data["evidence"]:
         line(evidence["text"])
-        line(fields(evidence))
+        line(fields(evidence)) if technical else None
     for row in data["rows"]:
         line(row["requirement"]["name"], 13)
-        line(fields(row["requirement"]))
+        line(fields(row["requirement"])) if technical else None
         if not row["edges"]:
             line("Подходящие фрагменты не найдены.")
         for edge in row["edges"]:
             line(edge["evidence"]["source"] + " — " + edge["evidence"]["context"])
             line(edge["reason"])
-            line(fields(edge))
+            line(fields(edge)) if technical else None
     if data["questions"]:
         line("Осталось уточнить", 14)
         for question in data["questions"]:

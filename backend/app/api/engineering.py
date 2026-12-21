@@ -15,6 +15,21 @@ router = APIRouter(prefix="/engineering", tags=["engineering"])
 cpu = Lock()
 
 
+def view(subject: str, data: dict) -> dict:
+    """Для рабочего интерфейса передавать только основания и доступность анализа."""
+    if "researcher" in getattr(subject, "roles", ()):
+        return data
+    result = {k:data[k] for k in ("analysis_id","interval","blockers","counts","answers","questions")}
+    result.update(complex=data["method"]=="M4", available=all(data["models"].values()),rows=[])
+    for row in data["rows"]:
+        req = row["requirement"]
+        edges = [dict(state=e["state"],reason=e["reason"],
+                      evidence={k:e["evidence"][k] for k in ("text","context","source")}) for e in row["edges"]]
+        result["rows"].append(dict(requirement={k:req[k] for k in ("id","name","mandatory")},
+                                   edges=edges,state=row["state"]))
+    return result
+
+
 @router.post("/compare")
 def analyze(data: RequestData, subject: str = Depends(session_subject)) -> dict:
     """Рассчитать единственную пару, сохраняя снимок в памяти процесса."""
@@ -23,11 +38,11 @@ def analyze(data: RequestData, subject: str = Depends(session_subject)) -> dict:
     models = neural.availability()
     try:
         if data.method not in ("M2", "M3", "M4"):
-            return snapshot(subject, data)
+            return view(subject, snapshot(subject, data))
         if not models["E5"] or (data.method != "M2" and not models["NLI"]):
             raise HTTPException(503, "Локальные модели недоступны")
         with cpu:
-            return snapshot(subject, data)
+            return view(subject, snapshot(subject, data))
     except AnalysisLimit as exc:
         raise HTTPException(422, str(exc)) from exc
     except (ImportError, OSError, ValueError, RuntimeError, KeyError) as exc:
@@ -46,5 +61,6 @@ def protocol(identifier: str, format: Literal["pdf", "json"] = "pdf",
     headers = {"Cache-Control": "private, no-store",
                "Content-Disposition": f'attachment; filename="analysis-{identifier}.{format}"'}
     if format == "json":
+        researcher(subject)
         return JSONResponse(data, headers=headers)
-    return Response(render(data), media_type="application/pdf", headers=headers)
+    return Response(render(data, technical="researcher" in getattr(subject, "roles", ())), media_type="application/pdf", headers=headers)
