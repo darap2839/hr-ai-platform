@@ -7,6 +7,9 @@ State = Literal["supported", "unknown", "contradicted", "conflict"]
 
 class Activity(BaseModel):
     """Фрагменты описания работы. Неизвестные признаки не заполняются."""
+    technology: str | None = None
+    duration: str | None = None
+    document_version: str | None = None
     operation: str | None = None
     target: str | None = None
     tool: str | None = None
@@ -20,6 +23,9 @@ class Activity(BaseModel):
 
 class Requirement(Activity):
     """Атомарное требование."""
+    original: str | None = None
+    source: str = "Вакансия"
+    alternatives: list[str] = Field(default_factory=list)
     id: str
     action: str
     object: str
@@ -36,6 +42,7 @@ class Task(BaseModel):
 
 class Evidence(Activity):
     """Заявление и его происхождение."""
+    provenance: Literal["declared", "documented", "demonstrated"] = "declared"
     source: str
     text: str
     context: str

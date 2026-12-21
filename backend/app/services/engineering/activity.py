@@ -1,5 +1,6 @@
 """Версия анализа деятельности для рабочих пар. Архивный расчёт остаётся в matching."""
 import re
+from hashlib import sha256
 from collections import Counter
 from typing import Iterable
 
@@ -60,7 +61,10 @@ def features(text: str, mode: str | None = None) -> Activity:
     setting = re.search(r"\b(?:в рамках|для|на проекте|в составе|перед|при)\s+[^,.;]+", text, re.I)
     constraints = re.findall(r"(?:не менее|не более|от \d|по ГОСТ|согласно|строго|только в|по ЕСКД)[^,;.]*", text, re.I)
     independent = bool(re.search(r"\b(?:самостоятельн|лично|сам\b)", s)) and 'не самостоятельно' not in s
-    return Activity(operation=action, target=target, tool=tool[0] if tool else None,
+    technology = re.search(r"\b(?:SMD|SMT|FPGA|UART|SPI|I2C|CAN|HDL|ERC|DRC)\b", text, re.I)
+    duration = re.search(r"\b\d+(?:[.,]\d+)?\s*(?:лет|года?|месяц(?:а|ев)?)\b", text, re.I)
+    return Activity(technology=technology[0] if technology else None, duration=duration[0] if duration else None,
+                    operation=action, target=target, tool=tool[0] if tool else None,
                     period=(min(years), max(years)) if years else None,
                     autonomy="independent" if independent else "partial" if mode == "partial" else None,
                     outcome=result[0] if result else None, setting=setting[0] if setting else None,
@@ -70,6 +74,7 @@ def features(text: str, mode: str | None = None) -> Activity:
 
 def fragments(text: str, source: str) -> Iterable[Evidence]:
     """Делить по предложениям и смене предиката, не теряя исходный контекст."""
+    version = sha256(text.encode()).hexdigest()
     for sentence in re.split(r"(?<=[.!?;])\s+|\n+", text):
         if not sentence.strip():
             continue
@@ -90,7 +95,7 @@ def fragments(text: str, source: str) -> Iterable[Evidence]:
             for concept in concepts or [None]:
                 feat = features(part, mode)
                 yield Evidence(text=part.strip(), context=sentence.strip(), source=source,
-                               experience=mode, concept=concept, **feat.model_dump())
+                               experience=mode, concept=concept, **feat.model_copy(update={"document_version":version}).model_dump())
 
 
 def tokens(text: str) -> set[str]:
@@ -156,9 +161,12 @@ def judge(r: Requirement, e: Evidence, score: float | None, *, grounded: bool = 
     state, reason = "unknown", "Общих слов недостаточно для подтверждения действия и объекта"
     if link in ("RELATED","PREREQUISITE","reverse_SPECIALIZES","reverse_PREREQUISITE"):
         reason = "Связанные работы не подтверждают выполнение требуемой задачи"
+    elif r.technology and (not e.technology or norm(r.technology) != norm(e.technology)) and not re.search(
+            r"\b" + re.escape(r.technology) + r"\b", e.text, re.I) and not direct:
+        reason = "Технология не установлена"
     elif disjoint(r, e):
         reason = "Указан другой период работы"
-    elif r.tool and (not e.tool or norm(r.tool) != norm(e.tool)):
+    elif r.tool and (not e.tool or norm(e.tool) not in {norm(t) for t in [r.tool, *r.alternatives]}):
         reason = f"Нет сведений о выполнении этой работы с помощью {r.tool}"
     elif r.constraints and any(norm(c) not in s for c in r.constraints):
         reason = "Не подтверждены условия выполнения работы"
@@ -218,6 +226,10 @@ def analyze(data: RequestData, *, grounded: bool = True, references: list[dict] 
         fields = features(r.name)
         for key, value in fields.model_dump().items():
             setattr(r, key, value)
+        r.original = data.requirements[int(r.id[1:])-1]
+        r.document_version = sha256(data.model_dump_json(include={"title","requirements"}).encode()).hexdigest()
+        if re.search(r"\bили\b", r.name, re.I):
+            r.alternatives = TOOL.findall(r.name)
         if fields.autonomy == "independent":
             r.execution_mode = "independent"
     sources = [("Резюме", data.resume)] + [(f"Ответ кандидата №{i}", a) for i,a in enumerate(data.answers,1)]
