@@ -178,3 +178,12 @@ it('открывает архив на отдельном маршруте', asy
   fireEvent.change(screen.getByLabelText('Метод анализа'), { target: { value: 'M1' } });
   await waitFor(() => expect(hrApi.compareEngineering.mock.calls[1][0].method).toBe('M1'));
 });
+
+it('переключает основные и косвенные связи без потери исходной цитаты', () => {
+  const edges=['supported','unknown'].map((state,i)=>({state,evidence:{text:'Пример '+i,context:'Текст '+i,source:'Резюме'}}));
+  render(<ActivityGraph data={{rows:[{requirement:{id:'1',name:'Проверка'},state:'supported',edges}]}}/>);
+  expect(screen.queryByText('Пример 1')).toBeNull();
+  fireEvent.click(screen.getByText('Все связи'));
+  fireEvent.click(screen.getByText('Пример 1'));
+  expect(screen.getByText('Текст 1')).toBeVisible();
+});

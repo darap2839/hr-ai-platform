@@ -38,3 +38,22 @@ def test_followup() -> None:
     assert "самостоятельно" in a.analyze(data)["questions"][0]
     result=a.analyze(data.model_copy(update={"answers":["Самостоятельно проектировал схемы."]}))
     assert result["interval"]==[100,100] and result["answers"][0]["source"]=="Ответ кандидата №1"
+
+
+def test_preview() -> None:
+    """Сводка и рабочий расчёт должны совпасть, эксперимент в списке запрещён."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from app.api.engineering import router
+    from app.core.session import session_subject
+    app = FastAPI()
+    app.include_router(router)
+    client = TestClient(app)
+    data = dict(requirements=["*Трассировка плат"], resume="Трассировал платы.")
+    assert client.post("/engineering/preview", json=data).status_code == 401
+    app.dependency_overrides[session_subject] = lambda: "demo"
+    preview = client.post("/engineering/preview", json=data).json()
+    detail = client.post("/engineering/compare", json=data).json()
+    assert preview["mandatory"] == 1
+    assert all(preview[k] == detail[k] for k in ("interval","counts"))
+    assert client.post("/engineering/preview", json=dict(data,method="M4")).status_code == 422

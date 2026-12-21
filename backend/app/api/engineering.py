@@ -30,6 +30,20 @@ def view(subject: str, data: dict) -> dict:
     return result
 
 
+@router.post("/preview")
+def preview(data: RequestData, subject: str = Depends(session_subject)) -> dict:
+    """Обзор без нейросетей, создания снимков и вытеснения протоколов."""
+    from app.services.engineering.activity import analyze as evaluate
+    if data.method != "rules" or data.demo or data.use_context or data.answers:
+        raise HTTPException(422, "Доступен только первичный анализ")
+    try:
+        result = evaluate(data)
+    except AnalysisLimit as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return dict(counts=result["counts"],interval=result["interval"],
+                mandatory=sum(row.requirement.mandatory for row in result["rows"]))
+
+
 @router.post("/compare")
 def analyze(data: RequestData, subject: str = Depends(session_subject)) -> dict:
     """Рассчитать единственную пару, сохраняя снимок в памяти процесса."""

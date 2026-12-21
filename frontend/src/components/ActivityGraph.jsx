@@ -14,7 +14,7 @@ export function graphLayout(rows) {
   rows.forEach((row, index) => {
     const seen = new Set();
     row.edges.forEach(edge => {
-      const key = keyOf(edge.evidence);
+      const key = index + ':' + keyOf(edge.evidence);
       const signature = JSON.stringify([key, edge.relation, edge.state]);
       if (seen.has(signature)) return;
       seen.add(signature);
@@ -27,7 +27,7 @@ export function graphLayout(rows) {
   return { sources: [...sources.values()].sort((a,b) => center(a)-center(b)), links };
 }
 
-/** SVG с общей вершиной для повторяющихся фрагментов и отдельными изолированными требованиями. */
+/** SVG с группировкой повторяющихся фрагментов внутри одного требования и отдельными изолированными требованиями. */
 export default function ActivityGraph({ data, sources: references = [] }) {
   const uid = useId().replace(/:/g, '');
   const viewport = useRef(null);
@@ -46,7 +46,14 @@ export default function ActivityGraph({ data, sources: references = [] }) {
   const filtered = data.rows.filter(r => filter === 'all' || filter === r.state ||
     (filter === 'required' && r.requirement.mandatory));
   const rows = filtered.slice(page*6,page*6+6);
-  const { sources, links } = graphLayout(rows);
+  const [expanded,setExpanded]=useState(false);
+  // Соседние строки не делят координату источника. В обзоре видны оба полюса конфликта.
+  const overview=rows.map(row=>{
+    if(row.state==='unknown') return row;
+    const statuses=row.state==='conflict'?['supported','contradicted']:[row.state];
+    return {...row,edges:statuses.map(state=>row.edges.find(e=>e.state===state)).filter(Boolean)};
+  });
+  const { sources, links } = graphLayout(expanded?rows:overview);
   const left = sources.slice(group*8,group*8+8);
   const shown = links.filter(l => left.some(s => s.key === l.key));
   const w = Math.max(750, Math.floor(width));
@@ -75,6 +82,9 @@ export default function ActivityGraph({ data, sources: references = [] }) {
     <div className="match-bar">
       <h2>Граф соответствия</h2>
       <div className="graph-tools">
+        {rows.some((r,i)=>r.edges.length>overview[i].edges.length)&&
+          <button className="secondary-button" onClick={()=>{reset();setExpanded(!expanded);}}>
+            {expanded?'Основные связи':'Все связи'}</button>}
         <select aria-label="Фильтр требований" value={filter} onChange={e => { setFilter(e.target.value); setPage(0); reset(); }}>
           {Object.entries(FILTERS).map(([v,t]) => <option key={v} value={v}>{t}</option>)}
         </select>

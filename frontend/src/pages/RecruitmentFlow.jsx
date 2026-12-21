@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { AlertTriangle, Award, Brain, Briefcase, Calendar, CheckCircle2, FileQuestion, Plus, Search, Sparkles, Target, UserPlus, UsersRound } from 'lucide-react';
 import { hrApi } from '../api/client';
 import { stages, stageLabels } from '../data/constants';
@@ -382,6 +382,13 @@ export default function RecruitmentPage({ open }) {
     return stageOk && vacancyOk;
   }), [applications, filterStage, selectedVacancyFilter]);
 
+  const [query,setQuery]=useState('');
+  const [order,setOrder]=useState('rank');
+  function results(items){
+    const name=x=>x.candidate?.full_name||x.vacancy?.title||'';
+    const filtered=items.filter(x=>name(x).toLowerCase().includes(query.trim().toLowerCase()));
+    return order==='name'?filtered.sort((a,b)=>name(a).localeCompare(name(b),'ru')):filtered;
+  }
   const matchedCandidates = useMemo(() => {
     if (!selectedVacancyObject) return [];
     return candidates.map(candidate => ({
@@ -464,6 +471,12 @@ export default function RecruitmentPage({ open }) {
       {activeTab === 'matching' && (
         <div className="match-intro">
           <div><strong>Предварительный подбор</strong>
+            <div className="match-bar"><input aria-label="Поиск в результатах" placeholder="Поиск в результатах" value={query} onChange={e=>setQuery(e.target.value)}/>
+              <select aria-label="Порядок результатов" value={order} onChange={e=>setOrder(e.target.value)}>
+                <option value="rank">По предварительному баллу</option><option value="name">По алфавиту</option>
+              </select>
+              <small>Покрытие рассчитано по правилам. Балл определяет порядок выдачи.</small>
+            </div>
             <p>До 70 баллов за совпадение навыков, до 25 за стаж и 5 за упоминание должности в резюме. Если требований нет, за навыки начисляется 45 баллов.
               Откройте обоснование, чтобы проверить каждое требование по тексту профиля.</p>
           </div>
@@ -474,14 +487,14 @@ export default function RecruitmentPage({ open }) {
       {activeTab === 'matching' && matchingMode === 'vacancy' && (
         <div className="card" style={{ marginBottom: 22 }}>
           <SectionHeader icon={<Sparkles size={22} />} title="Подбор кандидатов под вакансию" subtitle={selectedVacancyObject ? `${selectedVacancyObject.title} · ${selectedVacancyObject.department}` : 'Выберите конкретную вакансию выше'} />
-          {!selectedVacancyObject ? <Empty icon={<Briefcase size={42} />} text="Выберите вакансию, чтобы увидеть релевантных кандидатов" /> : <div style={{ display: 'grid', gap: 14 }}>{matchedCandidates.map(({ candidate, existingApplication, match }) => <MatchCandidateRow key={'Candidate-' + candidate.id + '-' + selectedVacancyObject.id} onExplain={() => open('analysis/' + candidate.id + '/' + selectedVacancyObject.id)} candidate={candidate} existingApplication={existingApplication} match={match} vacancyClosed={selectedVacancyObject.status === 'closed'} onCreate={() => createApplicationForCandidate(candidate.id)} onOpen={() => { setActiveTab('pipeline'); setFilterStage(existingApplication.stage); }} />)}</div>}
+          {!selectedVacancyObject ? <Empty icon={<Briefcase size={42} />} text="Выберите вакансию, чтобы увидеть релевантных кандидатов" /> : <div style={{ display: 'grid', gap: 14 }}>{!results(matchedCandidates).length && <p>Совпадений нет</p>}{results(matchedCandidates).map(({ candidate, existingApplication, match }) => <MatchCandidateRow center={selectedVacancyObject} key={'Candidate-' + candidate.id + '-' + selectedVacancyObject.id} onExplain={() => open('analysis/' + candidate.id + '/' + selectedVacancyObject.id)} candidate={candidate} existingApplication={existingApplication} match={match} vacancyClosed={selectedVacancyObject.status === 'closed'} onCreate={() => createApplicationForCandidate(candidate.id)} onOpen={() => { setActiveTab('pipeline'); setFilterStage(existingApplication.stage); }} />)}</div>}
         </div>
       )}
 
       {activeTab === 'matching' && matchingMode === 'candidate' && (
         <div className="card" style={{ marginBottom: 22 }}>
           <SectionHeader icon={<Sparkles size={22} />} title="Подбор вакансий под кандидата" subtitle={selectedCandidateObject ? `${selectedCandidateObject.full_name} · ${selectedCandidateObject.experience_years || 0} лет опыта` : 'Выберите кандидата выше'} />
-          {!selectedCandidateObject ? <Empty icon={<UserPlus size={42} />} text="Выберите кандидата, чтобы увидеть подходящие вакансии" /> : <div style={{ display: 'grid', gap: 14 }}>{matchedVacancies.map(({ vacancy, existingApplication, match }) => <MatchVacancyRow key={'Vacancy-' + vacancy.id + '-' + selectedCandidateObject.id} onExplain={() => open('analysis/' + selectedCandidateObject.id + '/' + vacancy.id)} vacancy={vacancy} existingApplication={existingApplication} match={match} onCreate={() => createApplicationForVacancy(vacancy.id)} onOpen={() => { setSelectedVacancyFilter(String(vacancy.id)); setActiveTab('pipeline'); setFilterStage(existingApplication.stage); }} />)}</div>}
+          {!selectedCandidateObject ? <Empty icon={<UserPlus size={42} />} text="Выберите кандидата, чтобы увидеть подходящие вакансии" /> : <div style={{ display: 'grid', gap: 14 }}>{!results(matchedVacancies).length && <p>Совпадений нет</p>}{results(matchedVacancies).map(({ vacancy, existingApplication, match }) => <MatchVacancyRow center={selectedCandidateObject} key={'Vacancy-' + vacancy.id + '-' + selectedCandidateObject.id} onExplain={() => open('analysis/' + selectedCandidateObject.id + '/' + vacancy.id)} vacancy={vacancy} existingApplication={existingApplication} match={match} onCreate={() => createApplicationForVacancy(vacancy.id)} onOpen={() => { setSelectedVacancyFilter(String(vacancy.id)); setActiveTab('pipeline'); setFilterStage(existingApplication.stage); }} />)}</div>}
         </div>
       )}
 
@@ -1103,7 +1116,34 @@ function MatchVacancyRow(props) {
 }
 
 /** Баллы используются только для сортировки предварительной выдачи. */
-function CompactRow({candidate, vacancy, match, vacancyClosed, existingApplication, onOpen, onCreate, onExplain}) {
+function Coverage({candidate,vacancy}) {
+  const box=useRef(null);
+  const [data,setData]=useState(null);
+  useEffect(()=>{
+    const controller=new AbortController();
+    setData(null);
+    const fetchPreview=()=>hrApi.previewEngineering({
+      title:vacancy.title,requirements:vacancy.required_skills||[],
+      skills:candidate.skills||[],resume:candidate.resume_text||''
+    },controller.signal).then(result=>{if(!controller.signal.aborted)setData(result);})
+      .catch(()=>{if(!controller.signal.aborted)setData({failed:true});});
+    if(!window.IntersectionObserver) return;
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(x=>x.isIntersecting)){observer.disconnect();fetchPreview();}
+    },{rootMargin:'150px'});
+    observer.observe(box.current);
+    return ()=>{observer.disconnect();controller.abort();};
+  },[candidate,vacancy]);
+  const c=data?.counts;
+  return <div className="evidence-preview" ref={box}>
+    {!data?'Расчёт покрытия…':data.failed?'Покрытие недоступно':!data.interval?'Нет требований':<>
+      <strong>Покрытие {data.interval.join('–')}%</strong> · обязательных {data.mandatory}
+      <br/>Поддержано {c.supported||0} · пробелы {c.unknown||0} · противоречия {c.contradicted||0} · конфликты {c.conflict||0}
+    </>}
+  </div>;
+}
+
+function CompactRow({center,candidate, vacancy, match, vacancyClosed, existingApplication, onOpen, onCreate, onExplain}) {
   const title = candidate?.full_name || vacancy?.title;
   const href = candidate ? '/candidates/' + candidate.id : '/vacancies/' + vacancy.id;
   const description = candidate?.resume_text || vacancy?.description;
@@ -1111,12 +1151,15 @@ function CompactRow({candidate, vacancy, match, vacancyClosed, existingApplicati
   return <article className="match-result">
     <div>
       <Link to={href}><strong>{title}</strong></Link>
-      <small> · {candidate ? candidate.position || candidate.skills?.[0] || 'Специализация не указана' : vacancy.department}</small>
+      <small> · {candidate ? candidate.position || candidate.skills?.[0] || 'По тексту резюме' : vacancy.department}</small>
+      <Coverage candidate={candidate||center} vacancy={vacancy||center}/>
       <p>{description || 'Описание отсутствует'}</p>
       <div className="skills">{match.matchedSkills.slice(0,3).map(skill =>
         <span className="skill-tag" key={skill}>{skill.replace(/[*]/g,'')}</span>)}</div>
     </div>
-    <div style={{color:view.color}}><strong>{match.score} из 100</strong><br/>{view.label}</div>
+    <div>{(candidate||center)?.skills?.length
+      ? <><strong style={{color:view.color}}>{match.score} из 100</strong><br/><small>Балл отбора</small></>
+      : <small>Нет списка навыков</small>}</div>
     <div className="result-actions">
       <button className="secondary-button" onClick={onExplain}>Обоснование</button>
       {existingApplication ? <button className="secondary-button" onClick={onOpen}>Открыть отклик</button> :

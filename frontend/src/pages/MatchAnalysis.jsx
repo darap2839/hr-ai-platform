@@ -1,3 +1,4 @@
+import { labels as evidenceLabels } from '../components/CompetenceGraph';
 import ActivityGraph from '../components/ActivityGraph';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useOutlet, useParams } from 'react-router-dom';
@@ -98,6 +99,7 @@ function Pair({ candidateId, vacancyId }) {
 
 /** Метод меняется только по действию пользователя. Ответы принадлежат одной паре. */
 function Analysis({ candidate, vacancy }) {
+  const [table,setTable]=useState(false);
   const [data, setData] = useState(null);
   const [request, setRequest] = useState({ method: 'rules', answers: [] });
   const [busy, setBusy] = useState(true);
@@ -122,7 +124,7 @@ function Analysis({ candidate, vacancy }) {
       setNotice('');
       let result;
       try {
-        result = await hrApi.compareEngineering({ ...input, method: request.method }, signal);
+        result = await hrApi.compareEngineering({ ...input, use_context: !!request.context, method: request.method }, signal);
       } catch (e) {
         if (signal.aborted || request.method !== 'M4' || e.status !== 503 ||
             !/модел|токенизатор|веса/i.test(e.message)) throw e;
@@ -137,7 +139,7 @@ function Analysis({ candidate, vacancy }) {
     // StrictMode сразу снимает первый эффект. Не отправляем уже отменённый запрос.
     Promise.resolve().then(() => !signal.aborted && compare()).catch(e => {
       if (!signal.aborted) setError(e.status === 401 ? 'Войдите в систему повторно.' :
-        e.status === 422 ? 'Проверьте длину профиля и список требований.' : 'Анализ не завершён. Попробуйте ещё раз.');
+        e.status === 422 ? 'Проверьте длину профиля и список требований.' : request.context?'Не удалось получить контекст. Проверьте доступность базы знаний.':'Анализ не завершён. Попробуйте ещё раз.');
     }).finally(() => { if (!signal.aborted) setBusy(false); });
     return () => controller.abort();
   }, [candidate, vacancy, request]);
@@ -155,13 +157,15 @@ function Analysis({ candidate, vacancy }) {
       <button className="secondary-button" onClick={() => setRequest({ ...request })}>Повторить анализ</button></div>}
     {data && <>
       <div className="match-bar">
-        <span className="skill-tag">{methodName(data)}</span>
+        <span className="skill-tag">{methodName(data)}{rows.some(r=>r.reference)&&' с базой знаний'}</span>
         {data.analysis_id && ['pdf'].map(format =>
           <button key={format} className="secondary-button" disabled={busy}
             onClick={() => hrApi.downloadProtocol(data.analysis_id,format).catch(()=>setError('Не удалось скачать протокол. Повторите анализ.'))}>
             {format==='pdf'?'Скачать протокол':'Данные исследования'}</button>)}
         {rows.length > 0 && !data.complex && data.method !== 'M4' && available &&
           <button className="primary-button" disabled={busy} onClick={() => setRequest({ method: 'M4', answers })}>Запустить комплексный анализ</button>}
+        {available && !!rows.length && !rows.some(r=>r.reference) &&
+          <button disabled={busy} className="secondary-button" onClick={()=>setRequest({method:'M4',context:true,answers})}>Анализ с базой знаний</button>}
         <small>{notice || (!available && 'Нейронные модели недоступны. Использованы правила.')}</small>
       </div>
       {rows.length ? <>
@@ -177,7 +181,13 @@ function Analysis({ candidate, vacancy }) {
           <small>Верхняя граница включает спорные пункты и пробелы. Интервал не оценивает вероятность найма.</small>
           {previous && <p>До уточнения {previous} → после уточнения {coverage(data)}</p>}
         </div>
-        <ActivityGraph key={data.analysis_id || data.method+answers.length} data={data}/>
+        <div className="match-bar">
+          <button className={table?'secondary-button':'primary-button'} onClick={()=>setTable(false)}>Граф</button>
+          <button className={table?'primary-button':'secondary-button'} onClick={()=>setTable(true)}>Таблица оснований</button>
+          <Link to={'/vacancies/'+vacancy.id}>Открыть вакансию</Link>
+          <Link to={'/candidates/'+candidate.id}>Исходный профиль</Link>
+        </div>
+        {table?<EvidenceTable rows={rows}/>:<ActivityGraph sources={rows.every(r=>r.reference)?rows.map(r=>r.reference):[]} key={data.analysis_id || data.method+answers.length} data={data}/>}
       </> : <p>У вакансии нет требований для сопоставления.</p>}
       {pending.length > 0 && <section className="card match-questions">
         <div className="match-bar">
@@ -190,7 +200,7 @@ function Analysis({ candidate, vacancy }) {
           <ol>{data.questions.map(q => <li key={q}>{q}</li>)}</ol>
           {answers.length < 10 ? <form onSubmit={e => {
             e.preventDefault();
-            if (answer.trim() && !busy) setRequest({ method: data.complex ? 'M4' : data.method || 'rules', answers: [...answers, answer.trim()], previousId: data.analysis_id, added: true, before: coverage(data) });
+            if (answer.trim() && !busy) setRequest({ context: rows.some(r=>r.reference), method: data.complex ? 'M4' : data.method || 'rules', answers: [...answers, answer.trim()], previousId: data.analysis_id, added: true, before: coverage(data) });
           }}>
             <label>Ответ кандидата<textarea rows={3} maxLength={2000} value={answer} disabled={busy} onChange={e => setAnswer(e.target.value)} /></label>
             <button className="primary-button" disabled={!answer.trim() || busy}>Уточнить результат</button>
@@ -200,4 +210,17 @@ function Analysis({ candidate, vacancy }) {
       </section>}
     </>}
   </>;
+}
+
+/** Все состояния и основания берутся из того же снимка, что и граф. */
+function EvidenceTable({rows}) {
+  return <div className="card evidence-table"><table>
+    <thead><tr><th>Требование предприятия</th><th>Свидетельства специалиста</th><th>Результат</th></tr></thead>
+    <tbody>{rows.map(({requirement:r,edges,state,reference})=><tr key={r.id}>
+      <td>{r.mandatory?'★ ':''}{r.name}
+        {reference&&<p><a href={reference.source} target="_blank" rel="noreferrer">Контекст · {reference.number}</a></p>}</td>
+      <td>{!edges.length?'Нет релевантных сведений':edges.map(({evidence:e,reason},i)=>
+        <details key={i}><summary>{e.text}</summary><p>{e.source} · {e.context}</p>{reason}</details>)}</td>
+      <td>{evidenceLabels[state]}</td></tr>)}</tbody>
+  </table></div>;
 }

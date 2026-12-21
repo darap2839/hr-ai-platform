@@ -111,6 +111,9 @@ export const hrApi = {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   },
+  previewEngineering: (payload, signal) => apiRequest('/api/engineering/preview', {
+    method:'POST', body:JSON.stringify(payload), signal,
+  }),
   compareEngineering: (payload, signal) => apiRequest('/api/engineering/compare', {
     method: 'POST',
     body: JSON.stringify(payload),
