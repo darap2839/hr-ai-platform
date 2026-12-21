@@ -68,7 +68,7 @@ export function MatchAnalysis() {
 }
 
 const coverage = data => data.interval ? data.interval.map(n => n.toLocaleString('ru-RU')).join('–') + '%' : 'нет оценки';
-const methodName = data => data.method === 'M4' ? 'Комплексный анализ' : 'Анализ по правилам';
+const methodName = data => (data.complex ?? data.method === 'M4') ? 'Комплексный анализ' : 'Анализ по правилам';
 
 /** Загружает свежие карточки по идентификаторам из адреса. */
 function Pair({ candidateId, vacancyId }) {
@@ -132,7 +132,7 @@ function Analysis({ candidate, vacancy }) {
       if (signal.aborted) return;
       setData(result);
       if (request.added) setAnswer('');
-      setPrevious(request.added && request.method === result.method ? request.before : null);
+      setPrevious(request.added && request.method === (result.method || (result.complex?'M4':'rules')) ? request.before : null);
     }
     // StrictMode сразу снимает первый эффект. Не отправляем уже отменённый запрос.
     Promise.resolve().then(() => !signal.aborted && compare()).catch(e => {
@@ -147,7 +147,7 @@ function Analysis({ candidate, vacancy }) {
   const blocked = mandatory.filter(r => data.blockers.includes(r.requirement.id));
   const pending = rows.filter(r => ['unknown', 'conflict'].includes(r.state));
   const answers = data?.answers?.map(a => a.text) || [];
-  const available = data?.models?.E5 && data.models.NLI;
+  const available = data?.available ?? (data?.models?.E5 && data.models.NLI);
   return <>
     <h1><Link to={'/candidates/'+candidate.id}>{candidate.full_name}</Link> · {vacancy.title}</h1>
     {busy && <p role="status">Проверяем требования по профилю…</p>}
@@ -156,11 +156,11 @@ function Analysis({ candidate, vacancy }) {
     {data && <>
       <div className="match-bar">
         <span className="skill-tag">{methodName(data)}</span>
-        {data.analysis_id && ['pdf','json'].map(format =>
+        {data.analysis_id && ['pdf'].map(format =>
           <button key={format} className="secondary-button" disabled={busy}
             onClick={() => hrApi.downloadProtocol(data.analysis_id,format).catch(()=>setError('Не удалось скачать протокол. Повторите анализ.'))}>
             {format==='pdf'?'Скачать протокол':'Данные исследования'}</button>)}
-        {rows.length > 0 && data.method === 'rules' && available &&
+        {rows.length > 0 && !data.complex && data.method !== 'M4' && available &&
           <button className="primary-button" disabled={busy} onClick={() => setRequest({ method: 'M4', answers })}>Запустить комплексный анализ</button>}
         <small>{notice || (!available && 'Нейронные модели недоступны. Использованы правила.')}</small>
       </div>
@@ -190,7 +190,7 @@ function Analysis({ candidate, vacancy }) {
           <ol>{data.questions.map(q => <li key={q}>{q}</li>)}</ol>
           {answers.length < 10 ? <form onSubmit={e => {
             e.preventDefault();
-            if (answer.trim() && !busy) setRequest({ method: data.method, answers: [...answers, answer.trim()], previousId: data.analysis_id, added: true, before: coverage(data) });
+            if (answer.trim() && !busy) setRequest({ method: data.complex ? 'M4' : data.method || 'rules', answers: [...answers, answer.trim()], previousId: data.analysis_id, added: true, before: coverage(data) });
           }}>
             <label>Ответ кандидата<textarea rows={3} maxLength={2000} value={answer} disabled={busy} onChange={e => setAnswer(e.target.value)} /></label>
             <button className="primary-button" disabled={!answer.trim() || busy}>Уточнить результат</button>

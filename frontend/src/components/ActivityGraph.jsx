@@ -28,7 +28,7 @@ export function graphLayout(rows) {
 }
 
 /** SVG с общей вершиной для повторяющихся фрагментов и отдельными изолированными требованиями. */
-export default function ActivityGraph({ data }) {
+export default function ActivityGraph({ data, sources: references = [] }) {
   const uid = useId().replace(/:/g, '');
   const viewport = useRef(null);
   const [width, setWidth] = useState(940);
@@ -110,6 +110,18 @@ export default function ActivityGraph({ data }) {
           active.some(l=>l.key===key),{key}))}
         {rows.map(({requirement:r,state,edges},i)=>node(r.id,w-nodeWidth-5,y(i,rows.length),r.name,
           edges.length?state:'empty',active.some(l=>l.index===i)||selected?.index===i,{index:i},r.mandatory))}
+        {rows.map(({requirement:r},i)=>{
+          const source=references[data.rows.findIndex(row=>row.requirement.id===r.id)];
+          if(!source) return null;
+          const cy=y(i,rows.length);
+          return <g key={'ref'+r.id} role="button" aria-label={'Источник '+source.number+' для '+r.name}
+            tabIndex={0} style={{cursor:'pointer'}} onClick={()=>select({index:i})}
+            onKeyDown={e=>{if(e.key==='Enter')select({index:i});}}>
+            <path d={'M'+(w-nodeWidth-94)+' '+(cy+19)+'h88'} stroke="#64748b" strokeDasharray="3 3"/>
+            <rect x={w-nodeWidth-100} y={cy+8} width="76" height="22" rx="8" fill="#e2e8f0"/>
+            <text x={w-nodeWidth-62} y={cy+23} fontSize="12" textAnchor="middle">{source.number}</text>
+          </g>
+        })}
       </svg>}
     </div>
     <div className="graph-legend">
@@ -121,6 +133,8 @@ export default function ActivityGraph({ data }) {
       <button className="secondary-button" onClick={()=>select(null)}>Закрыть</button>
       {selected.index != null && <><h3>{rows[selected.index].requirement.name}</h3>
         <p>{rows[selected.index].requirement.mandatory?'Обязательное':'Дополнительное'} · {labels[rows[selected.index].state]}</p></>}
+      {selected.index!=null && references.filter((s,j)=>data.rows[j].requirement.id===rows[selected.index].requirement.id)
+        .map(s=><p key={s.fragment}><a target="_blank" rel="noreferrer" href={s.source}>Контекст · {s.number}</a> — {s.text}</p>)}
       {!active.length && <p>{rows[selected.index]?.edges.length?'Сведения находятся в другой группе фрагментов.':'В профиле нет подходящего фрагмента.'}</p>}
       {active.map(({edge,row},i)=><div key={i}>
         {selected.index==null && <strong>{row.requirement.name} · {labels[row.state]}</strong>}
