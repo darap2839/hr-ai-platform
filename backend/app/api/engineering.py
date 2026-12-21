@@ -26,7 +26,7 @@ def view(subject: str, data: dict) -> dict:
         edges = [dict(state=e["state"],reason=e["reason"],
                       evidence={k:e["evidence"][k] for k in ("text","context","source")}) for e in row["edges"]]
         result["rows"].append(dict(requirement={k:req[k] for k in ("id","name","mandatory")},
-                                   edges=edges,state=row["state"]))
+                                   edges=edges,state=row["state"],reference=row.get("reference")))
     return result
 
 

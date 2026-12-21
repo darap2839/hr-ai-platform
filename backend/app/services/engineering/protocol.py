@@ -71,6 +71,9 @@ def render(data: dict, *, technical: bool = True) -> bytes:
     for row in data["rows"]:
         line(row["requirement"]["name"], 13)
         line(fields(row["requirement"])) if technical else None
+        if ref := row.get("reference"):
+            line(f"Контекст, не свидетельство опыта · {ref['section']} · {ref['source']} · {ref['version']}")
+            line(ref["text"])
         if not row["edges"]:
             line("Подходящие фрагменты не найдены.")
         for edge in row["edges"]:

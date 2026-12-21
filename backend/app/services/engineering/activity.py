@@ -193,7 +193,23 @@ def evaluate(r: Requirement, items: list[Evidence], method: str, *, grounded: bo
     return Result(requirement=r, state=state, edges=edges)
 
 
-def analyze(data: RequestData, *, grounded: bool = True) -> dict:
+def contextualize(row: Result, reference: dict) -> None:
+    """Уточнить только перенос смысла перед агрегацией. Норма не заменяет опыт."""
+    row.reference = reference
+    if row.state != "supported":
+        return
+    for edge in row.edges:
+        if edge.state == "supported" and edge.relation == "semantic":
+            edge.context_nli = neural.infer(edge.evidence.text, "Специалист выполнял работу: " +
+                                            row.requirement.name + ". Контекст термина: " + reference["text"])
+            if edge.context_nli != "entailment":
+                edge.state = "unknown"
+                edge.reason = "Перенос не подтверждён при уточнении термина"
+    if not any(edge.state == "supported" for edge in row.edges):
+        row.state = "unknown"
+
+
+def analyze(data: RequestData, *, grounded: bool = True, references: list[dict] | None = None) -> dict:
     """Сохранить прежние методы и демо, использовать общее представление для новых пар."""
     if data.demo or data.method not in ("rules", "M4"):
         return old.compare(data)
@@ -210,6 +226,9 @@ def analyze(data: RequestData, *, grounded: bool = True) -> dict:
     if max(1,len(task.requirements))*max(1,len(items)) > (1500 if data.method == "M4" else 12000) or any(len(e.context)>4000 for e in items):
         raise old.AnalysisLimit("Сократите перечень требований или текст профиля")
     rows = [evaluate(r, items, data.method, grounded=grounded) for r in task.requirements]
+    if references is not None:
+        for row, reference in zip(rows, references, strict=True):
+            contextualize(row, reference)
     n = len(rows)
     counts = Counter(x.state for x in rows)
     baseline = old.AIAnalyzer.analyze_candidate({"skills": data.skills if data.skills is not None else [e.text for e in items]},

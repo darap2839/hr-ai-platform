@@ -13,22 +13,8 @@ def compare(v: str, r: str, method: str) -> dict:
     sources = context_for(v) if method=="M4-RAG" else []
     data = RequestData(title=DOCS[v].splitlines()[0], requirements=requirements(DOCS[v]),
                        resume=DOCS[r], method=method.removesuffix("-RAG"))
-    rows = []
-    for i, row in enumerate(analyze(data)["rows"]):
-        edges = [e.model_dump(exclude_none=True) for e in row.edges]
-        state = row.state
-        if sources and state=="supported":
-            for edge in edges:
-                if edge["state"]!="supported" or edge["relation"]!="semantic":
-                    continue
-                verdict = neural.infer(edge["evidence"]["text"], "Специалист выполнял работу: "+
-                                       row.requirement.name+". Контекст термина: "+sources[i]["text"])
-                edge["context_nli"] = verdict
-                if verdict!="entailment":
-                    edge.update(state="unknown",reason="Перенос не подтверждён при уточнении термина")
-            if not any(e["state"]=="supported" for e in edges):
-                state="unknown"
-        rows.append(dict(state=state,edges=edges))
+    outcome = analyze(data, references=sources or None)
+    rows = [row.model_dump(exclude_none=True) for row in outcome["rows"]]
     return dict(v=v,r=r,method=method,version=digest(DOCS[v]+DOCS[r]),sources=sources,
                 runs=[dict(rows=rows,seconds=round(perf_counter()-start,5))])
 

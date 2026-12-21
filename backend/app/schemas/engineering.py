@@ -48,6 +48,7 @@ class Edge(BaseModel):
     evidence: Evidence
     relation: str
     similarity: float | None = None
+    context_nli: str | None = None
     nli: str | None = None
     state: State
     reason: str
@@ -57,6 +58,7 @@ class Result(BaseModel):
     """Сводка по требованию."""
     requirement: Requirement
     state: State
+    reference: dict | None = None
     edges: list[Edge]
 
 
@@ -66,6 +68,7 @@ class RequestData(BaseModel):
     candidate_name: str | None = Field(None, max_length=300)
     candidate_id: int | None = None
     vacancy_id: int | None = None
+    use_context: bool = False
     previous_id: str | None = Field(None, max_length=64)
     title: str = Field("", max_length=500)
     requirements: list[Annotated[str, Field(max_length=300)]] = Field(default_factory=list, max_length=100)
