@@ -32,7 +32,16 @@ def run(method: str, vacancies: list[str], resumes: list[str], out: Path) -> Non
             runs = []
             for _ in range(2):
                 start = perf_counter()
-                response = generate(v,r,sources)
+                response = generate(v,r,sources,structured=method in ("M5-Struct","M5-Check"))
+                if method=="M5-Check":
+                    from app.services.engineering.activity import analyze, RequestData
+                    from .corpus import requirements
+                    for name, row in zip(requirements(DOCS[v]),response["rows"]):
+                        if row["state"]!="unknown":
+                            verdict = analyze(RequestData(requirements=[name],resume=row["quote"] or ""))["rows"][0]
+                            row["check"] = verdict.state
+                            if row["state"] != verdict.state:
+                                row["state"] = "unknown"
                 response["seconds"] = round(perf_counter()-start,5)
                 runs.append(response)
             data = dict(v=v,r=r,method=method,version=digest(DOCS[v]+DOCS[r]),runs=runs,sources=context)

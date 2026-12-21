@@ -80,7 +80,8 @@ def start(plan: Plan, tasks: BackgroundTasks) -> dict:
 def history() -> list[dict]:
     """Показать сохранённые завершённые запуски после рестарта."""
     import re
-    return sorted([json.loads(p.read_text("utf8")) for p in RUNS.glob("*/manifest.json")
+    saved = {p.parent.name:p for base in (ROOT/"validation",RUNS) for p in base.glob("*/manifest.json")}
+    return sorted([json.loads(p.read_text("utf8")) for p in saved.values()
                    if re.fullmatch("[a-f0-9]{32}",p.parent.name) and (p.parent/"report.pdf").exists()],
                   key=lambda x:x["created"],reverse=True)
 
@@ -100,6 +101,8 @@ def export(key: str,kind: Literal["json","pdf","csv"]) -> Response:
     if key!="published" and not re.fullmatch("[0-9a-f]{32}",key):
         raise HTTPException(404)
     base = ROOT/"published" if key=="published" else RUNS/key
+    if key!="published" and not base.exists():
+        base = ROOT/"validation"/key
     if not (base/"report.pdf").is_file():
         raise HTTPException(404,"Протокол пока недоступен")
     name,mime = {"json":("report.json.gz","application/json"),"csv":("predictions.csv","text/csv"),

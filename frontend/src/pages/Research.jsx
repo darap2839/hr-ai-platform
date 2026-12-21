@@ -8,6 +8,7 @@ import './Research.css';
 const tabs=['Документы','Методы','Эксперименты','Результаты','Протоколы'];
 const names={M0:'Вхождение строки',M1:'TF-IDF и косинус',M2:'Поиск по смыслу · E5',M3:'E5 и логическая проверка NLI',
   rules:'Правила деятельности',M4:'Действие, объект, E5 и NLI','M4-RAG':'Проверка переноса с контекстом Qdrant',
+  'M5-Struct':'Qwen с выделением признаков требований','M5-Check':'Структурированный запрос и проверка цитаты правилами',
   M5:'Прямой ответ Qwen 2.5 0.5B','M5-RAG':'Qwen 2.5 0.5B и контекст Qdrant'};
 const title=(docs,k)=>docs[k]?.split('\n')[k.startsWith('R')?1:0];
 const path=(key,kind)=>'/api/research/reports/'+key+'/'+kind;
@@ -40,12 +41,13 @@ export default function Research(){
   const [doc,setDoc]=useState('V1'),[method,setMethod]=useState('M4-RAG'),[pair,setPair]=useState('');
   const [key,setKey]=useState('published'),[job,setJob]=useState(null),[error,setError]=useState('');
   const [plan,setPlan]=useState({methods:['rules'],vacancies:['V1'],resumes:['R01']});
+  const [area,setArea]=useState("");
   const [dataset,setDataset]=useState('Архив'),[history,setHistory]=useState([]);
   useEffect(()=>{if(tab===2)apiRequest('/api/research/runs').then(setHistory).catch(e=>setError(e.message));},[tab]);
   const fail=e=>setError(e.message || 'Ошибка запроса');
   async function load(id){
     const data=await apiRequest(path(id,'json'));
-    setReport(data);setKey(id);setPair('');setMethod(data.summary['M4-RAG']?'M4-RAG':Object.keys(data.summary)[0]);
+    setArea('');setReport(data);setKey(id);setPair('');setMethod(data.summary['M4-RAG']?'M4-RAG':Object.keys(data.summary)[0]);
   }
   useEffect(()=>{
     apiRequest('/api/research').then(c=>{setCatalog(c);if(c.published)return load('published');}).catch(fail);
@@ -79,6 +81,7 @@ export default function Research(){
   }
   if(!catalog)return <p>{error||'Открываем исследование…'}</p>;
   const {docs,cards,models}=catalog;
+
   const entries=Object.entries(report?.summary||{});
   const keys=Object.keys(report?.pairs||{});
   const group=i=>[...new Set(keys.map(k=>k.split('-')[i]))].sort();
@@ -125,14 +128,20 @@ export default function Research(){
       <section className="card"><h2>Сравнение · Macro-F1</h2>
         {entries.map(([m,s])=><div className="lab-bar" key={m}><strong>{m==='rules'?'Rules':m}</strong><div><div style={{width:s.macro*100+'%'}}/></div>
           <span>{s.macro.toFixed(3)}</span><span>{s.correct} из {s.n} верно</span><span>Ложная поддержка · {s.false_support}</span></div>)}</section>
-      <section className="card"><div className="match-bar"><h2>Матрица · число поддержанных требований из пяти</h2>{methods}</div>
+      <details className="card"><summary>Показатели по всему запуску</summary>
+        <table><thead><tr>{['Метод','Точность','Полнота','Доля решений','Основания','Перефразирование','Секунды'].map(t=><th key={t}>{t}</th>)}</tr></thead>
+          <tbody>{entries.map(([m,s])=><tr key={m}><td>{m}</td>{['precision','recall','definite','appropriate','paraphrase','seconds'].map(t=><td key={t}>{s[t]?.toFixed(3)??'—'}</td>)}</tr>)}</tbody></table>
+      </details>
+      <section className="card"><div className="match-bar"><select aria-label="Направление" value={area} onChange={e=>setArea(e.target.value)}>
+          <option value="">Все направления</option>{group(0).map(v=><option key={v} value={v}>{title(docs,v)}</option>)}</select>
+          <h2>Матрица · число поддержанных требований из пяти</h2>{methods}</div>
         <table><thead><tr><th>Вакансия</th>{group(1).map(r=><th key={r} title={title(report.docs,r)}>{r}</th>)}</tr></thead>
-          <tbody>{group(0).map(v=><tr key={v}><td>{title(report.docs,v)}</td>{group(1).map(r=>{
+          <tbody>{group(0).filter(v=>!area||v===area).map(v=><tr key={v}><td>{title(report.docs,v)}</td>{group(1).map(r=>{
             const k=v+'-'+r,rows=report.pairs[k][method].runs[0].rows;
             const n=rows.filter(x=>x.state==='supported').length;
             return <td key={k}><button aria-label={v+' '+r} style={{background:n?'#dcecff':'#f3f6fa'}} onClick={()=>change(k)}>{n}</button></td>;
           })}</tr>)}</tbody></table></section>
-      <details className="card"><summary>Ошибки выбранного метода</summary>{report.flat.filter(x=>x.method===method&&x.expected!==x.state).map(x=>
+      <details className="card"><summary>Ошибки выбранного метода</summary>{report.flat.filter(x=>(!area||x.v===area)&&x.method===method&&x.expected!==x.state).map(x=>
         <button key={x.v+x.r+x.index} className="lab-doc" onClick={()=>change(x.v+'-'+x.r)}>{x.v} · {x.r} · {x.requirement} — {labels[x.state]} вместо «{labels[x.expected]}»</button>)}</details>
     </>}
     {tab===4 && report && <section className="card"><h2>Протокол · {new Date(report.created).toLocaleString('ru-RU')}</h2>

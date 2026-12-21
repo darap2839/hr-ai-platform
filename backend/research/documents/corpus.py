@@ -11,7 +11,7 @@ R = [k for k in DOCS if k.startswith("R") and int(k[1:]) <= 12]
 SETS = {"Разработка": (V[:2], R[:4]), "Настройка": (V[2:], R[4:]),
         "Новая проверка": (["V7","V8"], ["R13","R14","R15","R16"]), "Архив": (V,R)}
 STATES = dict(S="supported", N="contradicted", U="unknown", C="conflict")
-METHODS = ["M0","M1","M2","M3","rules","M4","M4-RAG","M5","M5-RAG"]
+METHODS = ["M0","M1","M2","M3","rules","M4","M4-RAG","M5","M5-RAG","M5-Struct","M5-Check"]
 
 
 def digest(text: str) -> str:

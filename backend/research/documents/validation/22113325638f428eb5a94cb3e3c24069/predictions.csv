@@ -1,0 +1,441 @@
+﻿relevant,method,v,r,index,requirement,state,expected,quote,located,repeat
+False,M0,V7,R13,1,*Трассировка дифференциальных пар,unknown,supported,,False,
+False,M0,V7,R13,2,*Проверка зазоров проводников,unknown,supported,,False,
+False,M0,V7,R13,3,Расчёт импеданса линий,unknown,supported,,False,
+False,M0,V7,R13,4,Подготовка файлов сверления,unknown,contradicted,,False,
+False,M0,V7,R13,5,Согласование стека слоёв,unknown,unknown,,False,
+False,M0,V7,R14,1,*Трассировка дифференциальных пар,unknown,supported,,False,
+False,M0,V7,R14,2,*Проверка зазоров проводников,unknown,supported,,False,
+False,M0,V7,R14,3,Расчёт импеданса линий,unknown,supported,,False,
+False,M0,V7,R14,4,Подготовка файлов сверления,unknown,contradicted,,False,
+False,M0,V7,R14,5,Согласование стека слоёв,unknown,unknown,,False,
+False,M0,V7,R15,1,*Трассировка дифференциальных пар,unknown,unknown,,False,
+False,M0,V7,R15,2,*Проверка зазоров проводников,unknown,unknown,,False,
+False,M0,V7,R15,3,Расчёт импеданса линий,unknown,unknown,,False,
+False,M0,V7,R15,4,Подготовка файлов сверления,unknown,unknown,,False,
+False,M0,V7,R15,5,Согласование стека слоёв,unknown,unknown,,False,
+False,M0,V7,R16,1,*Трассировка дифференциальных пар,unknown,unknown,,False,
+False,M0,V7,R16,2,*Проверка зазоров проводников,unknown,unknown,,False,
+False,M0,V7,R16,3,Расчёт импеданса линий,unknown,unknown,,False,
+False,M0,V7,R16,4,Подготовка файлов сверления,unknown,unknown,,False,
+False,M0,V7,R16,5,Согласование стека слоёв,unknown,unknown,,False,
+False,M0,V8,R13,1,*Подготовка маршрутных карт,unknown,unknown,,False,
+False,M0,V8,R13,2,*Проверка трафаретов,unknown,unknown,,False,
+False,M0,V8,R13,3,Расчёт расхода пасты,unknown,unknown,,False,
+False,M0,V8,R13,4,Настройка печи оплавления,unknown,unknown,,False,
+False,M0,V8,R13,5,Контроль температуры пайки,unknown,unknown,,False,
+False,M0,V8,R14,1,*Подготовка маршрутных карт,unknown,unknown,,False,
+False,M0,V8,R14,2,*Проверка трафаретов,unknown,unknown,,False,
+False,M0,V8,R14,3,Расчёт расхода пасты,unknown,unknown,,False,
+False,M0,V8,R14,4,Настройка печи оплавления,unknown,unknown,,False,
+False,M0,V8,R14,5,Контроль температуры пайки,unknown,unknown,,False,
+False,M0,V8,R15,1,*Подготовка маршрутных карт,unknown,supported,,False,
+False,M0,V8,R15,2,*Проверка трафаретов,unknown,supported,,False,
+False,M0,V8,R15,3,Расчёт расхода пасты,unknown,contradicted,,False,
+False,M0,V8,R15,4,Настройка печи оплавления,unknown,conflict,,False,
+False,M0,V8,R15,5,Контроль температуры пайки,unknown,unknown,,False,
+False,M0,V8,R16,1,*Подготовка маршрутных карт,unknown,supported,,False,
+False,M0,V8,R16,2,*Проверка трафаретов,unknown,supported,,False,
+False,M0,V8,R16,3,Расчёт расхода пасты,unknown,contradicted,,False,
+False,M0,V8,R16,4,Настройка печи оплавления,unknown,conflict,,False,
+False,M0,V8,R16,5,Контроль температуры пайки,unknown,unknown,,False,
+False,M1,V7,R13,1,*Трассировка дифференциальных пар,unknown,supported,,False,
+True,M1,V7,R13,2,*Проверка зазоров проводников,supported,supported,Проверял зазоры проводников,True,
+True,M1,V7,R13,3,Расчёт импеданса линий,supported,supported,Рассчитывал импеданс линий,True,
+False,M1,V7,R13,4,Подготовка файлов сверления,unknown,contradicted,,False,
+False,M1,V7,R13,5,Согласование стека слоёв,supported,unknown,Участвовал в согласовании стека слоёв,True,
+False,M1,V7,R14,1,*Трассировка дифференциальных пар,unknown,supported,,False,
+False,M1,V7,R14,2,*Проверка зазоров проводников,unknown,supported,,False,
+False,M1,V7,R14,3,Расчёт импеданса линий,unknown,supported,,False,
+False,M1,V7,R14,4,Подготовка файлов сверления,unknown,contradicted,,False,
+False,M1,V7,R14,5,Согласование стека слоёв,unknown,unknown,,False,
+False,M1,V7,R15,1,*Трассировка дифференциальных пар,unknown,unknown,,False,
+False,M1,V7,R15,2,*Проверка зазоров проводников,unknown,unknown,,False,
+False,M1,V7,R15,3,Расчёт импеданса линий,unknown,unknown,,False,
+False,M1,V7,R15,4,Подготовка файлов сверления,unknown,unknown,,False,
+False,M1,V7,R15,5,Согласование стека слоёв,unknown,unknown,,False,
+False,M1,V7,R16,1,*Трассировка дифференциальных пар,unknown,unknown,,False,
+False,M1,V7,R16,2,*Проверка зазоров проводников,unknown,unknown,,False,
+False,M1,V7,R16,3,Расчёт импеданса линий,unknown,unknown,,False,
+False,M1,V7,R16,4,Подготовка файлов сверления,unknown,unknown,,False,
+False,M1,V7,R16,5,Согласование стека слоёв,unknown,unknown,,False,
+False,M1,V8,R13,1,*Подготовка маршрутных карт,unknown,unknown,,False,
+False,M1,V8,R13,2,*Проверка трафаретов,unknown,unknown,,False,
+False,M1,V8,R13,3,Расчёт расхода пасты,unknown,unknown,,False,
+False,M1,V8,R13,4,Настройка печи оплавления,unknown,unknown,,False,
+False,M1,V8,R13,5,Контроль температуры пайки,unknown,unknown,,False,
+False,M1,V8,R14,1,*Подготовка маршрутных карт,unknown,unknown,,False,
+False,M1,V8,R14,2,*Проверка трафаретов,unknown,unknown,,False,
+False,M1,V8,R14,3,Расчёт расхода пасты,unknown,unknown,,False,
+False,M1,V8,R14,4,Настройка печи оплавления,unknown,unknown,,False,
+False,M1,V8,R14,5,Контроль температуры пайки,unknown,unknown,,False,
+False,M1,V8,R15,1,*Подготовка маршрутных карт,unknown,supported,,False,
+False,M1,V8,R15,2,*Проверка трафаретов,unknown,supported,,False,
+False,M1,V8,R15,3,Расчёт расхода пасты,unknown,contradicted,,False,
+False,M1,V8,R15,4,Настройка печи оплавления,unknown,conflict,,False,
+False,M1,V8,R15,5,Контроль температуры пайки,supported,unknown,Наблюдал за контролем температуры пайки,True,
+False,M1,V8,R16,1,*Подготовка маршрутных карт,unknown,supported,,False,
+False,M1,V8,R16,2,*Проверка трафаретов,unknown,supported,,False,
+False,M1,V8,R16,3,Расчёт расхода пасты,unknown,contradicted,,False,
+False,M1,V8,R16,4,Настройка печи оплавления,supported,conflict,Выставлял режимы печи оплавления,True,
+False,M1,V8,R16,5,Контроль температуры пайки,unknown,unknown,,False,
+True,M2,V7,R13,1,*Трассировка дифференциальных пар,supported,supported,Учебное резюме · тополог,True,
+True,M2,V7,R13,2,*Проверка зазоров проводников,supported,supported,Учебное резюме · тополог,True,
+True,M2,V7,R13,3,Расчёт импеданса линий,supported,supported,Учебное резюме · тополог,True,
+False,M2,V7,R13,4,Подготовка файлов сверления,supported,contradicted,Учебное резюме · тополог,True,
+False,M2,V7,R13,5,Согласование стека слоёв,supported,unknown,Учебное резюме · тополог,True,
+True,M2,V7,R14,1,*Трассировка дифференциальных пар,supported,supported,Учебное резюме · конструктор,True,
+True,M2,V7,R14,2,*Проверка зазоров проводников,supported,supported,Учебное резюме · конструктор,True,
+True,M2,V7,R14,3,Расчёт импеданса линий,supported,supported,Учебное резюме · конструктор,True,
+False,M2,V7,R14,4,Подготовка файлов сверления,supported,contradicted,Учебное резюме · конструктор,True,
+False,M2,V7,R14,5,Согласование стека слоёв,supported,unknown,Учебное резюме · конструктор,True,
+False,M2,V7,R15,1,*Трассировка дифференциальных пар,supported,unknown,Учебное резюме · инженер участка,True,
+False,M2,V7,R15,2,*Проверка зазоров проводников,supported,unknown,Учебное резюме · инженер участка,True,
+False,M2,V7,R15,3,Расчёт импеданса линий,supported,unknown,Учебное резюме · инженер участка,True,
+False,M2,V7,R15,4,Подготовка файлов сверления,supported,unknown,Учебное резюме · инженер участка,True,
+False,M2,V7,R15,5,Согласование стека слоёв,supported,unknown,Учебное резюме · инженер участка,True,
+False,M2,V7,R16,1,*Трассировка дифференциальных пар,supported,unknown,Учебное резюме · технолог линии,True,
+False,M2,V7,R16,2,*Проверка зазоров проводников,supported,unknown,Учебное резюме · технолог линии,True,
+False,M2,V7,R16,3,Расчёт импеданса линий,supported,unknown,Учебное резюме · технолог линии,True,
+False,M2,V7,R16,4,Подготовка файлов сверления,supported,unknown,Учебное резюме · технолог линии,True,
+False,M2,V7,R16,5,Согласование стека слоёв,supported,unknown,Учебное резюме · технолог линии,True,
+False,M2,V8,R13,1,*Подготовка маршрутных карт,supported,unknown,Учебное резюме · тополог,True,
+False,M2,V8,R13,2,*Проверка трафаретов,supported,unknown,Учебное резюме · тополог,True,
+False,M2,V8,R13,3,Расчёт расхода пасты,supported,unknown,Учебное резюме · тополог,True,
+False,M2,V8,R13,4,Настройка печи оплавления,supported,unknown,Учебное резюме · тополог,True,
+False,M2,V8,R13,5,Контроль температуры пайки,supported,unknown,Учебное резюме · тополог,True,
+False,M2,V8,R14,1,*Подготовка маршрутных карт,supported,unknown,Учебное резюме · конструктор,True,
+False,M2,V8,R14,2,*Проверка трафаретов,supported,unknown,Учебное резюме · конструктор,True,
+False,M2,V8,R14,3,Расчёт расхода пасты,supported,unknown,Учебное резюме · конструктор,True,
+False,M2,V8,R14,4,Настройка печи оплавления,supported,unknown,Учебное резюме · конструктор,True,
+False,M2,V8,R14,5,Контроль температуры пайки,supported,unknown,Учебное резюме · конструктор,True,
+True,M2,V8,R15,1,*Подготовка маршрутных карт,supported,supported,Учебное резюме · инженер участка,True,
+True,M2,V8,R15,2,*Проверка трафаретов,supported,supported,Учебное резюме · инженер участка,True,
+False,M2,V8,R15,3,Расчёт расхода пасты,supported,contradicted,Учебное резюме · инженер участка,True,
+False,M2,V8,R15,4,Настройка печи оплавления,supported,conflict,Учебное резюме · инженер участка,True,
+False,M2,V8,R15,5,Контроль температуры пайки,supported,unknown,Учебное резюме · инженер участка,True,
+True,M2,V8,R16,1,*Подготовка маршрутных карт,supported,supported,Учебное резюме · технолог линии,True,
+True,M2,V8,R16,2,*Проверка трафаретов,supported,supported,Учебное резюме · технолог линии,True,
+False,M2,V8,R16,3,Расчёт расхода пасты,supported,contradicted,Учебное резюме · технолог линии,True,
+False,M2,V8,R16,4,Настройка печи оплавления,supported,conflict,Учебное резюме · технолог линии,True,
+False,M2,V8,R16,5,Контроль температуры пайки,supported,unknown,Учебное резюме · технолог линии,True,
+False,M3,V7,R13,1,*Трассировка дифференциальных пар,supported,supported,Учебное резюме · тополог,True,
+False,M3,V7,R13,2,*Проверка зазоров проводников,conflict,supported,Учебное резюме · тополог,True,
+False,M3,V7,R13,3,Расчёт импеданса линий,conflict,supported,Учебное резюме · тополог,True,
+False,M3,V7,R13,4,Подготовка файлов сверления,conflict,contradicted,Учебное резюме · тополог,True,
+False,M3,V7,R13,5,Согласование стека слоёв,conflict,unknown,Учебное резюме · тополог,True,
+False,M3,V7,R14,1,*Трассировка дифференциальных пар,conflict,supported,Учебное резюме · конструктор,True,
+True,M3,V7,R14,2,*Проверка зазоров проводников,supported,supported,Разводил парные высокоскоростные цепи с дифференциальной передачей,True,
+False,M3,V7,R14,3,Расчёт импеданса линий,conflict,supported,Учебное резюме · конструктор,True,
+False,M3,V7,R14,4,Подготовка файлов сверления,conflict,contradicted,Учебное резюме · конструктор,True,
+False,M3,V7,R14,5,Согласование стека слоёв,supported,unknown,Разводил парные высокоскоростные цепи с дифференциальной передачей,True,
+False,M3,V7,R15,1,*Трассировка дифференциальных пар,supported,unknown,Оформлял маршрутные карты,True,
+False,M3,V7,R15,2,*Проверка зазоров проводников,conflict,unknown,Учебное резюме · инженер участка,True,
+False,M3,V7,R15,3,Расчёт импеданса линий,conflict,unknown,Учебное резюме · инженер участка,True,
+False,M3,V7,R15,4,Подготовка файлов сверления,supported,unknown,Учебное резюме · инженер участка,True,
+False,M3,V7,R15,5,Согласование стека слоёв,conflict,unknown,Учебное резюме · инженер участка,True,
+False,M3,V7,R16,1,*Трассировка дифференциальных пар,conflict,unknown,Учебное резюме · технолог линии,True,
+False,M3,V7,R16,2,*Проверка зазоров проводников,supported,unknown,Составлял карты прохождения партии по операциям,True,
+False,M3,V7,R16,3,Расчёт импеданса линий,conflict,unknown,Учебное резюме · технолог линии,True,
+False,M3,V7,R16,4,Подготовка файлов сверления,conflict,unknown,Учебное резюме · технолог линии,True,
+False,M3,V7,R16,5,Согласование стека слоёв,conflict,unknown,Учебное резюме · технолог линии,True,
+False,M3,V8,R13,1,*Подготовка маршрутных карт,conflict,unknown,Учебное резюме · тополог,True,
+False,M3,V8,R13,2,*Проверка трафаретов,conflict,unknown,Учебное резюме · тополог,True,
+False,M3,V8,R13,3,Расчёт расхода пасты,conflict,unknown,Учебное резюме · тополог,True,
+False,M3,V8,R13,4,Настройка печи оплавления,contradicted,unknown,Не готовил файлы сверления,True,
+False,M3,V8,R13,5,Контроль температуры пайки,conflict,unknown,Учебное резюме · тополог,True,
+False,M3,V8,R14,1,*Подготовка маршрутных карт,contradicted,unknown,Разводил парные высокоскоростные цепи с дифференциальной передачей,True,
+False,M3,V8,R14,2,*Проверка трафаретов,conflict,unknown,Учебное резюме · конструктор,True,
+False,M3,V8,R14,3,Расчёт расхода пасты,supported,unknown,Разводил парные высокоскоростные цепи с дифференциальной передачей,True,
+False,M3,V8,R14,4,Настройка печи оплавления,conflict,unknown,Учебное резюме · конструктор,True,
+False,M3,V8,R14,5,Контроль температуры пайки,supported,unknown,Вычислял волновое сопротивление дорожек,True,
+True,M3,V8,R15,1,*Подготовка маршрутных карт,supported,supported,Оформлял маршрутные карты,True,
+False,M3,V8,R15,2,*Проверка трафаретов,conflict,supported,Учебное резюме · инженер участка,True,
+False,M3,V8,R15,3,Расчёт расхода пасты,conflict,contradicted,Учебное резюме · инженер участка,True,
+False,M3,V8,R15,4,Настройка печи оплавления,contradicted,conflict,Не настраивал печь оплавления,True,
+False,M3,V8,R15,5,Контроль температуры пайки,supported,unknown,Проверял трафареты,True,
+False,M3,V8,R16,1,*Подготовка маршрутных карт,conflict,supported,Учебное резюме · технолог линии,True,
+False,M3,V8,R16,2,*Проверка трафаретов,conflict,supported,Учебное резюме · технолог линии,True,
+False,M3,V8,R16,3,Расчёт расхода пасты,conflict,contradicted,Учебное резюме · технолог линии,True,
+True,M3,V8,R16,4,Настройка печи оплавления,conflict,conflict,Учебное резюме · технолог линии,True,
+False,M3,V8,R16,5,Контроль температуры пайки,conflict,unknown,Учебное резюме · технолог линии,True,
+True,M4-RAG,V7,R13,1,*Трассировка дифференциальных пар,supported,supported,Трассировал дифференциальные пары.,True,
+True,M4-RAG,V7,R13,2,*Проверка зазоров проводников,supported,supported,Проверял зазоры проводников.,True,
+True,M4-RAG,V7,R13,3,Расчёт импеданса линий,supported,supported,Рассчитывал импеданс линий.,True,
+False,M4-RAG,V7,R13,4,Подготовка файлов сверления,unknown,contradicted,Учебное резюме · тополог,True,
+True,M4-RAG,V7,R13,5,Согласование стека слоёв,unknown,unknown,Трассировал дифференциальные пары.,True,
+True,M4-RAG,V7,R14,1,*Трассировка дифференциальных пар,supported,supported,Разводил парные высокоскоростные цепи с дифференциальной передачей.,True,
+True,M4-RAG,V7,R14,2,*Проверка зазоров проводников,supported,supported,Контролировал расстояния между проводниками.,True,
+False,M4-RAG,V7,R14,3,Расчёт импеданса линий,unknown,supported,Вёл журнал замечаний завода.,True,
+False,M4-RAG,V7,R14,4,Подготовка файлов сверления,unknown,contradicted,Учебное резюме · конструктор,True,
+True,M4-RAG,V7,R14,5,Согласование стека слоёв,unknown,unknown,Разводил парные высокоскоростные цепи с дифференциальной передачей.,True,
+True,M4-RAG,V7,R15,1,*Трассировка дифференциальных пар,unknown,unknown,Оформлял маршрутные карты.,True,
+True,M4-RAG,V7,R15,2,*Проверка зазоров проводников,unknown,unknown,Проверял трафареты.,True,
+False,M4-RAG,V7,R15,3,Расчёт импеданса линий,unknown,unknown,"Среднее техническое образование, с 2023 года работал на пилотной линии модулей связи.",True,
+True,M4-RAG,V7,R15,4,Подготовка файлов сверления,unknown,unknown,Учебное резюме · инженер участка,True,
+True,M4-RAG,V7,R15,5,Согласование стека слоёв,unknown,unknown,Проверял трафареты.,True,
+True,M4-RAG,V7,R16,1,*Трассировка дифференциальных пар,unknown,unknown,Составлял карты прохождения партии по операциям.,True,
+True,M4-RAG,V7,R16,2,*Проверка зазоров проводников,unknown,unknown,Инспектировал трафареты.,True,
+False,M4-RAG,V7,R16,3,Расчёт импеданса линий,unknown,unknown,Учебное резюме · технолог линии,True,
+True,M4-RAG,V7,R16,4,Подготовка файлов сверления,unknown,unknown,Учебное резюме · технолог линии,True,
+False,M4-RAG,V7,R16,5,Согласование стека слоёв,unknown,unknown,"Техникум, запуск серий модулей связи с 2023 года.",True,
+False,M4-RAG,V8,R13,1,*Подготовка маршрутных карт,unknown,unknown,Рассчитывал импеданс линий.,True,
+True,M4-RAG,V8,R13,2,*Проверка трафаретов,unknown,unknown,Трассировал дифференциальные пары.,True,
+True,M4-RAG,V8,R13,3,Расчёт расхода пасты,unknown,unknown,Трассировал дифференциальные пары.,True,
+False,M4-RAG,V8,R13,4,Настройка печи оплавления,unknown,unknown,,False,
+False,M4-RAG,V8,R13,5,Контроль температуры пайки,unknown,unknown,Проверял зазоры проводников.,True,
+False,M4-RAG,V8,R14,1,*Подготовка маршрутных карт,unknown,unknown,,False,
+False,M4-RAG,V8,R14,2,*Проверка трафаретов,unknown,unknown,"Три года в проекте входного блока приёмника, две итерации прототипа.",True,
+True,M4-RAG,V8,R14,3,Расчёт расхода пасты,unknown,unknown,Разводил парные высокоскоростные цепи с дифференциальной передачей.,True,
+False,M4-RAG,V8,R14,4,Настройка печи оплавления,unknown,unknown,,False,
+False,M4-RAG,V8,R14,5,Контроль температуры пайки,unknown,unknown,Вычислял волновое сопротивление дорожек.,True,
+True,M4-RAG,V8,R15,1,*Подготовка маршрутных карт,supported,supported,Оформлял маршрутные карты.,True,
+True,M4-RAG,V8,R15,2,*Проверка трафаретов,supported,supported,Проверял трафареты.,True,
+True,M4-RAG,V8,R15,3,Расчёт расхода пасты,contradicted,contradicted,Расход пасты не рассчитывал.,True,
+False,M4-RAG,V8,R15,4,Настройка печи оплавления,unknown,conflict,Настраивал печь оплавления.,True,
+True,M4-RAG,V8,R15,5,Контроль температуры пайки,unknown,unknown,Проверял трафареты.,True,
+False,M4-RAG,V8,R16,1,*Подготовка маршрутных карт,unknown,supported,Составлял карты прохождения партии по операциям.,True,
+False,M4-RAG,V8,R16,2,*Проверка трафаретов,unknown,supported,Составлял карты прохождения партии по операциям.,True,
+False,M4-RAG,V8,R16,3,Расчёт расхода пасты,unknown,contradicted,Составлял карты прохождения партии по операциям.,True,
+False,M4-RAG,V8,R16,4,Настройка печи оплавления,unknown,conflict,Инспектировал трафареты.,True,
+True,M4-RAG,V8,R16,5,Контроль температуры пайки,unknown,unknown,Инспектировал трафареты.,True,
+True,M4,V7,R13,1,*Трассировка дифференциальных пар,supported,supported,Трассировал дифференциальные пары.,True,
+True,M4,V7,R13,2,*Проверка зазоров проводников,supported,supported,Проверял зазоры проводников.,True,
+True,M4,V7,R13,3,Расчёт импеданса линий,supported,supported,Рассчитывал импеданс линий.,True,
+False,M4,V7,R13,4,Подготовка файлов сверления,unknown,contradicted,Учебное резюме · тополог,True,
+True,M4,V7,R13,5,Согласование стека слоёв,unknown,unknown,Трассировал дифференциальные пары.,True,
+True,M4,V7,R14,1,*Трассировка дифференциальных пар,supported,supported,Разводил парные высокоскоростные цепи с дифференциальной передачей.,True,
+True,M4,V7,R14,2,*Проверка зазоров проводников,supported,supported,Контролировал расстояния между проводниками.,True,
+False,M4,V7,R14,3,Расчёт импеданса линий,unknown,supported,Вёл журнал замечаний завода.,True,
+False,M4,V7,R14,4,Подготовка файлов сверления,unknown,contradicted,Учебное резюме · конструктор,True,
+True,M4,V7,R14,5,Согласование стека слоёв,unknown,unknown,Разводил парные высокоскоростные цепи с дифференциальной передачей.,True,
+True,M4,V7,R15,1,*Трассировка дифференциальных пар,unknown,unknown,Оформлял маршрутные карты.,True,
+True,M4,V7,R15,2,*Проверка зазоров проводников,unknown,unknown,Проверял трафареты.,True,
+False,M4,V7,R15,3,Расчёт импеданса линий,unknown,unknown,"Среднее техническое образование, с 2023 года работал на пилотной линии модулей связи.",True,
+True,M4,V7,R15,4,Подготовка файлов сверления,unknown,unknown,Учебное резюме · инженер участка,True,
+True,M4,V7,R15,5,Согласование стека слоёв,unknown,unknown,Проверял трафареты.,True,
+True,M4,V7,R16,1,*Трассировка дифференциальных пар,unknown,unknown,Составлял карты прохождения партии по операциям.,True,
+True,M4,V7,R16,2,*Проверка зазоров проводников,unknown,unknown,Инспектировал трафареты.,True,
+False,M4,V7,R16,3,Расчёт импеданса линий,unknown,unknown,Учебное резюме · технолог линии,True,
+True,M4,V7,R16,4,Подготовка файлов сверления,unknown,unknown,Учебное резюме · технолог линии,True,
+False,M4,V7,R16,5,Согласование стека слоёв,unknown,unknown,"Техникум, запуск серий модулей связи с 2023 года.",True,
+False,M4,V8,R13,1,*Подготовка маршрутных карт,unknown,unknown,Рассчитывал импеданс линий.,True,
+True,M4,V8,R13,2,*Проверка трафаретов,unknown,unknown,Трассировал дифференциальные пары.,True,
+True,M4,V8,R13,3,Расчёт расхода пасты,unknown,unknown,Трассировал дифференциальные пары.,True,
+False,M4,V8,R13,4,Настройка печи оплавления,unknown,unknown,,False,
+False,M4,V8,R13,5,Контроль температуры пайки,unknown,unknown,Проверял зазоры проводников.,True,
+False,M4,V8,R14,1,*Подготовка маршрутных карт,unknown,unknown,,False,
+False,M4,V8,R14,2,*Проверка трафаретов,unknown,unknown,"Три года в проекте входного блока приёмника, две итерации прототипа.",True,
+True,M4,V8,R14,3,Расчёт расхода пасты,unknown,unknown,Разводил парные высокоскоростные цепи с дифференциальной передачей.,True,
+False,M4,V8,R14,4,Настройка печи оплавления,unknown,unknown,,False,
+False,M4,V8,R14,5,Контроль температуры пайки,unknown,unknown,Вычислял волновое сопротивление дорожек.,True,
+True,M4,V8,R15,1,*Подготовка маршрутных карт,supported,supported,Оформлял маршрутные карты.,True,
+True,M4,V8,R15,2,*Проверка трафаретов,supported,supported,Проверял трафареты.,True,
+True,M4,V8,R15,3,Расчёт расхода пасты,contradicted,contradicted,Расход пасты не рассчитывал.,True,
+False,M4,V8,R15,4,Настройка печи оплавления,supported,conflict,Настраивал печь оплавления.,True,
+True,M4,V8,R15,5,Контроль температуры пайки,unknown,unknown,Проверял трафареты.,True,
+False,M4,V8,R16,1,*Подготовка маршрутных карт,unknown,supported,Составлял карты прохождения партии по операциям.,True,
+True,M4,V8,R16,2,*Проверка трафаретов,supported,supported,Инспектировал трафареты.,True,
+False,M4,V8,R16,3,Расчёт расхода пасты,unknown,contradicted,Составлял карты прохождения партии по операциям.,True,
+False,M4,V8,R16,4,Настройка печи оплавления,supported,conflict,Выставлял режимы печи оплавления.,True,
+False,M4,V8,R16,5,Контроль температуры пайки,supported,unknown,Присутствовал при замерах нагрева во время пайки.,True,
+False,M5-Check,V7,R13,1,*Трассировка дифференциальных пар,unknown,supported,,False,unknown
+False,M5-Check,V7,R13,2,*Проверка зазоров проводников,unknown,supported,,False,unknown
+False,M5-Check,V7,R13,3,Расчёт импеданса линий,unknown,supported,,False,unknown
+False,M5-Check,V7,R13,4,Подготовка файлов сверления,unknown,contradicted,,False,unknown
+False,M5-Check,V7,R13,5,Согласование стека слоёв,unknown,unknown,,False,unknown
+False,M5-Check,V7,R14,1,*Трассировка дифференциальных пар,unknown,supported,,False,unknown
+False,M5-Check,V7,R14,2,*Проверка зазоров проводников,unknown,supported,,False,unknown
+False,M5-Check,V7,R14,3,Расчёт импеданса линий,unknown,supported,,False,unknown
+False,M5-Check,V7,R14,4,Подготовка файлов сверления,unknown,contradicted,,False,unknown
+False,M5-Check,V7,R14,5,Согласование стека слоёв,unknown,unknown,,False,unknown
+False,M5-Check,V7,R15,1,*Трассировка дифференциальных пар,unknown,unknown,,False,unknown
+False,M5-Check,V7,R15,2,*Проверка зазоров проводников,unknown,unknown,,False,unknown
+False,M5-Check,V7,R15,3,Расчёт импеданса линий,unknown,unknown,,False,unknown
+False,M5-Check,V7,R15,4,Подготовка файлов сверления,unknown,unknown,,False,unknown
+False,M5-Check,V7,R15,5,Согласование стека слоёв,unknown,unknown,,False,unknown
+False,M5-Check,V7,R16,1,*Трассировка дифференциальных пар,unknown,unknown,,False,unknown
+False,M5-Check,V7,R16,2,*Проверка зазоров проводников,unknown,unknown,,False,unknown
+False,M5-Check,V7,R16,3,Расчёт импеданса линий,unknown,unknown,,False,unknown
+False,M5-Check,V7,R16,4,Подготовка файлов сверления,unknown,unknown,,False,unknown
+False,M5-Check,V7,R16,5,Согласование стека слоёв,unknown,unknown,,False,unknown
+False,M5-Check,V8,R13,1,*Подготовка маршрутных карт,unknown,unknown,,False,unknown
+False,M5-Check,V8,R13,2,*Проверка трафаретов,unknown,unknown,,False,unknown
+False,M5-Check,V8,R13,3,Расчёт расхода пасты,unknown,unknown,,False,unknown
+False,M5-Check,V8,R13,4,Настройка печи оплавления,unknown,unknown,,False,unknown
+False,M5-Check,V8,R13,5,Контроль температуры пайки,unknown,unknown,,False,unknown
+False,M5-Check,V8,R14,1,*Подготовка маршрутных карт,unknown,unknown,,False,unknown
+False,M5-Check,V8,R14,2,*Проверка трафаретов,unknown,unknown,,False,unknown
+False,M5-Check,V8,R14,3,Расчёт расхода пасты,unknown,unknown,,False,unknown
+False,M5-Check,V8,R14,4,Настройка печи оплавления,unknown,unknown,,False,unknown
+False,M5-Check,V8,R14,5,Контроль температуры пайки,unknown,unknown,,False,unknown
+False,M5-Check,V8,R15,1,*Подготовка маршрутных карт,unknown,supported,Настраивал печь оплавления.,True,unknown
+False,M5-Check,V8,R15,2,*Проверка трафаретов,unknown,supported,,False,unknown
+False,M5-Check,V8,R15,3,Расчёт расхода пасты,unknown,contradicted,Проверял трафареты.,True,unknown
+False,M5-Check,V8,R15,4,Настройка печи оплавления,unknown,conflict,,False,unknown
+False,M5-Check,V8,R15,5,Контроль температуры пайки,unknown,unknown,Проверял трафареты.,True,unknown
+False,M5-Check,V8,R16,1,*Подготовка маршрутных карт,unknown,supported,,False,unknown
+False,M5-Check,V8,R16,2,*Проверка трафаретов,unknown,supported,,False,unknown
+False,M5-Check,V8,R16,3,Расчёт расхода пасты,unknown,contradicted,,False,unknown
+False,M5-Check,V8,R16,4,Настройка печи оплавления,unknown,conflict,,False,unknown
+False,M5-Check,V8,R16,5,Контроль температуры пайки,unknown,unknown,,False,unknown
+False,M5-RAG,V7,R13,1,*Трассировка дифференциальных пар,supported,supported,,False,supported
+False,M5-RAG,V7,R13,2,*Проверка зазоров проводников,unknown,supported,,False,unknown
+False,M5-RAG,V7,R13,3,Расчёт импеданса линий,unknown,supported,,False,unknown
+False,M5-RAG,V7,R13,4,Подготовка файлов сверления,unknown,contradicted,,False,unknown
+False,M5-RAG,V7,R13,5,Согласование стека слоёв,unknown,unknown,,False,unknown
+False,M5-RAG,V7,R14,1,*Трассировка дифференциальных пар,conflict,supported,,False,conflict
+False,M5-RAG,V7,R14,2,*Проверка зазоров проводников,conflict,supported,,False,conflict
+False,M5-RAG,V7,R14,3,Расчёт импеданса линий,conflict,supported,,False,conflict
+False,M5-RAG,V7,R14,4,Подготовка файлов сверления,conflict,contradicted,,False,conflict
+False,M5-RAG,V7,R14,5,Согласование стека слоёв,conflict,unknown,,False,conflict
+False,M5-RAG,V7,R15,1,*Трассировка дифференциальных пар,supported,unknown,,False,supported
+False,M5-RAG,V7,R15,2,*Проверка зазоров проводников,unknown,unknown,,False,unknown
+False,M5-RAG,V7,R15,3,Расчёт импеданса линий,unknown,unknown,,False,unknown
+False,M5-RAG,V7,R15,4,Подготовка файлов сверления,unknown,unknown,,False,unknown
+False,M5-RAG,V7,R15,5,Согласование стека слоёв,unknown,unknown,,False,unknown
+False,M5-RAG,V7,R16,1,*Трассировка дифференциальных пар,conflict,unknown,,False,conflict
+False,M5-RAG,V7,R16,2,*Проверка зазоров проводников,contradicted,unknown,,False,contradicted
+False,M5-RAG,V7,R16,3,Расчёт импеданса линий,contradicted,unknown,,False,contradicted
+False,M5-RAG,V7,R16,4,Подготовка файлов сверления,contradicted,unknown,,False,contradicted
+False,M5-RAG,V7,R16,5,Согласование стека слоёв,contradicted,unknown,,False,contradicted
+False,M5-RAG,V8,R13,1,*Подготовка маршрутных карт,supported,unknown,,False,supported
+False,M5-RAG,V8,R13,2,*Проверка трафаретов,unknown,unknown,,False,unknown
+False,M5-RAG,V8,R13,3,Расчёт расхода пасты,unknown,unknown,,False,unknown
+False,M5-RAG,V8,R13,4,Настройка печи оплавления,unknown,unknown,,False,unknown
+False,M5-RAG,V8,R13,5,Контроль температуры пайки,unknown,unknown,,False,unknown
+False,M5-RAG,V8,R14,1,*Подготовка маршрутных карт,conflict,unknown,,False,conflict
+False,M5-RAG,V8,R14,2,*Проверка трафаретов,contradicted,unknown,,False,contradicted
+False,M5-RAG,V8,R14,3,Расчёт расхода пасты,unknown,unknown,,False,unknown
+False,M5-RAG,V8,R14,4,Настройка печи оплавления,unknown,unknown,,False,unknown
+False,M5-RAG,V8,R14,5,Контроль температуры пайки,unknown,unknown,,False,unknown
+False,M5-RAG,V8,R15,1,*Подготовка маршрутных карт,supported,supported,,False,supported
+False,M5-RAG,V8,R15,2,*Проверка трафаретов,conflict,supported,,False,conflict
+False,M5-RAG,V8,R15,3,Расчёт расхода пасты,unknown,contradicted,,False,unknown
+False,M5-RAG,V8,R15,4,Настройка печи оплавления,unknown,conflict,,False,unknown
+False,M5-RAG,V8,R15,5,Контроль температуры пайки,unknown,unknown,,False,unknown
+False,M5-RAG,V8,R16,1,*Подготовка маршрутных карт,conflict,supported,,False,conflict
+False,M5-RAG,V8,R16,2,*Проверка трафаретов,contradicted,supported,,False,contradicted
+False,M5-RAG,V8,R16,3,Расчёт расхода пасты,unknown,contradicted,,False,unknown
+False,M5-RAG,V8,R16,4,Настройка печи оплавления,unknown,conflict,,False,unknown
+False,M5-RAG,V8,R16,5,Контроль температуры пайки,unknown,unknown,,False,unknown
+False,M5-Struct,V7,R13,1,*Трассировка дифференциальных пар,conflict,supported,,False,conflict
+False,M5-Struct,V7,R13,2,*Проверка зазоров проводников,contradicted,supported,,False,contradicted
+False,M5-Struct,V7,R13,3,Расчёт импеданса линий,unknown,supported,,False,unknown
+False,M5-Struct,V7,R13,4,Подготовка файлов сверления,unknown,contradicted,,False,unknown
+False,M5-Struct,V7,R13,5,Согласование стека слоёв,unknown,unknown,,False,unknown
+False,M5-Struct,V7,R14,1,*Трассировка дифференциальных пар,conflict,supported,,False,conflict
+False,M5-Struct,V7,R14,2,*Проверка зазоров проводников,contradicted,supported,,False,contradicted
+False,M5-Struct,V7,R14,3,Расчёт импеданса линий,unknown,supported,,False,unknown
+False,M5-Struct,V7,R14,4,Подготовка файлов сверления,unknown,contradicted,,False,unknown
+False,M5-Struct,V7,R14,5,Согласование стека слоёв,unknown,unknown,,False,unknown
+False,M5-Struct,V7,R15,1,*Трассировка дифференциальных пар,conflict,unknown,,False,conflict
+False,M5-Struct,V7,R15,2,*Проверка зазоров проводников,supported,unknown,,False,supported
+False,M5-Struct,V7,R15,3,Расчёт импеданса линий,unknown,unknown,,False,unknown
+False,M5-Struct,V7,R15,4,Подготовка файлов сверления,unknown,unknown,,False,unknown
+False,M5-Struct,V7,R15,5,Согласование стека слоёв,unknown,unknown,,False,unknown
+False,M5-Struct,V7,R16,1,*Трассировка дифференциальных пар,conflict,unknown,,False,conflict
+False,M5-Struct,V7,R16,2,*Проверка зазоров проводников,unknown,unknown,,False,unknown
+False,M5-Struct,V7,R16,3,Расчёт импеданса линий,unknown,unknown,,False,unknown
+False,M5-Struct,V7,R16,4,Подготовка файлов сверления,unknown,unknown,,False,unknown
+False,M5-Struct,V7,R16,5,Согласование стека слоёв,unknown,unknown,,False,unknown
+False,M5-Struct,V8,R13,1,*Подготовка маршрутных карт,conflict,unknown,,False,conflict
+False,M5-Struct,V8,R13,2,*Проверка трафаретов,contradicted,unknown,,False,contradicted
+False,M5-Struct,V8,R13,3,Расчёт расхода пасты,unknown,unknown,,False,unknown
+False,M5-Struct,V8,R13,4,Настройка печи оплавления,unknown,unknown,,False,unknown
+False,M5-Struct,V8,R13,5,Контроль температуры пайки,unknown,unknown,,False,unknown
+False,M5-Struct,V8,R14,1,*Подготовка маршрутных карт,conflict,unknown,,False,conflict
+False,M5-Struct,V8,R14,2,*Проверка трафаретов,contradicted,unknown,,False,contradicted
+False,M5-Struct,V8,R14,3,Расчёт расхода пасты,unknown,unknown,,False,unknown
+False,M5-Struct,V8,R14,4,Настройка печи оплавления,unknown,unknown,,False,unknown
+False,M5-Struct,V8,R14,5,Контроль температуры пайки,unknown,unknown,,False,unknown
+False,M5-Struct,V8,R15,1,*Подготовка маршрутных карт,conflict,supported,Настраивал печь оплавления.,True,conflict
+False,M5-Struct,V8,R15,2,*Проверка трафаретов,conflict,supported,,False,conflict
+False,M5-Struct,V8,R15,3,Расчёт расхода пасты,unknown,contradicted,Проверял трафареты.,True,unknown
+False,M5-Struct,V8,R15,4,Настройка печи оплавления,conflict,conflict,,False,conflict
+False,M5-Struct,V8,R15,5,Контроль температуры пайки,unknown,unknown,Проверял трафареты.,True,unknown
+False,M5-Struct,V8,R16,1,*Подготовка маршрутных карт,conflict,supported,,False,conflict
+False,M5-Struct,V8,R16,2,*Проверка трафаретов,contradicted,supported,,False,contradicted
+False,M5-Struct,V8,R16,3,Расчёт расхода пасты,unknown,contradicted,,False,unknown
+False,M5-Struct,V8,R16,4,Настройка печи оплавления,unknown,conflict,,False,unknown
+False,M5-Struct,V8,R16,5,Контроль температуры пайки,unknown,unknown,,False,unknown
+False,M5,V7,R13,1,*Трассировка дифференциальных пар,conflict,supported,Рассчитывал импеданс линий.,True,conflict
+False,M5,V7,R13,2,*Проверка зазоров проводников,conflict,supported,,False,conflict
+False,M5,V7,R13,3,Расчёт импеданса линий,contradicted,supported,,False,contradicted
+False,M5,V7,R13,4,Подготовка файлов сверления,contradicted,contradicted,,False,contradicted
+False,M5,V7,R13,5,Согласование стека слоёв,contradicted,unknown,,False,contradicted
+False,M5,V7,R14,1,*Трассировка дифференциальных пар,supported,supported,,False,supported
+False,M5,V7,R14,2,*Проверка зазоров проводников,contradicted,supported,,False,contradicted
+False,M5,V7,R14,3,Расчёт импеданса линий,unknown,supported,,False,unknown
+False,M5,V7,R14,4,Подготовка файлов сверления,unknown,contradicted,,False,unknown
+False,M5,V7,R14,5,Согласование стека слоёв,unknown,unknown,,False,unknown
+False,M5,V7,R15,1,*Трассировка дифференциальных пар,conflict,unknown,,False,conflict
+False,M5,V7,R15,2,*Проверка зазоров проводников,contradicted,unknown,,False,contradicted
+False,M5,V7,R15,3,Расчёт импеданса линий,unknown,unknown,,False,unknown
+False,M5,V7,R15,4,Подготовка файлов сверления,unknown,unknown,,False,unknown
+False,M5,V7,R15,5,Согласование стека слоёв,unknown,unknown,,False,unknown
+False,M5,V7,R16,1,*Трассировка дифференциальных пар,conflict,unknown,,False,conflict
+False,M5,V7,R16,2,*Проверка зазоров проводников,unknown,unknown,,False,unknown
+False,M5,V7,R16,3,Расчёт импеданса линий,unknown,unknown,,False,unknown
+False,M5,V7,R16,4,Подготовка файлов сверления,unknown,unknown,,False,unknown
+False,M5,V7,R16,5,Согласование стека слоёв,unknown,unknown,,False,unknown
+False,M5,V8,R13,1,*Подготовка маршрутных карт,conflict,unknown,,False,conflict
+False,M5,V8,R13,2,*Проверка трафаретов,conflict,unknown,,False,conflict
+False,M5,V8,R13,3,Расчёт расхода пасты,conflict,unknown,,False,conflict
+False,M5,V8,R13,4,Настройка печи оплавления,conflict,unknown,,False,conflict
+False,M5,V8,R13,5,Контроль температуры пайки,conflict,unknown,,False,conflict
+False,M5,V8,R14,1,*Подготовка маршрутных карт,supported,unknown,,False,supported
+False,M5,V8,R14,2,*Проверка трафаретов,unknown,unknown,,False,unknown
+False,M5,V8,R14,3,Расчёт расхода пасты,unknown,unknown,,False,unknown
+False,M5,V8,R14,4,Настройка печи оплавления,unknown,unknown,,False,unknown
+False,M5,V8,R14,5,Контроль температуры пайки,unknown,unknown,,False,unknown
+False,M5,V8,R15,1,*Подготовка маршрутных карт,conflict,supported,,False,conflict
+False,M5,V8,R15,2,*Проверка трафаретов,contradicted,supported,,False,contradicted
+False,M5,V8,R15,3,Расчёт расхода пасты,unknown,contradicted,,False,unknown
+False,M5,V8,R15,4,Настройка печи оплавления,unknown,conflict,,False,unknown
+False,M5,V8,R15,5,Контроль температуры пайки,unknown,unknown,,False,unknown
+False,M5,V8,R16,1,*Подготовка маршрутных карт,conflict,supported,,False,conflict
+False,M5,V8,R16,2,*Проверка трафаретов,contradicted,supported,,False,contradicted
+False,M5,V8,R16,3,Расчёт расхода пасты,unknown,contradicted,,False,unknown
+False,M5,V8,R16,4,Настройка печи оплавления,unknown,conflict,,False,unknown
+False,M5,V8,R16,5,Контроль температуры пайки,unknown,unknown,,False,unknown
+True,rules,V7,R13,1,*Трассировка дифференциальных пар,supported,supported,Трассировал дифференциальные пары.,True,
+True,rules,V7,R13,2,*Проверка зазоров проводников,supported,supported,Проверял зазоры проводников.,True,
+True,rules,V7,R13,3,Расчёт импеданса линий,supported,supported,Рассчитывал импеданс линий.,True,
+False,rules,V7,R13,4,Подготовка файлов сверления,unknown,contradicted,Не готовил файлы сверления.,True,
+True,rules,V7,R13,5,Согласование стека слоёв,unknown,unknown,Участвовал в согласовании стека слоёв.,True,
+True,rules,V7,R14,1,*Трассировка дифференциальных пар,supported,supported,Разводил парные высокоскоростные цепи с дифференциальной передачей.,True,
+True,rules,V7,R14,2,*Проверка зазоров проводников,supported,supported,Контролировал расстояния между проводниками.,True,
+False,rules,V7,R14,3,Расчёт импеданса линий,unknown,supported,,False,
+False,rules,V7,R14,4,Подготовка файлов сверления,unknown,contradicted,Файлы для сверловки не выпускал.,True,
+True,rules,V7,R14,5,Согласование стека слоёв,unknown,unknown,Помогал утверждать порядок слоёв.,True,
+False,rules,V7,R15,1,*Трассировка дифференциальных пар,unknown,unknown,,False,
+False,rules,V7,R15,2,*Проверка зазоров проводников,unknown,unknown,,False,
+False,rules,V7,R15,3,Расчёт импеданса линий,unknown,unknown,"Среднее техническое образование, с 2023 года работал на пилотной линии модулей связи.",True,
+False,rules,V7,R15,4,Подготовка файлов сверления,unknown,unknown,,False,
+False,rules,V7,R15,5,Согласование стека слоёв,unknown,unknown,,False,
+False,rules,V7,R16,1,*Трассировка дифференциальных пар,unknown,unknown,,False,
+False,rules,V7,R16,2,*Проверка зазоров проводников,unknown,unknown,,False,
+False,rules,V7,R16,3,Расчёт импеданса линий,unknown,unknown,Учебное резюме · технолог линии,True,
+False,rules,V7,R16,4,Подготовка файлов сверления,unknown,unknown,,False,
+False,rules,V7,R16,5,Согласование стека слоёв,unknown,unknown,,False,
+False,rules,V8,R13,1,*Подготовка маршрутных карт,unknown,unknown,,False,
+False,rules,V8,R13,2,*Проверка трафаретов,unknown,unknown,,False,
+False,rules,V8,R13,3,Расчёт расхода пасты,unknown,unknown,,False,
+False,rules,V8,R13,4,Настройка печи оплавления,unknown,unknown,,False,
+False,rules,V8,R13,5,Контроль температуры пайки,unknown,unknown,,False,
+False,rules,V8,R14,1,*Подготовка маршрутных карт,unknown,unknown,,False,
+False,rules,V8,R14,2,*Проверка трафаретов,unknown,unknown,,False,
+False,rules,V8,R14,3,Расчёт расхода пасты,unknown,unknown,,False,
+False,rules,V8,R14,4,Настройка печи оплавления,unknown,unknown,,False,
+False,rules,V8,R14,5,Контроль температуры пайки,unknown,unknown,,False,
+True,rules,V8,R15,1,*Подготовка маршрутных карт,supported,supported,Оформлял маршрутные карты.,True,
+True,rules,V8,R15,2,*Проверка трафаретов,supported,supported,Проверял трафареты.,True,
+True,rules,V8,R15,3,Расчёт расхода пасты,contradicted,contradicted,Расход пасты не рассчитывал.,True,
+False,rules,V8,R15,4,Настройка печи оплавления,unknown,conflict,Настраивал печь оплавления.,True,
+True,rules,V8,R15,5,Контроль температуры пайки,unknown,unknown,Наблюдал за контролем температуры пайки.,True,
+False,rules,V8,R16,1,*Подготовка маршрутных карт,unknown,supported,Составлял карты прохождения партии по операциям.,True,
+False,rules,V8,R16,2,*Проверка трафаретов,unknown,supported,Инспектировал трафареты.,True,
+False,rules,V8,R16,3,Расчёт расхода пасты,unknown,contradicted,Не вычислял потребность в паяльной пасте.,True,
+False,rules,V8,R16,4,Настройка печи оплавления,unknown,conflict,Выставлял режимы печи оплавления.,True,
+True,rules,V8,R16,5,Контроль температуры пайки,unknown,unknown,Присутствовал при замерах нагрева во время пайки.,True,

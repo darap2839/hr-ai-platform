@@ -18,7 +18,19 @@ def score(rows: list[dict]) -> dict:
         f.append(2*hits/max(1,count(label,"expected")+count(label,"state")))
     repeat = [x for x in rows if x.get("repeat")]
     claims = [x for x in rows if x["state"]!="unknown"]
-    return dict(n=len(rows),correct=sum(x["state"]==x["expected"] for x in rows),
+    predicted = count("supported","state")
+    negatives = len(rows)-count("supported","expected")
+    false = sum(x["state"]=="supported"!=x["expected"] for x in rows)
+    decisions = {(x.get("v"),x.get("r"),x.get("index")):x["state"] for x in rows}
+    pairs = [(decisions[v,r,i],decisions[v,t,i]) for v,r,i in decisions
+             for a,t in (("R13","R14"),("R15","R16")) if r==a and (v,t,i) in decisions]
+    audited = [x for x in claims if x.get("relevant") is not None]
+    return dict(precision=round(1-false/predicted,4) if predicted else None,
+                false_rate=round(false/negatives,4) if negatives else None,
+                definite=round(sum(x["state"] in ("supported","contradicted") for x in rows)/len(rows),4),
+                appropriate=sum(x["relevant"] for x in audited)/len(audited) if audited else None,
+                paraphrase=sum(a==b for a,b in pairs)/len(pairs) if pairs else None,
+                n=len(rows),correct=sum(x["state"]==x["expected"] for x in rows),
                 macro=round(sum(f)/4,4),
                 false_support=sum(x["state"]=="supported"!=x["expected"] for x in rows),
                 false_negative_claim=sum(x["state"]=="contradicted"!=x["expected"] for x in rows),
@@ -57,7 +69,15 @@ def publish(folder: Path, destination: Path) -> dict:
                 source = data["sources"][i]
                 search[f"{v}-{i}"] = dict(document=source["document"], hit=source["document"] in refs.get(v,[]) if v in refs else None,
                                             score=source["score"], fragment=source["fragment"])
-            flat.append(dict(method=m,v=v,r=r,index=i+1,requirement=requirements(DOCS[v])[i],
+            relevant = None
+            if v in ("V7","V8"):
+                from .corpus import segments
+                # Третья строка каждого нового профиля содержит пять размеченных предложений.
+                valid = [segments(DOCS[r].splitlines()[2])[i]]
+                if expected=="conflict":
+                    valid.append(segments(DOCS[r])[-1])
+                relevant = expected==row["state"] and all(any(q and q in sentence for q in quotes) for sentence in valid)
+            flat.append(dict(relevant=relevant,method=m,v=v,r=r,index=i+1,requirement=requirements(DOCS[v])[i],
                              state=row["state"],expected=expected,quote=quotes[0] if quotes else "",
                              located=any(q and q in DOCS[r] for q in quotes),
                              repeat=data["runs"][1]["rows"][i]["state"] if len(data["runs"])>1 else None))
@@ -129,5 +149,7 @@ def pdf(report: dict) -> bytes:
 
 
 if __name__=="__main__":
+    if (ROOT/"published/report.json.gz").exists():
+        raise FileExistsError("Архив зафиксирован. Используйте отдельную папку запуска.")
     result = publish(ROOT/"results", ROOT/"published")
     (ROOT/"published/report.pdf").write_bytes(pdf(result))

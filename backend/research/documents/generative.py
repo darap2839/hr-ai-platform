@@ -34,7 +34,7 @@ def model() -> tuple:
     return tok, net
 
 
-def generate(v: str, r: str, sources: list[dict]) -> dict:
+def generate(v: str, r: str, sources: list[dict], structured: bool = False) -> dict:
     """Ни эталоны, ни примеры правильных ответов не входят в запрос."""
     import torch
     tok, net = model()
@@ -44,6 +44,13 @@ def generate(v: str, r: str, sources: list[dict]) -> dict:
         raise ValueError("Слишком много фрагментов")
     prompt = PROMPT+"\n"+FORMAT+"\nВакансия\n"+DOCS[v]+"\nРезюме\n"
     prompt += "\n".join(f"{key}) {part}" for key,part in quotes.items())
+    if structured:
+        from app.services.engineering.activity import features
+        from .corpus import requirements
+        prompt += "\nПроверь действие, объект и инструмент по каждому требованию отдельно.\n"
+        for name in requirements(DOCS[v]):
+            f = features(name)
+            prompt += str((f.operation, f.target, f.tool, f.autonomy))+"\n"
     if sources:
         prompt += "\nПрофессиональный контекст\n"+"\n".join(s["text"] for s in sources)
     chat = tok.apply_chat_template([dict(role="user",content=prompt)], tokenize=False, add_generation_prompt=True)
