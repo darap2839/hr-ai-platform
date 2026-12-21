@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 from app.core.session import researcher
 from app.services.engineering.neural import availability
-from research.documents.corpus import ROOT, DOCS, V, R, METHODS
+from research.documents.corpus import ROOT, DOCS, V, R, METHODS, SETS
 from research.documents.retrieval import CARDS
 from research.documents.report import publish, pdf
 
@@ -33,7 +33,7 @@ class Plan(BaseModel):
 @router.get("")
 def catalog() -> dict:
     """Каталог не инициирует загрузку весов."""
-    return dict(docs=DOCS,cards=CARDS,vacancies=V,resumes=R,methods=METHODS,
+    return dict(sets=SETS,docs=DOCS,cards=CARDS,vacancies=V,resumes=R,methods=METHODS,
                 published=(ROOT/"published/report.json.gz").is_file(),
                 models=dict(**availability(),Qwen=(Path(os.getenv("LLM_DIR",""))/"model.safetensors").is_file()))
 
@@ -63,7 +63,9 @@ def execute(key: str, plan: Plan) -> None:
 @router.post("/runs",status_code=202)
 def start(plan: Plan, tasks: BackgroundTasks) -> dict:
     """Запуск без произвольного текста и параметров файловой системы."""
-    for values,allowed in ((plan.methods,METHODS),(plan.vacancies,V),(plan.resumes,R)):
+    if not any(set(plan.vacancies)<=set(v) and set(plan.resumes)<=set(r) for v,r in SETS.values()):
+        raise HTTPException(422,"Не смешивайте архив и проверку")
+    for values,allowed in ((plan.methods,METHODS),(plan.vacancies,DOCS),(plan.resumes,DOCS)):
         if not values or len(set(values))!=len(values) or not set(values)<=set(allowed):
             raise HTTPException(422,"Проверьте состав выборки")
     if not guard.acquire(False):
@@ -72,6 +74,15 @@ def start(plan: Plan, tasks: BackgroundTasks) -> dict:
     jobs[key] = dict(status="running",total=len(plan.methods)*len(plan.vacancies)*len(plan.resumes))
     tasks.add_task(execute,key,plan)
     return dict(key=key)
+
+
+@router.get("/runs")
+def history() -> list[dict]:
+    """Показать сохранённые завершённые запуски после рестарта."""
+    import re
+    return sorted([json.loads(p.read_text("utf8")) for p in RUNS.glob("*/manifest.json")
+                   if re.fullmatch("[a-f0-9]{32}",p.parent.name) and (p.parent/"report.pdf").exists()],
+                  key=lambda x:x["created"],reverse=True)
 
 
 @router.get("/runs/{key}")

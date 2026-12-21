@@ -33,6 +33,7 @@ def publish(folder: Path, destination: Path) -> dict:
     pairs, flat, params, search = {}, [], {}, {}
     with (ROOT/"gold.csv").open(encoding="utf8") as file:
         gold = {row["vacancy"]:row for row in csv.DictReader(file)}
+    gold.update(json.loads((ROOT/"holdout.json").read_text("utf8")))
     refs = json.loads((ROOT/"retrieval_gold.json").read_text("utf8"))
     for file in sorted(folder.glob("*.json")):
         data = json.loads(file.read_text("utf8"))
@@ -54,7 +55,7 @@ def publish(folder: Path, destination: Path) -> dict:
                 quotes.append(row["quote"])
             if data["sources"]:
                 source = data["sources"][i]
-                search[f"{v}-{i}"] = dict(document=source["document"], hit=source["document"] in refs[v],
+                search[f"{v}-{i}"] = dict(document=source["document"], hit=source["document"] in refs.get(v,[]) if v in refs else None,
                                             score=source["score"], fragment=source["fragment"])
             flat.append(dict(method=m,v=v,r=r,index=i+1,requirement=requirements(DOCS[v])[i],
                              state=row["state"],expected=expected,quote=quotes[0] if quotes else "",
@@ -68,8 +69,12 @@ def publish(folder: Path, destination: Path) -> dict:
     report = dict(created=datetime.now(timezone.utc).isoformat(),docs=DOCS,cards=CARDS,
                   version=digest(json.dumps([DOCS,CARDS,gold],sort_keys=True)),params=params,
                   summary=summary,search=search,pairs=pairs,flat=flat,
-                  conditions="CPU · E5 384 · NLI · M4 activity-1.1 · cosine 0.8 · TF-IDF 0.25 · top-1 · авторская разметка")
+                  conditions="CPU · E5 384 · NLI · M4 activity-1.2 · cosine 0.8 · TF-IDF 0.25 · top-1 · авторская разметка")
+    manifest = dict(key=destination.name,created=report["created"],version=report["version"],
+                    methods=list(summary),pairs=list(pairs),conditions=report["conditions"])
+    report["manifest"] = manifest
     destination.mkdir(exist_ok=True,parents=True)
+    (destination/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False),"utf8")
     with gzip.open(destination/"report.json.gz","wt",encoding="utf8") as file:
         json.dump(report,file,ensure_ascii=False)
     for name, records in (("predictions",flat),("summary",[dict(method=k,**val) for k,val in summary.items()])):

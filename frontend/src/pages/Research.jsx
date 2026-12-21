@@ -40,6 +40,8 @@ export default function Research(){
   const [doc,setDoc]=useState('V1'),[method,setMethod]=useState('M4-RAG'),[pair,setPair]=useState('');
   const [key,setKey]=useState('published'),[job,setJob]=useState(null),[error,setError]=useState('');
   const [plan,setPlan]=useState({methods:['rules'],vacancies:['V1'],resumes:['R01']});
+  const [dataset,setDataset]=useState('Архив'),[history,setHistory]=useState([]);
+  useEffect(()=>{if(tab===2)apiRequest('/api/research/runs').then(setHistory).catch(e=>setError(e.message));},[tab]);
   const fail=e=>setError(e.message || 'Ошибка запроса');
   async function load(id){
     const data=await apiRequest(path(id,'json'));
@@ -90,7 +92,7 @@ export default function Research(){
       onClick={()=>{setTab(i);setPair('');}}>{name}</button>)}</div>
     {error && <p role="alert">{error}</p>}
     {tab===0 && <section className="card lab-cols"><div><h2>Корпус · {Object.keys(docs).length}</h2>
-      {[...catalog.vacancies,...catalog.resumes,...Object.keys(docs).filter(k=>k.startsWith('D'))].map(k=><button key={k} className="lab-doc" aria-pressed={doc===k} onClick={()=>setDoc(k)}>{k} · {title(docs,k)}</button>)}
+      {Object.keys(docs).sort().reverse().map(k=><button key={k} className="lab-doc" aria-pressed={doc===k} onClick={()=>setDoc(k)}>{k} · {title(docs,k)}</button>)}
       </div><div><p>{docs[doc]}</p></div></section>}
     {tab===0 && <section className="card"><h2>Реальные источники · {cards.length} аналитических карточек</h2>
       {cards.map(c=><details key={c.id}><summary>{c.category} · {c.number} · {c.title}</summary>
@@ -101,8 +103,15 @@ export default function Research(){
       <small>CPU · 384 измерения · пороги 0,25 и 0,8 · один источник на требование · два прохода Qwen</small></section>
       <details><summary>Архив коротких примеров</summary><Experiment/></details></>}
     {tab===2 && <section className="card"><h2>Новый запуск</h2>
+      <label>Контрольный набор <select value={dataset} onChange={e=>{
+        const name=e.target.value,[vacancies,resumes]=catalog.sets[name];
+        setDataset(name);setPlan({...plan,vacancies,resumes});
+      }}>{Object.keys(catalog.sets||{}).map(k=><option key={k}>{k}</option>)}</select></label>
+      <details><summary>История запусков · {history.length}</summary>
+        {history.map(h=><button key={h.key} className="lab-doc" onClick={()=>load(h.key).then(()=>setTab(3)).catch(fail)}>
+          {new Date(h.created).toLocaleString('ru-RU')} · {h.methods.join(', ')} · {h.pairs.length} пар</button>)}</details>
       {Object.entries(plan).map(([field,list],i)=><fieldset key={field}><legend>{['Методы','Вакансии','Резюме'][i]}</legend>
-        {catalog[field].map(k=><label key={k} title={names[k]||title(docs,k)}><input type="checkbox" checked={list.includes(k)}
+        {(i&&catalog.sets?catalog.sets[dataset][i-1]:catalog[field]).map(k=><label key={k} title={names[k]||title(docs,k)}><input type="checkbox" checked={list.includes(k)}
           onChange={()=>setPlan({...plan,[field]:list.includes(k)?list.filter(x=>x!==k):[...list,k]})}/>{k}</label>)}</fieldset>)}
       <button className="primary-button" disabled={job?.status==='running'||Object.values(plan).some(x=>!x.length)} onClick={start}>Запустить исследование</button>
       {job && <p role="status">{job.current} · {job.completed} / {job.total||'…'} пар методов <progress value={job.completed} max={job.total||1}/></p>}</section>}
