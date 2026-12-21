@@ -252,7 +252,11 @@ def analyze(data: RequestData, *, grounded: bool = True, references: list[dict] 
     questions = []
     for row in rows:
         r = row.requirement
-        if row.state == "unknown" and r.tool and any(not e.evidence.tool or norm(e.evidence.tool)!=norm(r.tool) for e in row.edges):
+        if row.state == "unknown" and r.execution_mode=="independent":
+            questions.append(f"Какие этапы работы «{r.name}» вы выполняли самостоятельно? Опишите личный результат.")
+        elif row.state=="unknown" and r.technology and not any(e.evidence.technology==r.technology for e in row.edges):
+            questions.append(f"Как вы применяли {r.technology} при выполнении задачи «{r.name}»? Укажите результат.")
+        elif row.state == "unknown" and r.tool and any(not e.evidence.tool or norm(e.evidence.tool)!=norm(r.tool) for e in row.edges):
             questions.append(f"Какую часть работы «{r.name}» вы выполняли в {r.tool} и что получили в результате?")
         else:
             questions.extend(questionnaire([row]))

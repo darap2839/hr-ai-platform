@@ -30,3 +30,11 @@ def test_context(monkeypatch) -> None:
     row.edges[0].relation = "semantic"
     a.contextualize(row, {"text":"Описание технологии"})
     assert row.state == "unknown" and row.edges[0].context_nli == "neutral"
+
+
+def test_followup() -> None:
+    """Уточнить самостоятельность без изменения резюме."""
+    data=RequestData(requirements=["Самостоятельное проектирование схем"],resume="Участвовал в проектировании схем.")
+    assert "самостоятельно" in a.analyze(data)["questions"][0]
+    result=a.analyze(data.model_copy(update={"answers":["Самостоятельно проектировал схемы."]}))
+    assert result["interval"]==[100,100] and result["answers"][0]["source"]=="Ответ кандидата №1"
