@@ -67,6 +67,26 @@ def sections(text: str, section: str) -> list[tuple[str,str]]:
     return chunks
 
 
+def registry() -> list[dict]:
+    """Выделить назначение источника. Учебные тексты изолированы от нормативных."""
+    records = []
+    for c in CARDS:
+        standard = c["number"].startswith("ГОСТ")
+        records.append(dict(c, category="ГОСТ и ЕСКД" if standard else c["category"],
+                            scope="результат" if standard else "регулирование" if c["number"].endswith("ФЗ") else "квалификация"))
+    for key, body in DOCS.items():
+        if key.startswith(("D","V")):
+            records.append(dict(id=key, title=body.splitlines()[0], number=key, area="Учебный пример",
+                                category="Должностные инструкции" if key.startswith("D") else "Требования предприятия",
+                                scope="квалификация", url="texts/"+key+".txt", edition=digest(body), date=None,
+                                section="Демонстрация", comment=body))
+    records.append(dict(id="process", title="Учебная карта подготовки платы", number="Демо",
+                        category="Технологическая документация", scope="процесс", url="texts/process.txt",
+                        area="Учебный пример", edition=digest(DOCS["process"]), date=None,
+                        section="Передача в изготовление", comment=DOCS["process"]))
+    return records
+
+
 def index(originals: Path | None = None) -> None:
     """Загрузить контролируемый реестр без резюме и контактных данных."""
     from minio import Minio
@@ -86,7 +106,7 @@ def index(originals: Path | None = None) -> None:
     points = []
     with engine.begin() as conn:
         conn.execute(text("CREATE TABLE IF NOT EXISTS research_sources (id text primary key, version text, metadata jsonb, object_key text)"))
-        for card in CARDS:
+        for card in registry():
             doc = card["id"]
             original = json.dumps(card,ensure_ascii=False,sort_keys=True)
             paths = [originals/(doc+ext) for ext in (".pdf",".docx",".txt")] if originals else []
@@ -109,24 +129,26 @@ def index(originals: Path | None = None) -> None:
                 content = card["title"]+". "+part
                 fragment = f"{doc}/{j}"
                 payload = dict(document=doc,fragment=fragment,version=version,source=card["url"],
-                               section=section,category=card["category"],area=card["area"],
+                               section=section,scope=card["scope"],edition=card["edition"],
+                               date=card.get("date"),title=card["title"],category=card["category"],area=card["area"],
                                model=fingerprint(),text_hash=digest(content),text=content,number=card["number"])
                 points.append(m.PointStruct(id=str(uuid.uuid5(uuid.NAMESPACE_URL,COLLECTION+fragment)),
                               vector=encode([content],"passage")[0],payload=payload))
         db.upsert(COLLECTION,points=points,wait=True)
         db.delete(COLLECTION,points_selector=m.Filter(must_not=[m.HasIdCondition(has_id=[p.id for p in points])]),wait=True)
-        conn.execute(text("DELETE FROM research_sources WHERE NOT (id=ANY(:ids))"),dict(ids=[c["id"] for c in CARDS]))
+        conn.execute(text("DELETE FROM research_sources WHERE NOT (id=ANY(:ids))"),dict(ids=[c["id"] for c in registry()]))
     context_for.cache_clear()
     print(db.count(COLLECTION,exact=True).count)
 
 
-def retrieve(title: str, names: list[str]) -> list[dict]:
+def retrieve(title: str, names: list[str], *, educational: bool = False) -> list[dict]:
     """По одному первому результату на требование, без фильтра по эталону."""
     from qdrant_client import models as m
     hits = []
     for query in encode([title+". "+name.lstrip("*") for name in names],"query"):
         points = client().query_points(COLLECTION,query=query,limit=1,with_payload=True,
-            query_filter=m.Filter(must=[m.FieldCondition(key="model",match=m.MatchValue(value=fingerprint()))])).points
+            query_filter=m.Filter(must=[m.FieldCondition(key="model",match=m.MatchValue(value=fingerprint())),
+                m.FieldCondition(key="document",match=m.MatchAny(any=[c["id"] for c in (registry() if educational else CARDS)]))])).points
         if not points:
             raise ValueError("Нет фрагментов для текущей модели")
         hit = points[0]
