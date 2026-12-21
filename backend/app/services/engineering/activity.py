@@ -9,7 +9,7 @@ from app.schemas.engineering import Activity, Edge, Evidence, RequestData, Requi
 from . import matching as old, neural
 from .questions import questionnaire
 
-VERSION = "activity-1.1"
+VERSION = "activity-1.2"
 # Лексические варианты обозначений действий и объектов, общие для всех записей.
 ACTIONS = {
     "проектирование": r"проектир|разраб|спроектир",
@@ -161,8 +161,12 @@ def judge(r: Requirement, e: Evidence, score: float | None, *, grounded: bool = 
     state, reason = "unknown", "Общих слов недостаточно для подтверждения действия и объекта"
     if link in ("RELATED","PREREQUISITE","reverse_SPECIALIZES","reverse_PREREQUISITE"):
         reason = "Связанные работы не подтверждают выполнение требуемой задачи"
+    elif (grounded and not tool_only and r.operation in ACTIONS and e.operation in ACTIONS
+          and r.operation != e.operation and "работа" not in (r.operation, e.operation)
+          and link not in ("EQUIVALENT", "SPECIALIZES")):
+        reason = "Совпадение объекта или инструмента не подтверждает другую операцию"
     elif r.technology and (not e.technology or norm(r.technology) != norm(e.technology)) and not re.search(
-            r"\b" + re.escape(r.technology) + r"\b", e.text, re.I) and not direct:
+            r"\b" + re.escape(r.technology) + r"\b", e.text, re.I) and grounded and link not in ("normalized","EQUIVALENT"):
         reason = "Технология не установлена"
     elif disjoint(r, e):
         reason = "Указан другой период работы"
@@ -252,7 +256,10 @@ def analyze(data: RequestData, *, grounded: bool = True, references: list[dict] 
             questions.append(f"Какую часть работы «{r.name}» вы выполняли в {r.tool} и что получили в результате?")
         else:
             questions.extend(questionnaire([row]))
-    return dict(task=task,method=data.method,rows=rows,baseline=baseline["score"],models=neural.availability(),
+    return dict(checks=[dict(requirement_id=row.requirement.id, method=data.method,
+                             contextual=bool(row.reference), limitation="Заявления требуют проверки специалистом",
+                             conclusion=row.state, evidence_count=len(row.edges)) for row in rows],
+                task=task,method=data.method,rows=rows,baseline=baseline["score"],models=neural.availability(),
                 interval=[round(100*k/n,2) for k in (counts["supported"],n-counts["contradicted"])] if n else None,
                 blockers=[x.requirement.id for x in rows if x.requirement.mandatory and x.state!="supported"],
                 questions=list(dict.fromkeys(questions)),answers=[dict(source=s,text=t) for s,t in sources if s.startswith("Ответ")],

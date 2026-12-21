@@ -39,7 +39,11 @@ def snapshot(subject: str, request: RequestData) -> dict:
         if request.method != "M4" or request.demo or not request.requirements:
             raise ValueError("Для контекста требуется комплексный анализ")
         from research.documents.retrieval import retrieve
-        references = retrieve(request.title, request.requirements)
+        try:
+            references = retrieve(request.title, [n for n in request.requirements if n.strip().strip("*").strip()])
+        except Exception as exc:
+            from fastapi import HTTPException
+            raise HTTPException(503, "Источники недоступны. Выберите анализ без базы знаний.") from exc
         version += "-RAG"
     key = str(references) + version + request.model_dump_json() + str(neural.availability())
     with _lock:
