@@ -48,7 +48,7 @@ function Back() {
 /** Исследовательское представление сохраняет исходные коды и выбор методов. */
 export function Experiment() {
   const [demo, setDemo] = useState('А');
-  return <div className="match-page">
+  return <div className="match-page presentation">
     <Back />
     <h1>Экспериментальные данные</h1>
     <div className="card">
@@ -89,7 +89,7 @@ function Pair({ candidateId, vacancyId }) {
       .catch(() => { if (!signal.aborted) setError('Не удалось загрузить кандидата или вакансию'); });
     return () => controller.abort();
   }, [candidateId, vacancyId, retry]);
-  return <div className="match-page">
+  return <div className="match-page presentation">
     <Back />
 
     {error ? <div role="alert">{error} <button className="secondary-button" onClick={() => setRetry(retry + 1)}>Повторить</button></div>
@@ -99,6 +99,13 @@ function Pair({ candidateId, vacancyId }) {
 
 /** Метод меняется только по действию пользователя. Ответы принадлежат одной паре. */
 function Analysis({ candidate, vacancy }) {
+  const [response,setResponse]=useState(null);
+  useEffect(()=>{let active=true;
+    Promise.resolve().then(()=>hrApi.applications()).then(a=>{
+      if(active)setResponse((a.data||a).find(x=>x.candidate_id===candidate.id&&x.vacancy_id===vacancy.id));
+    }).catch(()=>{});
+    return ()=>{active=false};
+  },[candidate.id,vacancy.id]);
   const [table,setTable]=useState(false);
   const [data, setData] = useState(null);
   const [request, setRequest] = useState({ method: 'rules', answers: [] });
@@ -139,7 +146,7 @@ function Analysis({ candidate, vacancy }) {
     // StrictMode сразу снимает первый эффект. Не отправляем уже отменённый запрос.
     Promise.resolve().then(() => !signal.aborted && compare()).catch(e => {
       if (!signal.aborted) setError(e.status === 401 ? 'Войдите в систему повторно.' :
-        e.status === 422 ? 'Проверьте длину профиля и список требований.' : request.context?'Не удалось получить контекст. Проверьте доступность базы знаний.':'Анализ не завершён. Попробуйте ещё раз.');
+        e.status === 403 ? 'Нет прав на просмотр анализа.' : e.status === 422 ? 'Проверьте длину профиля и список требований.' : request.context?'Не удалось получить контекст. Проверьте доступность базы знаний.':'Анализ не завершён. Попробуйте ещё раз.');
     }).finally(() => { if (!signal.aborted) setBusy(false); });
     return () => controller.abort();
   }, [candidate, vacancy, request]);
@@ -173,17 +180,18 @@ function Analysis({ candidate, vacancy }) {
           <div className="match-bar">
             <h2>Покрытие {coverage(data)}</h2>
             <span>Поддержано {data.counts.supported || 0} из {rows.length}</span>
-            <span>Мало сведений · {data.counts.unknown || 0}</span>
+            <span>Недостаточно сведений · {data.counts.unknown || 0}</span>
             <span>Противоречия · {data.counts.contradicted || 0}</span>
             <span>Конфликты · {data.counts.conflict || 0}</span>
             <strong>Обязательные · {mandatory.length ? mandatory.length-blocked.length+' из '+mandatory.length : 'не заданы'}</strong>
           </div>
-          <small>Верхняя граница включает спорные пункты и пробелы. Интервал не оценивает вероятность найма.</small>
+          <small>Верхняя граница учитывает неясные и спорные пункты. Недостаток сведений не означает отсутствия навыка. Решение принимает специалист.</small>
           {previous && <p>До уточнения {previous} → после уточнения {coverage(data)}</p>}
         </div>
         <div className="match-bar">
           <button className={table?'secondary-button':'primary-button'} onClick={()=>setTable(false)}>Граф</button>
           <button className={table?'primary-button':'secondary-button'} onClick={()=>setTable(true)}>Таблица оснований</button>
+          {response&&<Link to={'/recruitment?response='+response.id}>Открыть отклик</Link>}
           <Link to={'/vacancies/'+vacancy.id}>Открыть вакансию</Link>
           <Link to={'/candidates/'+candidate.id}>Исходный профиль</Link>
         </div>
@@ -217,10 +225,10 @@ function EvidenceTable({rows}) {
   return <div className="card evidence-table"><table>
     <thead><tr><th>Требование предприятия</th><th>Свидетельства специалиста</th><th>Результат</th></tr></thead>
     <tbody>{rows.map(({requirement:r,edges,state,reference})=><tr key={r.id}>
-      <td>{r.mandatory?'★ ':''}{r.name}
+      <td>{r.mandatory&&<small>Обязательное · </small>}{r.name}
         {reference&&<p><a href={reference.source} target="_blank" rel="noreferrer">Контекст · {reference.number}</a></p>}</td>
       <td>{!edges.length?'Нет релевантных сведений':edges.map(({evidence:e,reason},i)=>
         <details key={i}><summary>{e.text}</summary><p>{e.source} · {e.context}</p>{reason}</details>)}</td>
-      <td>{evidenceLabels[state]}</td></tr>)}</tbody>
+      <td data-state={state}>{evidenceLabels[state]}</td></tr>)}</tbody>
   </table></div>;
 }

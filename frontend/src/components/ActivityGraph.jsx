@@ -14,7 +14,7 @@ export function graphLayout(rows) {
   rows.forEach((row, index) => {
     const seen = new Set();
     row.edges.forEach(edge => {
-      const key = index + ':' + keyOf(edge.evidence);
+      const key = keyOf(edge.evidence);
       const signature = JSON.stringify([key, edge.relation, edge.state]);
       if (seen.has(signature)) return;
       seen.add(signature);
@@ -27,7 +27,7 @@ export function graphLayout(rows) {
   return { sources: [...sources.values()].sort((a,b) => center(a)-center(b)), links };
 }
 
-/** SVG с группировкой повторяющихся фрагментов внутри одного требования и отдельными изолированными требованиями. */
+/** SVG с группировкой повторяющихся фрагментов между требованиями и отдельными изолированными требованиями. */
 export default function ActivityGraph({ data, sources: references = [] }) {
   const uid = useId().replace(/:/g, '');
   const viewport = useRef(null);
@@ -47,7 +47,7 @@ export default function ActivityGraph({ data, sources: references = [] }) {
     (filter === 'required' && r.requirement.mandatory));
   const rows = filtered.slice(page*6,page*6+6);
   const [expanded,setExpanded]=useState(false);
-  // Соседние строки не делят координату источника. В обзоре видны оба полюса конфликта.
+  // В обзоре видны оба полюса конфликта.
   const overview=rows.map(row=>{
     if(row.state==='unknown') return row;
     const statuses=row.state==='conflict'?['supported','contradicted']:[row.state];
@@ -66,13 +66,13 @@ export default function ActivityGraph({ data, sources: references = [] }) {
   const reset = () => { select(null); setGroup(0); };
   function node(id, x, cy, title, state, highlight, choice, required = false) {
     return <g key={id} opacity={!selected || highlight ? 1 : .4}>
-      <rect x={x} y={cy-26} width={nodeWidth} height={52} rx={10}
+      <rect x={x} y={cy-26} width={nodeWidth} height={52} rx={5}
         fill={selected && highlight ? '#eff6ff' : '#fff'}
         stroke={selected && highlight ? '#0b73ff' : state ? colors[state] : '#cdd8e7'} strokeWidth={selected && highlight ? 2 : 1.3} />
       <foreignObject x={x} y={cy-26} width={nodeWidth} height={52}>
         <button type="button" className="activity-node" aria-pressed={Boolean(selected && highlight)}
           title={title} aria-label={title} onClick={() => select(choice)}>
-          {required && <b title="Обязательное требование">★</b>}
+          {required && <b title="Обязательное требование">●</b>}
           <span>{title}</span>
         </button>
       </foreignObject>
@@ -137,7 +137,7 @@ export default function ActivityGraph({ data, sources: references = [] }) {
     <div className="graph-legend">
       {Object.entries(colors).map(([state,color])=><span key={state}><svg width="26" height="10"><path d="M1 5H25" stroke={color} strokeWidth={3} strokeDasharray={dash[state]}/></svg>
         {state==='empty'?'Нет сведений':labels[state]}</span>)}
-      <span>★ Обязательное требование</span>
+      <span>● Обязательное требование</span>
     </div>
     {selected && <article className="activity-detail" aria-live="polite">
       <button className="secondary-button" onClick={()=>select(null)}>Закрыть</button>

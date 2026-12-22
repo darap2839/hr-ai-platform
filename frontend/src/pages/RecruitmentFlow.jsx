@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import {Requirements} from '../components/Presentation';
+import { Link, useLocation } from 'react-router-dom';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { AlertTriangle, Award, Brain, Briefcase, Calendar, CheckCircle2, FileQuestion, Plus, Search, Sparkles, Target, UserPlus, UsersRound } from 'lucide-react';
 import { hrApi } from '../api/client';
@@ -78,8 +79,8 @@ const stageRules = {
 };
 
 const vacancyStatuses = {
-  open: { label: 'открыта', color: '#15803d', bg: '#dcfce7' },
-  closed: { label: 'закрыта', color: '#64748b', bg: '#f1f5f9' },
+  open: { label: 'Открыта', color: '#15803d', bg: '#dcfce7' },
+  closed: { label: 'Закрыта', color: '#64748b', bg: '#f1f5f9' },
 };
 
 const normalize = (value) => String(value || '').trim().toLowerCase();
@@ -116,15 +117,18 @@ function getScoreView(score) {
 }
 
 export default function RecruitmentPage({ open }) {
+  const currentLocation=useLocation();
+  const params=new URLSearchParams(currentLocation.search);
+  const [focus,setFocus]=useState(params.get('response'));
   const [vacancies, setVacancies] = useState([]);
   const [candidates, setCandidates] = useState([]);
   const [applications, setApplications] = useState([]);
   const [selectedVacancy, setSelectedVacancy] = useState('');
   const [selectedCandidate, setSelectedCandidate] = useState('');
-  const [selectedVacancyFilter, setSelectedVacancyFilter] = useState('all');
-  const [selectedCandidateCenter, setSelectedCandidateCenter] = useState('');
+  const [selectedVacancyFilter, setSelectedVacancyFilter] = useState(params.get('job')||'all');
+  const [selectedCandidateCenter, setSelectedCandidateCenter] = useState(params.get('person')||'');
 
-  const [matchingMode, setMatchingMode] = useState('vacancy');
+  const [matchingMode, setMatchingMode] = useState(params.has('person')?'candidate':'vacancy');
   const [vacancySearch, setVacancySearch] = useState('');
   const [candidateSearch, setCandidateSearch] = useState('');
   const [questions, setQuestions] = useState([]);
@@ -154,7 +158,9 @@ export default function RecruitmentPage({ open }) {
       setVacancies(vacancyData);
       setCandidates(candidateData);
       setApplications(applicationData);
-      if ((!selectedVacancyFilter || selectedVacancyFilter === 'all') && vacancyData.length) {
+      const target=applicationData.find(a=>String(a.id)===focus);
+      if(target){setActiveTab('pipeline');setSelectedVacancyFilter(String(target.vacancy_id));setFilterStage('all');}
+      if (!target && (!selectedVacancyFilter || selectedVacancyFilter === 'all') && vacancyData.length) {
         const firstOpenVacancy = vacancyData.find(v => v.status !== 'closed') || vacancyData[0];
         setSelectedVacancyFilter(String(firstOpenVacancy.id));
       }
@@ -167,9 +173,16 @@ export default function RecruitmentPage({ open }) {
   };
 
   useEffect(() => { load(); }, []);
+  useEffect(()=>{
+    const key=new URLSearchParams(currentLocation.search).get('response');
+    const chosen=applications.find(a=>String(a.id)===key);
+    if(chosen&&currentLocation.pathname==='/recruitment'){
+      setFocus(key);setSelectedVacancyFilter(String(chosen.vacancy_id));setActiveTab('pipeline');setFilterStage('all');
+    }
+  },[currentLocation.key]);
 
   const createApplication = async () => {
-    await hrApi.createApplication({ candidate_id: Number(selectedCandidate), vacancy_id: Number(selectedVacancy) });
+    try { await hrApi.createApplication({ candidate_id: Number(selectedCandidate), vacancy_id: Number(selectedVacancy) }); } catch(e){setMessage(e.status===409?"Отклик уже существует":"Не удалось создать отклик");await load();return;}
     setShowLinkModal(false);
     setMessage('Отклик создан');
     await load();
@@ -177,7 +190,7 @@ export default function RecruitmentPage({ open }) {
 
   const createApplicationForCandidate = async (candidateId) => {
     if (selectedVacancyFilter === 'all') return setMessage('Сначала выберите конкретную вакансию');
-    await hrApi.createApplication({ candidate_id: Number(candidateId), vacancy_id: Number(selectedVacancyFilter) });
+    try { await hrApi.createApplication({ candidate_id: Number(candidateId), vacancy_id: Number(selectedVacancyFilter) }); } catch(e){setMessage(e.status===409?"Отклик уже существует":"Не удалось создать отклик");await load();return;}
     setMessage('Отклик создан из подбора кандидатов');
     setActiveTab('pipeline');
     await load();
@@ -185,7 +198,7 @@ export default function RecruitmentPage({ open }) {
 
   const createApplicationForVacancy = async (vacancyId) => {
     if (!selectedCandidateCenter) return setMessage('Сначала выберите кандидата');
-    await hrApi.createApplication({ candidate_id: Number(selectedCandidateCenter), vacancy_id: Number(vacancyId) });
+    try { await hrApi.createApplication({ candidate_id: Number(selectedCandidateCenter), vacancy_id: Number(vacancyId) }); } catch(e){setMessage(e.status===409?"Отклик уже существует":"Не удалось создать отклик");await load();return;}
     setSelectedVacancyFilter(String(vacancyId));
     setMessage('Отклик создан из подбора вакансий для кандидата');
     setActiveTab('pipeline');
@@ -379,7 +392,7 @@ export default function RecruitmentPage({ open }) {
   const visibleApplications = useMemo(() => applications.filter((app) => {
     const stageOk = filterStage === 'all' || app.stage === filterStage;
     const vacancyOk = selectedVacancyFilter === 'all' || app.vacancy_id === Number(selectedVacancyFilter);
-    return stageOk && vacancyOk;
+    return (!focus||String(app.id)===String(focus)) && stageOk && vacancyOk;
   }), [applications, filterStage, selectedVacancyFilter]);
 
   const [query,setQuery]=useState('');
@@ -418,67 +431,51 @@ export default function RecruitmentPage({ open }) {
   const candidatesInWork = applications.filter(app => !['hired', 'rejected'].includes(app.stage)).length;
 
   return (
-    <div className="page-container">
+    <div className="page-container presentation recruitment-demo">
       <div className="page-header">
         <div>
-          <h1><Calendar size={26} style={{ marginRight: 12, verticalAlign: 'middle' }} /> Подбор</h1>
-          <p>Найдите кандидатов для вакансии или вакансии для специалиста</p>
+          <h1><Calendar size={26} style={{ marginRight: 12, verticalAlign: 'middle' }} /> Подбор специалистов</h1>
+
         </div>
         <button className="primary-button" onClick={() => setShowLinkModal(true)}><Plus size={18} /> Создать отклик</button>
       </div>
 
       {message && <div style={{ marginBottom: 20, padding: '12px 16px', borderRadius: 12, background: '#d1fae5', color: '#065f46' }}>{message}</div>}
 
-      <div className="cards-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginBottom: 18 }}>
-        <SummaryCard color="#2563eb" icon={<Briefcase size={20} />} title="Открытые вакансии" value={openVacancies.length} text="позиции требуют управления подбором" />
-        <SummaryCard color="#d97706" icon={<AlertTriangle size={20} />} title="Без активных кандидатов" value={vacanciesWithoutCandidates.length} text="нужно добавить кандидатов или закрыть вакансию" />
-        <SummaryCard color="#15803d" icon={<UsersRound size={20} />} title="Кандидаты в работе" value={candidatesInWork} text="не наняты и не отклонены" />
-      </div>
-
-      <div className="card" style={{ marginBottom: 22 }}>
-        <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-          <button className={matchingMode === 'vacancy' ? 'primary-button' : 'secondary-button'} onClick={() => { setMatchingMode('vacancy'); setActiveTab('matching'); }}>Вокруг вакансии</button>
-          <button className={matchingMode === 'candidate' ? 'primary-button' : 'secondary-button'} onClick={() => { setMatchingMode('candidate'); setActiveTab('matching'); }}>Вокруг кандидата</button>
+        <div className="mode-switch">
+          <button className={matchingMode === 'vacancy' ? 'primary-button' : 'secondary-button'} onClick={() => { setFocus(null);setQuery('');setMatchingMode('vacancy'); setActiveTab('matching'); }}>Вокруг вакансии</button>
+          <button className={matchingMode === 'candidate' ? 'primary-button' : 'secondary-button'} onClick={() => { setFocus(null);setQuery('');setMatchingMode('candidate'); setActiveTab('matching'); }}>Вокруг кандидата</button>
         </div>
 
-        <div style={selectorLayoutStyle}>
+      <div className="process-switch">
+        <button className={activeTab === 'matching' ? 'primary-button' : 'secondary-button'} onClick={() => setActiveTab('matching')} style={{ padding: '8px 16px' }}>{matchingMode === 'candidate' ? 'Подобрать вакансии' : 'Подобрать кандидатов'}</button>
+        <button className={activeTab === 'pipeline' ? 'primary-button' : 'secondary-button'} onClick={() => {setFocus(null);setActiveTab('pipeline')}} style={{ padding: '8px 16px' }}>Этапы откликов</button>
+        <button className={activeTab === 'questions' ? 'primary-button' : 'secondary-button'} onClick={() => setActiveTab('questions')} style={{ padding: '8px 16px' }}>Вопросы интервью</button>
+      </div>
+
+      {activeTab==='pipeline'&&focus&&<div className="work-tools"><strong>Выбранный отклик</strong>
+        <button className="work-link" onClick={()=>{setFocus(null);setSelectedVacancyFilter('all');setFilterStage('all')}}>Все отклики</button></div>}
+      {activeTab==='matching'&&<div className="flow-grid"><aside className="card">
           {matchingMode === 'vacancy' ? (
             <VacancySelector vacancyStats={filteredVacancyStats} selectedVacancyFilter={selectedVacancyFilter} search={vacancySearch} setSearch={setVacancySearch} onSelect={(id) => { setSelectedVacancyFilter(String(id)); setActiveTab('matching'); }} />
           ) : (
             <CandidateSelector candidateStats={filteredCandidateStats} selectedCandidateCenter={selectedCandidateCenter} search={candidateSearch} setSearch={setCandidateSearch} onSelect={(id) => { setSelectedCandidateCenter(String(id)); setActiveTab('matching'); }} />
           )}
 
-          <div style={{ border: '1px solid var(--line)', borderRadius: 18, background: '#fff', padding: 18, minHeight: 150 }}>
-            {matchingMode === 'vacancy' ? (
-              <SelectedVacancyPanel 
-                vacancy={selectedVacancyObject} 
-                stats={selectedVacancyStats}
-                onCloseClick={() => setShowCloseVacancyModal(true)}
-              />
-            ) : (
-              <SelectedCandidatePanel candidate={selectedCandidateObject} stats={selectedCandidateStats} />
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', gap: 8, marginBottom: 20, borderBottom: '1px solid var(--line)', paddingBottom: 12 }}>
-        <button className={activeTab === 'matching' ? 'primary-button' : 'secondary-button'} onClick={() => setActiveTab('matching')} style={{ padding: '8px 16px' }}>{matchingMode === 'candidate' ? 'Подобрать вакансии' : 'Подобрать кандидатов'}</button>
-        <button className={activeTab === 'pipeline' ? 'primary-button' : 'secondary-button'} onClick={() => setActiveTab('pipeline')} style={{ padding: '8px 16px' }}>Pipeline откликов</button>
-        <button className={activeTab === 'questions' ? 'primary-button' : 'secondary-button'} onClick={() => setActiveTab('questions')} style={{ padding: '8px 16px' }}>Вопросы интервью</button>
-      </div>
-
+</aside><div style={{minWidth:0}}>
+      {matchingMode==='vacancy'&&selectedVacancyObject&&<details className="card work"><summary>Требования · {selectedVacancyObject.title}</summary>
+        <Requirements job={selectedVacancyObject}/><Link to={'/vacancies/'+selectedVacancyObject.id}>Открыть вакансию</Link>
+        {selectedVacancyObject.status!=='closed'&&<button className="work-link" onClick={()=>setShowCloseVacancyModal(true)}>Закрыть вакансию</button>}</details>}
       {activeTab === 'matching' && (
         <div className="match-intro">
-          <div><strong>Предварительный подбор</strong>
+          <div>
             <div className="match-bar"><input aria-label="Поиск в результатах" placeholder="Поиск в результатах" value={query} onChange={e=>setQuery(e.target.value)}/>
               <select aria-label="Порядок результатов" value={order} onChange={e=>setOrder(e.target.value)}>
                 <option value="rank">По предварительному баллу</option><option value="name">По алфавиту</option>
               </select>
-              <small>Покрытие рассчитано по правилам. Балл определяет порядок выдачи.</small>
+              <small>Балл используется для сортировки. Покрытие рассчитано по правилам на основе резюме.</small>
             </div>
-            <p>До 70 баллов за совпадение навыков, до 25 за стаж и 5 за упоминание должности в резюме. Если требований нет, за навыки начисляется 45 баллов.
-              Откройте обоснование, чтобы проверить каждое требование по тексту профиля.</p>
+
           </div>
 
         </div>
@@ -486,18 +483,19 @@ export default function RecruitmentPage({ open }) {
 
       {activeTab === 'matching' && matchingMode === 'vacancy' && (
         <div className="card" style={{ marginBottom: 22 }}>
-          <SectionHeader icon={<Sparkles size={22} />} title="Подбор кандидатов под вакансию" subtitle={selectedVacancyObject ? `${selectedVacancyObject.title} · ${selectedVacancyObject.department}` : 'Выберите конкретную вакансию выше'} />
-          {!selectedVacancyObject ? <Empty icon={<Briefcase size={42} />} text="Выберите вакансию, чтобы увидеть релевантных кандидатов" /> : <div style={{ display: 'grid', gap: 14 }}>{!results(matchedCandidates).length && <p>Совпадений нет</p>}{results(matchedCandidates).map(({ candidate, existingApplication, match }) => <MatchCandidateRow center={selectedVacancyObject} key={'Candidate-' + candidate.id + '-' + selectedVacancyObject.id} onExplain={() => open('analysis/' + candidate.id + '/' + selectedVacancyObject.id)} candidate={candidate} existingApplication={existingApplication} match={match} vacancyClosed={selectedVacancyObject.status === 'closed'} onCreate={() => createApplicationForCandidate(candidate.id)} onOpen={() => { setActiveTab('pipeline'); setFilterStage(existingApplication.stage); }} />)}</div>}
+          <SectionHeader icon={<Sparkles size={22} />} title="Кандидаты" subtitle={selectedVacancyObject ? `${selectedVacancyObject.title} · ${selectedVacancyObject.department}` : 'Выберите конкретную вакансию выше'} />
+          {!selectedVacancyObject ? <Empty icon={<Briefcase size={42} />} text="Выберите вакансию, чтобы увидеть релевантных кандидатов" /> : <div style={{ display: 'grid', gap: 14 }}>{!results(matchedCandidates).length && <p>Совпадений нет</p>}{results(matchedCandidates).map(({ candidate, existingApplication, match }) => <MatchCandidateRow center={selectedVacancyObject} key={'Candidate-' + candidate.id + '-' + selectedVacancyObject.id} onExplain={(profile) => open((profile===true?'profile/':'analysis/') + candidate.id + '/' + selectedVacancyObject.id)} candidate={candidate} existingApplication={existingApplication} match={match} vacancyClosed={selectedVacancyObject.status === 'closed'} onCreate={() => createApplicationForCandidate(candidate.id)} onOpen={() => { setFocus(String(existingApplication.id)); setActiveTab('pipeline'); setFilterStage('all'); }} />)}</div>}
         </div>
       )}
 
       {activeTab === 'matching' && matchingMode === 'candidate' && (
         <div className="card" style={{ marginBottom: 22 }}>
-          <SectionHeader icon={<Sparkles size={22} />} title="Подбор вакансий под кандидата" subtitle={selectedCandidateObject ? `${selectedCandidateObject.full_name} · ${selectedCandidateObject.experience_years || 0} лет опыта` : 'Выберите кандидата выше'} />
-          {!selectedCandidateObject ? <Empty icon={<UserPlus size={42} />} text="Выберите кандидата, чтобы увидеть подходящие вакансии" /> : <div style={{ display: 'grid', gap: 14 }}>{!results(matchedVacancies).length && <p>Совпадений нет</p>}{results(matchedVacancies).map(({ vacancy, existingApplication, match }) => <MatchVacancyRow center={selectedCandidateObject} key={'Vacancy-' + vacancy.id + '-' + selectedCandidateObject.id} onExplain={() => open('analysis/' + selectedCandidateObject.id + '/' + vacancy.id)} vacancy={vacancy} existingApplication={existingApplication} match={match} onCreate={() => createApplicationForVacancy(vacancy.id)} onOpen={() => { setSelectedVacancyFilter(String(vacancy.id)); setActiveTab('pipeline'); setFilterStage(existingApplication.stage); }} />)}</div>}
+          <SectionHeader icon={<Sparkles size={22} />} title="Вакансии для кандидата" subtitle={selectedCandidateObject ? selectedCandidateObject.full_name : 'Выберите кандидата выше'} />
+          {!selectedCandidateObject ? <Empty icon={<UserPlus size={42} />} text="Выберите кандидата, чтобы увидеть подходящие вакансии" /> : <div style={{ display: 'grid', gap: 14 }}>{!results(matchedVacancies).length && <p>Совпадений нет</p>}{results(matchedVacancies).map(({ vacancy, existingApplication, match }) => <MatchVacancyRow center={selectedCandidateObject} key={'Vacancy-' + vacancy.id + '-' + selectedCandidateObject.id} onExplain={() => open('analysis/' + selectedCandidateObject.id + '/' + vacancy.id)} vacancy={vacancy} existingApplication={existingApplication} match={match} onCreate={() => createApplicationForVacancy(vacancy.id)} onOpen={() => { setSelectedVacancyFilter(String(vacancy.id)); setFocus(String(existingApplication.id)); setActiveTab('pipeline'); setFilterStage('all'); }} />)}</div>}
         </div>
       )}
 
+</div></div>}
       {activeTab === 'pipeline' && (
         <>
           {/* Переключатель режимов */}
@@ -976,11 +974,29 @@ function SearchBox({ value, onChange, placeholder }) {
 }
 
 function VacancySelector({ vacancyStats, selectedVacancyFilter, search, setSearch, onSelect }) {
-  return <div><h2 style={{ margin: '0 0 6px', fontSize: 20 }}>Вакансии</h2><p style={{ margin: '0 0 12px', color: '#64748b', fontSize: 13 }}>Список с поиском и прокруткой для больших баз.</p><SearchBox value={search} onChange={setSearch} placeholder="Поиск вакансии, отдела или навыка..." /><div style={compactListStyle}>{vacancyStats.map(({ vacancy, total, active, hired }) => { const status = vacancyStatuses[vacancy.status] || vacancyStatuses.open; const selected = selectedVacancyFilter === String(vacancy.id); return <button key={vacancy.id} type="button" onClick={() => onSelect(vacancy.id)} style={{ textAlign: 'left', border: selected ? '2px solid #0b73ff' : '1px solid var(--line)', borderRadius: 14, background: selected ? '#eff6ff' : '#fff', padding: 12, cursor: 'pointer' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><strong>{vacancy.title}</strong><span style={{ borderRadius: 999, padding: '3px 8px', background: status.bg, color: status.color, fontSize: 11, fontWeight: 600 }}>{status.label}</span></div><div style={{ marginTop: 4, color: '#64748b', fontSize: 12 }}>{vacancy.department}</div><div style={{ display: 'flex', gap: 14, marginTop: 8, color: '#64748b', fontSize: 12 }}><span><b>{total}</b> всего</span><span><b>{active}</b> в работе</span><span><b>{hired}</b> нанято</span></div></button>; })}{!vacancyStats.length && <SmallEmpty text="Ничего не найдено" />}</div></div>;
+  return <div>
+    <h2>Вакансии</h2>
+    <SearchBox value={search} onChange={setSearch} placeholder="Поиск вакансии" />
+    <div className="job-options" style={compactListStyle}>
+      {vacancyStats.map(({vacancy, total, active, hired}) => {
+        const status = vacancyStatuses[vacancy.status] || vacancyStatuses.open;
+        return <button key={vacancy.id} className="job-option" type="button"
+          aria-pressed={selectedVacancyFilter === String(vacancy.id)} onClick={() => onSelect(vacancy.id)}>
+          <strong>{vacancy.title}</strong>
+          <span className="job-meta">
+            <span className="job-department">{vacancy.department}</span>
+            <span className="job-status" style={{background:status.bg,color:status.color}}>{status.label}</span>
+          </span>
+          <span className="job-counts"><span>{total} всего</span><span>{active} в работе</span><span>{hired} нанято</span></span>
+        </button>;
+      })}
+      {!vacancyStats.length && <SmallEmpty text="Ничего не найдено" />}
+    </div>
+  </div>;
 }
 
 function CandidateSelector({ candidateStats, selectedCandidateCenter, search, setSearch, onSelect }) {
-  return <div><h2 style={{ margin: '0 0 6px', fontSize: 20 }}>Кандидаты</h2><p style={{ margin: '0 0 12px', color: '#64748b', fontSize: 13 }}>Выберите профиль для подбора вакансий.</p><SearchBox value={search} onChange={setSearch} placeholder="Поиск кандидата, email или навыка..." /><div style={compactListStyle}>{candidateStats.map(({ candidate, active }) => { const selected = selectedCandidateCenter === String(candidate.id); return <button key={candidate.id} type="button" onClick={() => onSelect(candidate.id)} style={{ textAlign: 'left', border: selected ? '2px solid #0b73ff' : '1px solid var(--line)', borderRadius: 14, background: selected ? '#eff6ff' : '#fff', padding: 12, cursor: 'pointer' }}><div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><div className="candidate-avatar" style={{ width: 38, height: 38, margin: 0, fontSize: 13 }}>{initials(candidate.full_name)}</div><div><strong>{candidate.full_name}</strong><div style={{ color: '#64748b', fontSize: 12 }}>{candidate.experience_years || 0} лет опыта · {active} в работе</div></div></div><div className="skills" style={{ marginTop: 8 }}>{(candidate.skills || []).slice(0, 3).map(skill => <span key={skill} className="skill-tag">{skill}</span>)}</div></button>; })}{!candidateStats.length && <SmallEmpty text="Ничего не найдено" />}</div></div>;
+  return <div><h2 style={{ margin: '0 0 6px', fontSize: 20 }}>Кандидаты</h2><p style={{ margin: '0 0 12px', color: '#64748b', fontSize: 13 }}>Выберите профиль для подбора вакансий.</p><SearchBox value={search} onChange={setSearch} placeholder="Поиск кандидата, email или навыка..." /><div style={compactListStyle}>{candidateStats.map(({ candidate, active }) => { const selected = selectedCandidateCenter === String(candidate.id); return <button key={candidate.id} type="button" onClick={() => onSelect(candidate.id)} style={{ textAlign: 'left', border: selected ? '2px solid #0b73ff' : '1px solid var(--line)', borderRadius: 14, background: selected ? '#eff6ff' : '#fff', padding: 12, cursor: 'pointer' }}><div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><div className="candidate-avatar" style={{ width: 38, height: 38, margin: 0, fontSize: 13 }}>{initials(candidate.full_name)}</div><div><strong>{candidate.full_name}</strong><div style={{ color: '#64748b', fontSize: 12 }}>{candidate.experience_years > 0 ? `Стаж в годах · ${candidate.experience_years}` : 'Стаж не указан'} · {active} в работе</div></div></div><div className="skills" style={{ marginTop: 8 }}>{(candidate.skills || []).slice(0, 3).map(skill => <span key={skill} className="skill-tag">{skill}</span>)}</div></button>; })}{!candidateStats.length && <SmallEmpty text="Ничего не найдено" />}</div></div>;
 }
 
 function SelectedVacancyPanel({ vacancy, stats, onCloseClick }) {
@@ -1088,7 +1104,7 @@ function SelectedVacancyPanel({ vacancy, stats, onCloseClick }) {
 
 function SelectedCandidatePanel({ candidate, stats }) {
   if (!candidate) return <Empty icon={<UserPlus size={38} />} text="Выберите кандидата слева" />;
-  return <div><div style={{ display: 'flex', gap: 14, alignItems: 'center' }}><div className="candidate-avatar" style={{ width: 54, height: 54, margin: 0 }}>{initials(candidate.full_name)}</div><div><h2 style={{ margin: 0 }}>{candidate.full_name}</h2><p style={{ margin: '4px 0 0', color: '#64748b' }}>{candidate.email} · {candidate.experience_years || 0} лет опыта</p></div></div><div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginTop: 14, marginBottom: 12 }}><MiniStat label="откликов" value={stats?.total || 0} /><MiniStat label="интервью" value={stats?.interviews || 0} /><MiniStat label="офферов" value={stats?.offers || 0} /></div><div className="skills">{(candidate.skills || []).slice(0, 8).map(skill => <span key={skill} className="skill-tag">{skill}</span>)}</div><button className="secondary-button" style={{ marginTop: 14 }}>Открыть резюме</button></div>;
+  return <div><div style={{ display: 'flex', gap: 14, alignItems: 'center' }}><div className="candidate-avatar" style={{ width: 54, height: 54, margin: 0 }}>{initials(candidate.full_name)}</div><div><h2 style={{ margin: 0 }}>{candidate.full_name}</h2><p style={{ margin: '4px 0 0', color: '#64748b' }}>{candidate.email} · {candidate.experience_years > 0 ? `Стаж в годах · ${candidate.experience_years}` : 'Стаж не указан'}</p></div></div><div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginTop: 14, marginBottom: 12 }}><MiniStat label="откликов" value={stats?.total || 0} /><MiniStat label="интервью" value={stats?.interviews || 0} /><MiniStat label="офферов" value={stats?.offers || 0} /></div><div className="skills">{(candidate.skills || []).slice(0, 8).map(skill => <span key={skill} className="skill-tag">{skill}</span>)}</div><button className="secondary-button" style={{ marginTop: 14 }}>Открыть резюме</button></div>;
 }
 
 function MiniStat({ label, value }) {
@@ -1137,8 +1153,8 @@ function Coverage({candidate,vacancy}) {
   const c=data?.counts;
   return <div className="evidence-preview" ref={box}>
     {!data?'Расчёт покрытия…':data.failed?'Покрытие недоступно':!data.interval?'Нет требований':<>
-      <strong>Покрытие {data.interval.join('–')}%</strong> · обязательных {data.mandatory}
-      <br/>Поддержано {c.supported||0} · пробелы {c.unknown||0} · противоречия {c.contradicted||0} · конфликты {c.conflict||0}
+      <strong>Покрытие {data.interval.join('–')}%</strong> · обязательных {data.mandatory} {data.blocked>0?' · требуют проверки '+data.blocked:data.mandatory?' · все поддержаны':''}
+      <br/>Поддержано {c.supported||0} · уточнить {c.unknown||0} · противоречия {c.contradicted||0} · конфликты {c.conflict||0}
     </>}
   </div>;
 }
@@ -1146,21 +1162,22 @@ function Coverage({candidate,vacancy}) {
 function CompactRow({center,candidate, vacancy, match, vacancyClosed, existingApplication, onOpen, onCreate, onExplain}) {
   const title = candidate?.full_name || vacancy?.title;
   const href = candidate ? '/candidates/' + candidate.id : '/vacancies/' + vacancy.id;
-  const description = candidate?.resume_text || vacancy?.description;
+  const description = candidate?.resume_text?.split('Личный вклад').pop().trim() || vacancy?.description;
   const view = getScoreView(match.score);
   return <article className="match-result">
     <div>
-      <Link to={href}><strong>{title}</strong></Link>
-      <small> · {candidate ? candidate.position || candidate.skills?.[0] || 'По тексту резюме' : vacancy.department}</small>
+      <Link onClick={candidate ? (e)=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();onExplain(true)}} : undefined} to={candidate ? `/recruitment/profile/${candidate.id}/${center.id}` : href} state={{fromList:true}}><strong>{title}</strong></Link>
+      <small> · {candidate ? candidate.position || candidate.skills?.[0] || 'Кандидат' : vacancy.department}</small>
       <Coverage candidate={candidate||center} vacancy={vacancy||center}/>
-      <p>{description || 'Описание отсутствует'}</p>
+      <p>{description?.replace(/^\*\s*/gm,'Обязательно · ') || 'Описание отсутствует'}</p>
       <div className="skills">{match.matchedSkills.slice(0,3).map(skill =>
         <span className="skill-tag" key={skill}>{skill.replace(/[*]/g,'')}</span>)}</div>
     </div>
     <div>{(candidate||center)?.skills?.length
       ? <><strong style={{color:view.color}}>{match.score} из 100</strong><br/><small>Балл отбора</small></>
-      : <small>Нет списка навыков</small>}</div>
+      : <small>{(candidate||center)?.resume_text?'Основание · резюме':'Профиль требует уточнения'}</small>}</div>
     <div className="result-actions">
+       {existingApplication&&<small>{stageLabels[existingApplication.stage]}</small>}
       <button className="secondary-button" onClick={onExplain}>Обоснование</button>
       {existingApplication ? <button className="secondary-button" onClick={onOpen}>Открыть отклик</button> :
         <button className="primary-button" disabled={vacancyClosed} onClick={onCreate}>Создать отклик</button>}
