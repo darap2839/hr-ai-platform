@@ -57,3 +57,12 @@ def test_preview() -> None:
     assert preview["mandatory"] == 1
     assert all(preview[k] == detail[k] for k in ("interval","counts"))
     assert client.post("/engineering/preview", json=dict(data,method="M4")).status_code == 422
+
+def test_profile_preserves_evidence() -> None:
+    """Извлечение не зависит от заполненности skills."""
+    from app.services.engineering.profile import profile
+    data = profile(RequestData(resume="Работал с осциллографом. Не проводил испытания.",
+                               requirements=["*Испытания"]))
+    assert data["requirements"][0]["mandatory"]
+    assert data["items"][0]["equipment"] == ["осциллографом"]
+    assert data["items"][1]["experience"] == "negative"
