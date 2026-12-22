@@ -39,16 +39,23 @@ async function responseError(response) {
   return Object.assign(new Error(message), { status: response.status, detail });
 }
 
+let renew;
+export function bindSession(handler) { renew = handler; }
+
+export async function authorizedFetch(url, options = {}) {
+  const session = renew;
+  if (session) await session(45);
+  const sent = currentToken;
+  const send = () => fetch(url, {...options, headers:{...options.headers,...getAuthHeaders()}});
+  const response = await send();
+  if (response.status !== 401 || !session || session !== renew || options.signal?.aborted) return response;
+  if (currentToken === sent) await session(-1);
+  return session === renew ? send() : response;
+}
+
 export async function apiRequest(path, options = {}) {
-  const authHeaders = getAuthHeaders();
-  
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...authHeaders,
-      ...(options.headers || {}),
-    },
-    ...options,
+  const response = await authorizedFetch(API_URL + path, {
+    ...options, headers: {'Content-Type':'application/json', ...options.headers}
   });
 
   if (!response.ok) throw await responseError(response);
@@ -101,7 +108,7 @@ export const authApi = {
 // API для работы с вакансиями, кандидатами, откликами
 export const hrApi = {
   async downloadProtocol(id, format) {
-    const response = await fetch(API_URL + '/api/engineering/protocol/' + id + '?format=' + format,
+    const response = await authorizedFetch(API_URL + '/api/engineering/protocol/' + id + '?format=' + format,
       { headers: getAuthHeaders() });
     if (!response.ok) throw new Error('Протокол недоступен. Повторите анализ.');
     const url = URL.createObjectURL(await response.blob());
@@ -220,7 +227,7 @@ export const documentsApi = {
     const formData = new FormData();
     formData.append('file', file);
 
-    return fetch(`${import.meta.env.VITE_API_URL || ''}/api/documents/preview`, {
+    return authorizedFetch(`${import.meta.env.VITE_API_URL || ''}/api/documents/preview`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: formData,
@@ -232,7 +239,7 @@ export const documentsApi = {
 
   uploadDocument: (formData) => {
     // Для загрузки файлов не используем JSON Content-Type
-    return fetch(`${import.meta.env.VITE_API_URL || ''}/api/documents`, {
+    return authorizedFetch(`${import.meta.env.VITE_API_URL || ''}/api/documents`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: formData,
@@ -257,7 +264,7 @@ export const documentsApi = {
   ),
 
   getDocumentFile: async (id, download = false) => {
-    const response = await fetch(
+    const response = await authorizedFetch(
       `${API_URL}/api/documents/${id}/file?download=${download}`,
       { headers: getAuthHeaders() }
     );

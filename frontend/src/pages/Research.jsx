@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { apiRequest, getAuthToken } from '../api/client';
+import { apiRequest, authorizedFetch, getAuthToken } from '../api/client';
 import ActivityGraph from '../components/ActivityGraph';
 import { labels } from '../components/CompetenceGraph';
 import { Experiment } from './MatchAnalysis';
@@ -73,7 +73,7 @@ export default function Research(){
   }
   async function download(kind){
     try{
-      const res=await fetch((import.meta.env.VITE_API_URL||'')+path(key,kind),{headers:{Authorization:'Bearer '+getAuthToken()}});
+      const res=await authorizedFetch((import.meta.env.VITE_API_URL||'')+path(key,kind),{headers:{Authorization:'Bearer '+getAuthToken()}});
       if(!res.ok)throw Error('Не удалось получить протокол');
       const a=document.createElement('a');a.href=URL.createObjectURL(await res.blob());a.download='research-'+key+'.'+kind;
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
@@ -125,7 +125,7 @@ export default function Research(){
     {tab===3 && report && !selected && <>
       <div className="lab-stats">{[[group(0).length+group(1).length,'Документы'],[keys.length,'Уникальные пары'],[keys.length*5,'Проверки на метод'],[entries.length,'Методы']].map(([n,t])=>
         <div key={t} className="card"><small>{t}</small><h1>{n}</h1></div>)}</div>
-      <section className="card"><h2>Сравнение · Macro-F1</h2>
+      <section className="card"><h2>Сравнение · Macro-F1</h2><p>Среднее по четырём состояниям. Выше — лучше. Ложная поддержка означает ошибочное подтверждение требования.</p>
         {entries.map(([m,s])=><div className="lab-bar" key={m}><strong>{m==='rules'?'Rules':m}</strong><div><div style={{width:s.macro*100+'%'}}/></div>
           <span>{s.macro.toFixed(3)}</span><span>{s.correct} из {s.n} верно</span><span>Ложная поддержка · {s.false_support}</span></div>)}</section>
       <details className="card"><summary>Показатели по всему запуску</summary>
