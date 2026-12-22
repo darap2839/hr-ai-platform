@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { apiRequest, getAuthToken } from '../api/client';
+import { apiRequest, authorizedFetch, getAuthToken } from '../api/client';
 import ActivityGraph from '../components/ActivityGraph';
 import { labels } from '../components/CompetenceGraph';
 import { Experiment } from './MatchAnalysis';
@@ -73,7 +73,7 @@ export default function Research(){
   }
   async function download(kind){
     try{
-      const res=await fetch((import.meta.env.VITE_API_URL||'')+path(key,kind),{headers:{Authorization:'Bearer '+getAuthToken()}});
+      const res=await authorizedFetch((import.meta.env.VITE_API_URL||'')+path(key,kind),{headers:{Authorization:'Bearer '+getAuthToken()}});
       if(!res.ok)throw Error('Не удалось получить протокол');
       const a=document.createElement('a');a.href=URL.createObjectURL(await res.blob());a.download='research-'+key+'.'+kind;
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
@@ -89,7 +89,7 @@ export default function Research(){
   const change=k=>{setPair(k);window.scrollTo(0,0);};
   const methods=<select aria-label="Метод" value={method} onChange={e=>setMethod(e.target.value)}>
     {entries.map(([m])=><option key={m}>{m}</option>)}</select>;
-  return <main className="lab match-page">
+  return <main className="lab match-page presentation">
     <div className="match-bar"><h1>Исследования</h1><span>Полные документы · синтетический корпус</span></div>
     <div className="lab-tabs">{tabs.map((name,i)=><button key={name} className={tab===i?'primary-button':'secondary-button'}
       onClick={()=>{setTab(i);setPair('');}}>{name}</button>)}</div>
@@ -123,11 +123,12 @@ export default function Research(){
     {tab===3 && report && selected && <><div className="match-bar"><button className="secondary-button" onClick={()=>change('')}>К матрице</button>{methods}</div>
       <Pair key={method+pair} pair={selected} report={report}/></>}
     {tab===3 && report && !selected && <>
-      <div className="lab-stats">{[[group(0).length+group(1).length,'Документы'],[keys.length,'Уникальные пары'],[keys.length*5,'Проверки на метод'],[entries.length,'Методы']].map(([n,t])=>
+      <div className="lab-stats">{[[group(0).length+group(1).length,'Документы'],[keys.length,'Уникальные пары'],[keys.length*5,'Проверок на метод'],[entries.length,'Методы']].map(([n,t])=>
         <div key={t} className="card"><small>{t}</small><h1>{n}</h1></div>)}</div>
-      <section className="card"><h2>Сравнение · Macro-F1</h2>
-        {entries.map(([m,s])=><div className="lab-bar" key={m}><strong>{m==='rules'?'Rules':m}</strong><div><div style={{width:s.macro*100+'%'}}/></div>
-          <span>{s.macro.toFixed(3)}</span><span>{s.correct} из {s.n} верно</span><span>Ложная поддержка · {s.false_support}</span></div>)}</section>
+      <section className="card"><h2>Сравнение · Macro-F1</h2><p>Среднее значение F1 по состояниям требований. Результаты относятся к выбранной выборке.</p>
+        <div className="lab-bar bar-head"><span>Метод</span><span>Macro-F1</span><span></span><span>Верно</span><span>Ложные подтверждения</span></div>
+        {entries.map(([m,s])=><div className="lab-bar" key={m}><strong>{m==='rules'?'Правила':m} <small>{m==='rules'?'':names[m]}</small></strong><div><div style={{width:s.macro*100+'%'}}/></div>
+          <span>{s.macro.toFixed(3)}</span><span>{s.correct} из {s.n}</span><span>{s.false_support}</span></div>)}</section>
       <details className="card"><summary>Показатели по всему запуску</summary>
         <table><thead><tr>{['Метод','Точность','Полнота','Доля решений','Основания','Перефразирование','Секунды'].map(t=><th key={t}>{t}</th>)}</tr></thead>
           <tbody>{entries.map(([m,s])=><tr key={m}><td>{m}</td>{['precision','recall','definite','appropriate','paraphrase','seconds'].map(t=><td key={t}>{s[t]?.toFixed(3)??'—'}</td>)}</tr>)}</tbody></table>

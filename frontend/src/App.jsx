@@ -188,6 +188,7 @@ function App() {
             <Route path="/vacancies/:id" element={<VacancyDetailPage />} />
             <Route path="/candidates" element={<CandidatesPage />} />
             <Route path="/recruitment" element={<RecruitmentWorkspace />}>
+              <Route path="profile/:id/:vacancyId" element={<CandidateDetailPage />} />
               <Route path="analysis/:candidateId/:vacancyId" element={<MatchAnalysis />} />
             </Route>
             {Array.isArray(userInfo?.roles) && userInfo.roles.includes('researcher') &&

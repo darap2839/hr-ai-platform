@@ -4,7 +4,7 @@
  */
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import Keycloak from 'keycloak-js';
-import { setAuthToken } from '../api/client';
+import { setAuthToken, bindSession } from '../api/client';
 
 /**
  * Получить конфигурацию Keycloak от backend
@@ -64,9 +64,11 @@ export function KeycloakProvider({ children }) {
 
   // Initialize Keycloak
   useEffect(() => {
+    let disposed = false;
     const initKeycloak = async () => {
       try {
         const config = await getKeycloakConfig();
+        if (disposed) return;
         
         // Создаем Keycloak instance с конфигурацией от backend
         const kc = new Keycloak({
@@ -76,11 +78,12 @@ export function KeycloakProvider({ children }) {
         });
 
         const authenticated = await kc.init({
-          flow: 'standard',
+          flow: 'standard', onLoad: 'check-sso',
           checkLoginIframe: false,
           silentCheckSsoRedirect: false,
         });
 
+        if (disposed) return;
         setKeycloakInstance(kc);
         setAuthenticated(authenticated);
         setInitializing(false);
@@ -89,12 +92,25 @@ export function KeycloakProvider({ children }) {
           // Устанавливаем токен для API client
           setAuthToken(kc.token);
           
+          let pending;
+          bindSession(async validity => {
+            if (pending) return pending;
+            pending = kc.updateToken(validity).then(()=>{
+              if (!disposed && kc.authenticated) setAuthToken(kc.token);
+            }).catch(()=>{
+              if (!disposed && !kc.authenticated) {
+                setAuthToken(null);
+                bindSession(null);
+                setAuthenticated(false);
+              }
+              throw Object.assign(new Error('Не удалось продлить сеанс'),{status:kc.authenticated?503:401});
+            }).finally(()=>{pending=null;});
+            return pending;
+          });
           // Get user info
           const userInfo = await kc.loadUserInfo();
           setUserInfo(userInfo);
           
-          // Start token refresh
-          startTokenRefresh(kc);
         }
       } catch (err) {
         console.error('Keycloak initialization failed:', err);
@@ -104,25 +120,8 @@ export function KeycloakProvider({ children }) {
     };
 
     initKeycloak();
+    return ()=>{disposed=true;bindSession(null);setAuthToken(null);};
   }, []);
-
-  // Token refresh timer
-  const startTokenRefresh = (kc) => {
-    // Refresh token every 10 minutes
-    setInterval(() => {
-      kc.updateToken(70).then((refreshed) => {
-        if (refreshed) {
-          // Обновляем токен в API client
-          setAuthToken(kc.token);
-          console.log('Token refreshed successfully');
-        }
-      }).catch((err) => {
-        console.error('Failed to refresh token:', err);
-        // If refresh fails, user needs to re-login
-        logout();
-      });
-    }, 600000); // 10 minutes
-  };
 
   // Login
   const login = useCallback((options = {}) => {
@@ -135,6 +134,7 @@ export function KeycloakProvider({ children }) {
   const logout = useCallback((options = {}) => {
     setAuthenticated(false);
     setUserInfo(null);
+    bindSession(null);setAuthToken(null);
     if (keycloakInstance) {
       keycloakInstance.logout(options);
     }

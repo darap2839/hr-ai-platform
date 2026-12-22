@@ -30,6 +30,13 @@ def view(subject: str, data: dict) -> dict:
     return result
 
 
+@router.post("/profile")
+def structured(data: RequestData, subject: str = Depends(session_subject)) -> dict:
+    """Показать фрагменты резюме без расчёта соответствия и записи протокола."""
+    from app.services.engineering.profile import profile
+    return profile(data)
+
+
 @router.post("/preview")
 def preview(data: RequestData, subject: str = Depends(session_subject)) -> dict:
     """Обзор без нейросетей, создания снимков и вытеснения протоколов."""
@@ -41,7 +48,7 @@ def preview(data: RequestData, subject: str = Depends(session_subject)) -> dict:
     except AnalysisLimit as exc:
         raise HTTPException(422, str(exc)) from exc
     return dict(counts=result["counts"],interval=result["interval"],
-                mandatory=sum(row.requirement.mandatory for row in result["rows"]))
+                blocked=len(result["blockers"]), mandatory=sum(row.requirement.mandatory for row in result["rows"]))
 
 
 @router.post("/compare")

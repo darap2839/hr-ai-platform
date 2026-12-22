@@ -54,7 +54,7 @@ it('сохраняет сортировку и выбирает одну пар�
   expect(hrApi.compareEngineering.mock.calls[2][0]).toMatchObject({ title: 'Платы', resume: 'DRC' });
   back();
   expect(screen.queryByText('Экспериментальные данные')).toBeNull();
-  fireEvent.click(screen.getByText('Pipeline откликов'));
+  fireEvent.click(screen.getByText('Этапы откликов'));
   const stage = screen.getByText('Все этапы').closest('select');
   fireEvent.change(stage, { target: { value: 'screening' } });
   expect(stage).toHaveValue('screening');
@@ -165,6 +165,7 @@ it('объединяет общий источник и не добавляет 
     requirement:{name,id},state:id===2?'unknown':'supported', edges:id===2?[]:[edge,edge]
   }));
   render(<ActivityGraph data={{rows}}/>);
+  expect(screen.getAllByRole('button',{name:'Плата'})).toHaveLength(1);
   expect(screen.getAllByRole('button',{name:/Связь с/})).toHaveLength(2);
   fireEvent.click(screen.getByRole('button',{name:/Связь с требованием «Разводка/}));
   expect(screen.getByText('Разводил платы')).toBeVisible();
